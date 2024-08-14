@@ -76,7 +76,10 @@ export const updateUserCredits = async (
 
     await prisma.credits.update({
       where: { userId },
-      data: { balance: newBalance },
+      data: {
+        balance: newBalance,
+        ...(type === "USAGE" && { images: { increment: 1 } }),
+      },
     });
 
     await prisma.creditTransaction.create({

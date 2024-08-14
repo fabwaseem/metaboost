@@ -136,12 +136,12 @@ async function processFile(
 ) {
   try {
     const prompt = generatePrompt(generator, numKeywords);
+    console.log(prompt);
     const metadata = await getMetadadataByFilename({
       filename: file.name,
       openAiApiKey: process.env.OPENAI_API_KEY,
       metadataPrompt: prompt,
     });
-
     // Update user credits
     await updateUserCredits(user.id, CREDITS_PER_FILE_WITH_OUR_API, "USAGE");
     const processedMetadata = processMetadata(metadata, file, generator);
@@ -182,7 +182,7 @@ const processMetadata = (
     case 2:
       processedMetadata = {
         Filename: file.name,
-        Description: metadata.Title,
+        Description: metadata.Description,
         Keywords: metadata.Keywords,
         Categories: metadata.Categories,
       };

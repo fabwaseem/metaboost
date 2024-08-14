@@ -87,7 +87,7 @@ export const generators: Generator[] = [
     icon: Shutterstock,
     csvRequirements: {
       structure: ["Filename", "Description", "Keywords", "Categories"],
-      generate: ["Title", "Keywords", "Categories"],
+      generate: ["Description", "Keywords", "Categories"],
       delimiter: ",",
     },
     categories: [

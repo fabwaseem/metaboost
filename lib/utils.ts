@@ -201,3 +201,10 @@ export const formUrlQuery = (type: string, value: string | number) => {
   const currentPath = window.location.pathname;
   return `${currentPath}?${newParams.toString()}`;
 };
+
+export const truncateString = (str: string, num: number) => {
+  if (str.length <= num) {
+    return str;
+  }
+  return str.slice(0, num) + "...";
+};

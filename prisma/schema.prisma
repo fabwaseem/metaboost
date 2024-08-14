@@ -66,6 +66,7 @@ model Credits {
   userId    String   @unique
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   balance   Int      @default(0)
+  images    Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

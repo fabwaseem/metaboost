@@ -10,7 +10,7 @@ export const generatePrompt = (
   const { title, csvRequirements } = generator;
   const requiredFields = csvRequirements.generate;
 
-  let prompt = `You are an expert ${title} metadata JSON writer. Generate the following fields for images based on the provided details: ${requiredFields.join(", ")}. Keep the title accurate, relevant, descriptive, and precise. Avoid using the same keyword more than once. Give exact ${numKeywords} number of keywords.`;
+  let prompt = `You are an expert ${title} metadata JSON writer. Generate the following fields for images based on the provided details: ${requiredFields.join(", ")}. if there is title in fiels Keep the title accurate, relevant, descriptive, and precise. If there is description field in the metadata, provide a detailed description of the image with usaage and other details of more than 150 words. Avoid using the same keyword more than once. Give exact ${numKeywords} number of keywords.`;
 
   switch (title) {
     case "AdobeStock":
@@ -31,7 +31,7 @@ export const generatePrompt = (
       prompt += "";
       break;
     default:
-      prompt += "Provide accurate and relevant metadata for the image.";
+      prompt += "Provide accurate and relevant metadata for the image. ";
   }
 
   prompt += " Only give the response in JSON format.";

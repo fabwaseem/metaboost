@@ -14,6 +14,7 @@ import { cn, saveAs } from "@/lib/utils";
 import { generators } from "@/config/app";
 import Papa from "papaparse";
 import { apiCall } from "@/lib/api";
+import FileMetadata from "./FileMetadataPreview";
 
 const CreateForm = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -193,112 +194,13 @@ const CreateForm = () => {
               <div className="max-h-[calc(100vh-530px)] overflow-y-auto rounded-lg bg-white p-6 shadow">
                 <h3 className="mb-4 text-lg font-semibold">Files</h3>
                 <ul className="space-y-3">
-                  {postData.files.map((file) => (
-                    <li
-                      key={file.id}
-                      className="group flex items-center gap-4 rounded-lg bg-gray-50 p-4 shadow-sm transition-all duration-300 hover:shadow-md"
-                    >
-                      <Image
-                        src={file.thumbnail}
-                        alt={file.name}
-                        width={200}
-                        height={200}
-                        className={cn(
-                          "rounded-lg object-cover shadow-sm",
-                          file.metadata.status ? "size-32" : "size-16",
-                        )}
-                      />
-                      <div className="flex-grow space-y-2">
-                        {file.metadata?.status === null ? (
-                          <>
-                            <span className="block text-sm font-medium text-gray-700">
-                              Processing...
-                            </span>
-                          </>
-                        ) : file.metadata?.status ? (
-                          <>
-                            {file.metadata?.Title && (
-                              <span className="block text-lg font-semibold text-gray-700">
-                                {file.metadata?.Title}
-                              </span>
-                            )}
-                            {file.metadata?.["Image Name"] && (
-                              <span className="block text-lg font-semibold text-gray-700">
-                                {file.metadata?.["Image Name"]}
-                              </span>
-                            )}
-                            {file.metadata?.Description && (
-                              <span className="block text-lg font-semibold text-gray-700">
-                                {file.metadata?.Description}
-                              </span>
-                            )}
-                            {file.metadata?.Keywords && (
-                              <div className="flex flex-wrap gap-1 text-2xs text-gray-500">
-                                {file.metadata?.Keywords.map((keyword) => (
-                                  <span
-                                    key={keyword}
-                                    className="rounded-full bg-blue-900 px-2 py-0.5 text-white"
-                                  >
-                                    {keyword}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                            {file.metadata?.Category && (
-                              <div className="flex flex-wrap gap-1 text-2xs text-gray-500">
-                                {
-                                  generators
-                                    .find((g) => g.id === postData.generatorId)
-                                    ?.categories?.find(
-                                      (c) => c.id === file.metadata?.Category,
-                                    )?.name
-                                }
-                              </div>
-                            )}
-                            {file.metadata?.Categories && (
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-sm font-medium">
-                                  Categories:
-                                </span>
-                                {file.metadata?.Categories.map((cat) => {
-                                  return (
-                                    <span
-                                      key={cat}
-                                      className="rounded-full bg-blue-900 px-2 py-0.5 text-xs text-white"
-                                    >
-                                      {
-                                        generators
-                                          .find(
-                                            (g) =>
-                                              g.id === postData.generatorId,
-                                          )
-                                          ?.categories?.find(
-                                            (c) => c.id === cat,
-                                          )?.name
-                                      }
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          <>
-                            <span className="block text-sm font-medium text-gray-700">
-                              Error processing file
-                            </span>
-                          </>
-                        )}
-                      </div>
-                      <Button
-                        size="icon-sm"
-                        variant="destructive"
-                        className="rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                        aria-label="Delete file"
-                      >
-                        <X />
-                      </Button>
-                    </li>
+                  {postData.files.map((file, index) => (
+                    <FileMetadata
+                      key={index}
+                      file={file}
+                      postData={postData}
+                      setPostData={setPostData}
+                    />
                   ))}
                 </ul>
               </div>
@@ -338,7 +240,12 @@ const CreateForm = () => {
             <Button
               onClick={() => {
                 setCurrentStep(1);
-                setPostData({ generatorId: 1, files: [], numKeywords: 50 });
+                setPostData((prev) => {
+                  return {
+                    ...prev,
+                    files: [],
+                  };
+                });
                 setCompleted(false);
               }}
               size={"lg"}
