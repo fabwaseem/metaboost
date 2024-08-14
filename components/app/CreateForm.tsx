@@ -10,11 +10,16 @@ import Image from "next/image";
 import { X } from "lucide-react";
 import toast from "react-hot-toast";
 import { TASK_FETCH_INTERVAL } from "@/config/api";
+import { cn, saveAs } from "@/lib/utils";
+import { generators } from "@/config/app";
+import Papa from "papaparse";
+import { apiCall } from "@/lib/api";
 
 const CreateForm = () => {
-  const [currentStep, setCurrentStep] = useState(2);
+  const [currentStep, setCurrentStep] = useState(1);
   const [postData, setPostData] = useState<PostData>({
     generatorId: 1,
+    numKeywords: 25,
     files: [],
   });
   const [isGenerating, setIsGenerating] = useState(false);
@@ -28,66 +33,106 @@ const CreateForm = () => {
 
   const handleGenerate = async () => {
     setIsGenerating(true);
-    setCurrentStep(3);
-    setProgress({
-      total: postData.files.length,
-      processed: 0,
-      success: 0,
-      error: 0,
+
+    // get only id and name
+    const files = postData.files.map((file) => {
+      return {
+        id: file.id,
+        name: file.name,
+      };
     });
 
-    const res = await axios.post("/api/generate", postData);
+    const data = {
+      generatorId: postData.generatorId,
+      numKeywords: postData.numKeywords,
+      files,
+    };
 
-    console.log(res.data);
-    checkTaskStatus(res.data.taskId);
-
-    setIsGenerating(false);
+    const res = await apiCall("POST", "/api/generate", data);
+    if (res && res.success) {
+      setCurrentStep(3);
+      setProgress({
+        total: postData.files.length,
+        processed: 0,
+        success: 0,
+        error: 0,
+      });
+      checkTaskStatus(res.taskId);
+    }
   };
 
   const checkTaskStatus = async (taskId: string): Promise<void> => {
-    try {
-      const response = await fetch(`/api/task?taskId=${taskId}`);
-      const data = await response.json();
+    const data = await apiCall("GET", `/api/task?taskId=${taskId}`);
+    if (data.success) {
+      const { status, progress, result } = data.task as any;
+      console.log({ result });
+      setProgress((prev) => ({
+        ...prev,
+        processed: progress,
+      }));
+      if (result) {
+        setPostData((prev) => {
+          return {
+            ...prev,
+            files: prev.files.map((file) => {
+              const match = result.find((r: any) => r.id === file.id);
+              if (match) {
+                const metadata = match.metadata;
+                return {
+                  ...file,
+                  metadata,
+                };
+              }
 
-      if (data.success) {
-        const { status, progress, result } = data.task as any;
-        setProgress((prev) => ({
-          ...prev,
-          processed: progress,
-        }));
-        if (result) {
-          setPostData((prev) => {
-            return {
-              ...prev,
-              files: prev.files.map((file) => {
-                const match = result.find((r: any) => r.id === file.id);
-                if (match) {
-                  const metadata = match.metadata;
-                  return {
-                    ...file,
-                    metadata,
-                  };
-                }
-
-                return file;
-              }),
-            };
-          });
-        }
-        if (status === "COMPLETED") {
-          setCompleted(true);
-          toast.success("Processing completed");
-        } else if (status === "FAILED") {
-          toast.error("Task processing failed");
-        } else {
-          setTimeout(() => checkTaskStatus(taskId), TASK_FETCH_INTERVAL);
-        }
-      } else {
-        toast.error(data.error);
+              return file;
+            }),
+          };
+        });
       }
-    } catch (error) {
-      toast.error("Error checking task status");
+      if (status === "COMPLETED") {
+        setCompleted(true);
+        setIsGenerating(false);
+        toast.success("Processing completed");
+      } else if (status === "FAILED") {
+        toast.error("Task processing failed");
+      } else {
+        setTimeout(() => checkTaskStatus(taskId), TASK_FETCH_INTERVAL);
+      }
     }
+  };
+
+  const handleDownload = async () => {
+    const metadata = postData.files.map((file) => file.metadata);
+    // remove status field
+    metadata.forEach((m) => {
+      delete m.status;
+    });
+    const generator = generators.find((g) => g.id === postData.generatorId);
+
+    if (!generator) {
+      toast.error("Something went wrong, please try again");
+      return;
+    }
+
+    // metadata.Categories add name instead of id
+    metadata.forEach((m) => {
+      if (m.Categories) {
+        m.Categories = m.Categories.map((cat) => {
+          if (generator?.categories) {
+            return generator?.categories.find((c) => c.id === cat)?.name;
+          }
+        });
+      }
+    });
+    // Create CSV file with headers and metadata
+    const csv = Papa.unparse(metadata, {
+      header: true,
+      delimiter: generator.csvRequirements.delimiter,
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    saveAs(blob, "metadata.csv");
+    toast.success("Download Started");
   };
 
   return (
@@ -104,14 +149,14 @@ const CreateForm = () => {
         {currentStep === 3 && (
           <>
             <p className="mt-2 text-sm text-muted-foreground">
-              Processing {postData.files.length} files, please wait...
+              {completed
+                ? `Processing completed, you can download the files now`
+                : `Processing  ${progress.total} files, please wait...`}
             </p>
             <div className="mt-8 space-y-6">
               <div className="rounded-lg bg-white p-6 shadow">
                 <div className="flex items-center justify-between">
-                  <h3 className="mb-4 text-lg font-semibold">
-                    Progress
-                  </h3>
+                  <h3 className="mb-4 text-lg font-semibold">Progress</h3>
 
                   <div className="mb-2 flex justify-between text-sm">
                     {progress.processed > 0
@@ -158,9 +203,12 @@ const CreateForm = () => {
                         alt={file.name}
                         width={200}
                         height={200}
-                        className="h-16 w-16 rounded-lg object-cover shadow-sm"
+                        className={cn(
+                          "rounded-lg object-cover shadow-sm",
+                          file.metadata.status ? "size-32" : "size-16",
+                        )}
                       />
-                      <div className="flex-grow">
+                      <div className="flex-grow space-y-2">
                         {file.metadata?.status === null ? (
                           <>
                             <span className="block text-sm font-medium text-gray-700">
@@ -169,12 +217,70 @@ const CreateForm = () => {
                           </>
                         ) : file.metadata?.status ? (
                           <>
-                            <span className="block text-sm font-medium text-gray-700">
-                              Title: {file.metadata?.title}
-                            </span>
-                            <span className="text-xs text-gray-500">
-                              Keywords: {file.metadata?.keywords.join(", ")}
-                            </span>
+                            {file.metadata?.Title && (
+                              <span className="block text-lg font-semibold text-gray-700">
+                                {file.metadata?.Title}
+                              </span>
+                            )}
+                            {file.metadata?.["Image Name"] && (
+                              <span className="block text-lg font-semibold text-gray-700">
+                                {file.metadata?.["Image Name"]}
+                              </span>
+                            )}
+                            {file.metadata?.Description && (
+                              <span className="block text-lg font-semibold text-gray-700">
+                                {file.metadata?.Description}
+                              </span>
+                            )}
+                            {file.metadata?.Keywords && (
+                              <div className="flex flex-wrap gap-1 text-2xs text-gray-500">
+                                {file.metadata?.Keywords.map((keyword) => (
+                                  <span
+                                    key={keyword}
+                                    className="rounded-full bg-blue-900 px-2 py-0.5 text-white"
+                                  >
+                                    {keyword}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            {file.metadata?.Category && (
+                              <div className="flex flex-wrap gap-1 text-2xs text-gray-500">
+                                {
+                                  generators
+                                    .find((g) => g.id === postData.generatorId)
+                                    ?.categories?.find(
+                                      (c) => c.id === file.metadata?.Category,
+                                    )?.name
+                                }
+                              </div>
+                            )}
+                            {file.metadata?.Categories && (
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm font-medium">
+                                  Categories:
+                                </span>
+                                {file.metadata?.Categories.map((cat) => {
+                                  return (
+                                    <span
+                                      key={cat}
+                                      className="rounded-full bg-blue-900 px-2 py-0.5 text-xs text-white"
+                                    >
+                                      {
+                                        generators
+                                          .find(
+                                            (g) =>
+                                              g.id === postData.generatorId,
+                                          )
+                                          ?.categories?.find(
+                                            (c) => c.id === cat,
+                                          )?.name
+                                      }
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </>
                         ) : (
                           <>
@@ -201,7 +307,7 @@ const CreateForm = () => {
         )}
       </div>
 
-      <div className="flex items-center justify-end gap-5">
+      <div className="mt-8 flex items-center justify-end gap-5">
         {currentStep > 1 && currentStep < 3 && (
           <Button
             onClick={() => setCurrentStep(currentStep - 1)}
@@ -227,10 +333,14 @@ const CreateForm = () => {
             Generate
           </Button>
         )}
-        {completed && (
+        {completed && currentStep === 3 && (
           <>
             <Button
-              onClick={() => setCurrentStep(1)}
+              onClick={() => {
+                setCurrentStep(1);
+                setPostData({ generatorId: 1, files: [], numKeywords: 50 });
+                setCompleted(false);
+              }}
               size={"lg"}
               variant={"secondary"}
             >
@@ -241,6 +351,7 @@ const CreateForm = () => {
               disabled={
                 postData.files.length === 0 || isGenerating || !completed
               }
+              onClick={handleDownload}
             >
               Download
             </Button>

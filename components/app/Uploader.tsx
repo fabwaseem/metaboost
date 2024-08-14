@@ -37,14 +37,12 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
         const thumbnail = await generateThumbnail(file);
         return {
           id,
-          name: file.name.split(".")[0],
+          name: file.name,
           size: file.size,
           type: file.type,
           thumbnail,
           file,
           metadata: {
-            title: "",
-            keywords: [],
             status: null,
           },
         } as ExtendedFile;

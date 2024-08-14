@@ -2,29 +2,65 @@ import { NextRequest, NextResponse } from "next/server";
 import { generators } from "@/config/app";
 import prisma from "@/lib/prisma";
 import { ExtendedFile, Generator } from "@/types";
-import { PROCESS_FILES_AT_A_TIME, UPDATE_INTERVAL } from "@/config/api";
+import {
+  CREDITS_PER_FILE_WITH_OUR_API,
+  PROCESS_FILES_AT_A_TIME,
+  UPDATE_INTERVAL,
+} from "@/config/api";
+import { getMetadadataByFilename } from "@/lib/utils";
+import { generatePrompt, metadataPrompt } from "@/lib/prompt";
+import { updateUserCredits } from "@/lib/user";
+import { auth } from "@/auth";
+import { User } from "@prisma/client";
 
 export async function POST(req: NextRequest, res: NextResponse) {
-
-  const { files, generatorId }: { files: ExtendedFile[]; generatorId: number } =
+  const {
+    files,
+    generatorId,
+    numKeywords,
+  }: { files: ExtendedFile[]; generatorId: number; numKeywords: number } =
     await req.json();
 
+  const session = await auth();
+  const user = await prisma.user.findUnique({
+    where: { id: session?.user.id },
+  });
+
+  if (!session || !user) {
+    return NextResponse.json(
+      { success: false, msg: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   if (!files || !Array.isArray(files) || files.length === 0) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Invalid files data" }),
-      {
-        status: 400,
-      },
+    return NextResponse.json(
+      { success: false, msg: "No files provided" },
+      { status: 400 },
     );
   }
 
   const generator = generators.find((g) => g.id === generatorId);
   if (!generator) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Invalid generator" }),
+    return NextResponse.json(
+      { success: false, msg: "Invalid generator ID" },
+      { status: 400 },
+    );
+  }
+
+  const userCredits = await prisma.credits.findUnique({
+    where: { userId: user.id },
+  });
+
+  const totalRequiredCredits = files.length * CREDITS_PER_FILE_WITH_OUR_API;
+
+  if (!userCredits || userCredits.balance < totalRequiredCredits) {
+    return NextResponse.json(
       {
-        status: 400,
+        success: false,
+        msg: "Insufficient credits, buy now to keep generating",
       },
+      { status: 402 },
     );
   }
 
@@ -37,7 +73,7 @@ export async function POST(req: NextRequest, res: NextResponse) {
   });
 
   // Start processing files asynchronously
-  processFilesAsync(task.id, files, generator);
+  processFilesAsync(task.id, files, generator, numKeywords, user);
 
   return NextResponse.json({ success: true, taskId: task.id }, { status: 200 });
 }
@@ -46,6 +82,8 @@ async function processFilesAsync(
   taskId: string,
   files: ExtendedFile[],
   generator: Generator,
+  numKeywords: number,
+  user: User,
 ) {
   let results: any[] = [];
   let lastUpdateTime = Date.now();
@@ -66,7 +104,7 @@ async function processFilesAsync(
   };
 
   const processSingleFile = async (file: ExtendedFile) => {
-    const newResult = await processFile(file, generator);
+    const newResult = await processFile(file, generator, numKeywords, user);
     results.push(newResult);
     await updateProgress();
     return newResult;
@@ -89,20 +127,102 @@ async function processFilesAsync(
   }
 }
 
-async function processFile(file: ExtendedFile, generator: Generator) {
-  // Simulate processing time
-  await new Promise((resolve) => setTimeout(resolve, Math.random() * 5000));
-  const success = Math.random() > 0.2; // 80% success rate for demonstration
+async function processFile(
+  file: ExtendedFile,
+  generator: Generator,
+  numKeywords: number,
+  user: User,
+) {
+  try {
+    const prompt = generatePrompt(generator, numKeywords);
+    const metadata = await getMetadadataByFilename({
+      filename: file.name,
+      openAiApiKey: process.env.OPENAI_API_KEY,
+      metadataPrompt: prompt,
+    });
 
-  const title = `Generated ${file.name}`;
-  const keywords = ["keyword1", "keyword2"];
-
-  return {
-    id: file.id,
-    metadata: {
-      title,
-      keywords,
-      status: success,
-    },
-  };
+    // Update user credits
+    await updateUserCredits(user.id, CREDITS_PER_FILE_WITH_OUR_API, "USAGE");
+    const processedMetadata = processMetadata(metadata, file, generator);
+    return {
+      id: file.id,
+      metadata: {
+        ...processedMetadata,
+        status: true,
+      },
+    };
+  } catch (error) {
+    console.log("Error processing file:", error);
+    return {
+      id: file.id,
+      metadata: {
+        status: false,
+      },
+    };
+  }
 }
+
+const processMetadata = (
+  metadata: any,
+  file: ExtendedFile,
+  generator: Generator,
+) => {
+  let processedMetadata: { [key: string]: any } = {};
+  const generatorId = generator.id;
+  switch (generatorId) {
+    case 1:
+      processedMetadata = {
+        Filename: file.name,
+        Title: metadata.Title,
+        Keywords: metadata.Keywords,
+        Category: metadata.Category ?? 8,
+      };
+      break;
+    case 2:
+      processedMetadata = {
+        Filename: file.name,
+        Description: metadata.Title,
+        Keywords: metadata.Keywords,
+        Categories: metadata.Categories,
+      };
+      break;
+    case 3:
+      processedMetadata = {
+        "File name": file.name,
+        Title: metadata.Title,
+        Keywords: metadata.Keywords,
+        Prompt: metadata.Title,
+        Model: "Midjourney  5",
+      };
+      break;
+    case 4:
+      processedMetadata = {
+        Filename: file.name,
+        Title: metadata.Title,
+        Description: metadata.Description,
+        Keywords: metadata.Keywords,
+      };
+      break;
+    case 5:
+      processedMetadata = {
+        Filename: file.name,
+        Title: metadata.Title,
+        Description: metadata.Description,
+        Keywords: metadata.Keywords,
+      };
+      break;
+    case 6:
+      processedMetadata = {
+        Filename: file.name,
+        "Image Name": metadata["Image Name"],
+        Description: metadata.Description,
+        Category1: 0,
+        Category2: 0,
+        Category3: 0,
+        Keywords: metadata.Keywords,
+      };
+      break;
+  }
+
+  return processedMetadata;
+};

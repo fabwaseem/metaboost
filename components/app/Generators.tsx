@@ -3,6 +3,7 @@ import { File } from "../icons";
 import { generators } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { PostData } from "@/types";
+import { Input } from "../ui/input";
 
 interface GeneratorProps {
   postData: PostData;
@@ -41,6 +42,34 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
           </div>
         ))}
       </div>
+
+      {generators
+        .find((generator) => generator.id === postData.generatorId)
+        ?.csvRequirements.structure.includes("Keywords") && (
+        <div className="mt-5">
+          <label
+            htmlFor="numKeywords"
+            className="text-sm text-muted-foreground"
+          >
+            Number of keywords: (max 50)
+          </label>
+          <Input
+            type="number"
+            id="numKeywords"
+            min={1}
+            max={50}
+            value={postData.numKeywords}
+            onChange={(e) =>
+              setPostData({
+                ...postData,
+                numKeywords:
+                  parseInt(e.target.value) > 50 ? 50 : parseInt(e.target.value),
+              })
+            }
+            className="mt-1 "
+          />
+        </div>
+      )}
     </>
   );
 };

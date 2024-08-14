@@ -56,6 +56,7 @@ model User {
   creditTransactions CreditTransaction[]
   Transaction        Transaction[]
   tasks              Task[]
+  Feedback           Feedback[]
 
   @@map("users")
 }
@@ -135,15 +136,47 @@ enum TaskStatus {
 }
 
 model Task {
-  id          String   @id @default(cuid())
-  status      TaskStatus   @default(PROCESSING)
-  progress    Int      @default(0)
-  totalFiles  Int
-  result      Json?
-  userId      String   @map("user_id")
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String     @id @default(cuid())
+  status     TaskStatus @default(PROCESSING)
+  progress   Int        @default(0)
+  totalFiles Int
+  result     Json?
+  userId     String     @map("user_id")
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 
   @@map("tasks")
+}
+
+enum FeedbackStatus {
+  UNDER_REVIEW
+  PLANNED
+  IN_DEVELOPMENT
+  SHIPPED
+}
+
+enum FeedbackType {
+  IMPROVEMENT
+  INTEGRATION
+  STYLING
+  MISC
+  FEATURE
+  BUG
+}
+
+model Feedback {
+  id          String         @id @default(cuid())
+  title       String
+  description String?        @db.Text
+  types       FeedbackType[] @default([])
+  status      FeedbackStatus @default(UNDER_REVIEW)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("feedbacks")
 }

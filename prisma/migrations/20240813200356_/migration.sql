@@ -1,17 +1,8 @@
-/*
-  Warnings:
-
-  - You are about to drop the `Account` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Session` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `User` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `VerificationToken` table. If the table is not empty, all the data it contains will be lost.
-
-*/
 -- CreateEnum
 CREATE TYPE "Role" AS ENUM ('USER', 'ADMIN', 'SUPERADMIN');
 
 -- CreateEnum
-CREATE TYPE "TransactionType" AS ENUM ('PURCHASE', 'USAGE', 'REFUND');
+CREATE TYPE "TransactionType" AS ENUM ('PURCHASE', 'USAGE', 'REFUND', 'REWARD');
 
 -- CreateEnum
 CREATE TYPE "TransactionStatus" AS ENUM ('PENDING', 'COMPLETED', 'FAILED', 'REFUNDED');
@@ -19,23 +10,14 @@ CREATE TYPE "TransactionStatus" AS ENUM ('PENDING', 'COMPLETED', 'FAILED', 'REFU
 -- CreateEnum
 CREATE TYPE "TransactionCurrency" AS ENUM ('PKR', 'USD');
 
--- DropForeignKey
-ALTER TABLE "Account" DROP CONSTRAINT "Account_userId_fkey";
+-- CreateEnum
+CREATE TYPE "TaskStatus" AS ENUM ('PROCESSING', 'COMPLETED', 'FAILED');
 
--- DropForeignKey
-ALTER TABLE "Session" DROP CONSTRAINT "Session_userId_fkey";
+-- CreateEnum
+CREATE TYPE "FeedbackStatus" AS ENUM ('UNDER_REVIEW', 'PLANNED', 'IN_DEVELOPMENT', 'SHIPPED');
 
--- DropTable
-DROP TABLE "Account";
-
--- DropTable
-DROP TABLE "Session";
-
--- DropTable
-DROP TABLE "User";
-
--- DropTable
-DROP TABLE "VerificationToken";
+-- CreateEnum
+CREATE TYPE "FeedbackType" AS ENUM ('IMPROVEMENT', 'INTEGRATION', 'STYLING', 'MISC', 'FEATURE', 'BUG');
 
 -- CreateTable
 CREATE TABLE "accounts" (
@@ -122,6 +104,35 @@ CREATE TABLE "verificationtokens" (
     "expires" TIMESTAMP(3) NOT NULL
 );
 
+-- CreateTable
+CREATE TABLE "tasks" (
+    "id" TEXT NOT NULL,
+    "status" "TaskStatus" NOT NULL DEFAULT 'PROCESSING',
+    "progress" INTEGER NOT NULL DEFAULT 0,
+    "totalFiles" INTEGER NOT NULL,
+    "result" JSONB,
+    "user_id" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "tasks_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "feedbacks" (
+    "id" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "description" TEXT,
+    "types" "FeedbackType"[] DEFAULT ARRAY[]::"FeedbackType"[],
+    "status" "FeedbackStatus" NOT NULL DEFAULT 'UNDER_REVIEW',
+    "userId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "feedbacks_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "accounts_provider_provider_account_id_key" ON "accounts"("provider", "provider_account_id");
 
@@ -154,3 +165,9 @@ ALTER TABLE "credit_transactions" ADD CONSTRAINT "credit_transactions_transactio
 
 -- AddForeignKey
 ALTER TABLE "transactions" ADD CONSTRAINT "transactions_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "tasks" ADD CONSTRAINT "tasks_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "feedbacks" ADD CONSTRAINT "feedbacks_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

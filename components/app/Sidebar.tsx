@@ -10,7 +10,7 @@ import { Button } from "../ui/button";
 const Sidebar = () => {
   const pathname = usePathname();
   return (
-    <div className="w-[300px] z-10  transition-all flex flex-col pt-12 mr-0 max-lg:fixed  max-lg:h-screen top-0 left-0  max-lg:p-4 max-lg:bg-white max-lg:-translate-x-full">
+    <div className="w-[300px] z-10   transition-all flex flex-col pt-12 mr-0 max-lg:fixed  max-lg:h-screen top-0 left-0  max-lg:p-4 max-lg:bg-white max-lg:-translate-x-full">
       <div className="flex-1">
         {sidebarItems.map((item, index) => (
           <Link

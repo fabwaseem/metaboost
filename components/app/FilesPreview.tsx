@@ -2,7 +2,7 @@ import { ExtendedFile, PostData } from "@/types";
 import { Grid2X2, ListTodo, Trash2, X } from "lucide-react";
 import React, { useState } from "react";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
+import { cn, formatBytes } from "@/lib/utils";
 import Image from "next/image";
 
 interface FilePreviewProps {
@@ -77,7 +77,7 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
                         {file.name}
                       </span>
                       <span className="text-xs text-gray-500">
-                        {(file.size / 1024 / 1024).toFixed(2)} MB
+                        {formatBytes(file.size)}
                       </span>
                     </div>
                     <Button
@@ -112,7 +112,7 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
                       {file.name}
                     </span>
                     <span className="text-xs text-gray-500">
-                      {(file.size / 1024 / 1024).toFixed(2)} MB
+                      {formatBytes(file.size)}
                     </span>
                     <Button
                       size="icon-sm"

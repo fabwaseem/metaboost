@@ -14,6 +14,7 @@ import {
   Vecteezy,
 } from "@/components/icons";
 import { Generator } from "@/types";
+import { MessageCircle } from "lucide-react";
 
 export const sidebarItems = [
   {
@@ -27,9 +28,9 @@ export const sidebarItems = [
     href: "/app/create",
   },
   {
-    title: "Reviews",
-    icon: Star,
-    href: "/app/reviews",
+    title: "Feedbacks",
+    icon: MessageCircle,
+    href: "/app/feedbacks",
   },
   {
     title: "Tutorials",
@@ -52,6 +53,7 @@ export const generators: Generator[] = [
     icon: AdobeStock,
     csvRequirements: {
       structure: ["Filename", "Title", "Keywords", "Category"],
+      generate: ["Title", "Keywords", "Category"],
       delimiter: ",",
     },
     categories: [
@@ -78,7 +80,6 @@ export const generators: Generator[] = [
       { id: 21, name: "Travel" },
     ],
   },
-
   {
     id: 2,
     title: "Shutterstock",
@@ -86,9 +87,9 @@ export const generators: Generator[] = [
     icon: Shutterstock,
     csvRequirements: {
       structure: ["Filename", "Description", "Keywords", "Categories"],
+      generate: ["Title", "Keywords", "Categories"],
       delimiter: ",",
     },
-
     categories: [
       { id: 1, name: "Abstract" },
       { id: 2, name: "Animals/Wildlife" },
@@ -125,6 +126,7 @@ export const generators: Generator[] = [
     icon: Freepik,
     csvRequirements: {
       structure: ["File name", "Title", "Keywords", "Prompt", "Model"],
+      generate: ["Title", "Keywords"],
       delimiter: ";",
     },
   },
@@ -135,6 +137,7 @@ export const generators: Generator[] = [
     icon: Vecteezy,
     csvRequirements: {
       structure: ["Filename", "Title", "Description", "Keywords"],
+      generate: ["Title", "Description", "Keywords"],
       delimiter: ",",
     },
   },
@@ -145,6 +148,7 @@ export const generators: Generator[] = [
     icon: Freepik,
     csvRequirements: {
       structure: ["Filename", "Title", "Description", "Keywords"],
+      generate: ["Title", "Description", "Keywords"],
       delimiter: ",",
     },
   },
@@ -161,8 +165,9 @@ export const generators: Generator[] = [
         "Category 1",
         "Category 2",
         "Category 3",
-        "keywords",
+        "Keywords",
       ],
+      generate: ["Image Name", "Description", "keywords"],
       delimiter: ",",
     },
   },

@@ -18,6 +18,7 @@ export interface Generator {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   csvRequirements: {
     structure: string[];
+    generate: string[];
     delimiter: string;
   };
   categories?: Array<{ id: number; name: string }>;
@@ -34,12 +35,17 @@ export type ExtendedFile = {
 };
 
 export type FileMetadata = {
-  title: string;
-  keywords: string[];
-  status: null | boolean;
+  Title: string;
+  Keywords: string[];
+  Description?: string;
+  Category?: number;
+  Categories?: number[] | (string | undefined)[];
+  "Image Name"?: string;
+  status?: null | boolean;
 };
 
 export type PostData = {
   generatorId: number;
+  numKeywords: number;
   files: ExtendedFile[];
 };
