@@ -20,7 +20,7 @@ const page = () => {
           <div className="relative inline-flex">
             <h1 className="inline-flex text-center text-7xl font-bold tracking-tighter sm:text-[150px]">
               Bulk Metadata <br />
-              Like Pro's
+              Like Pro`&apos;s
             </h1>
           </div>
         </div>

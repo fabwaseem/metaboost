@@ -3,19 +3,13 @@ import { columns } from "./columns";
 import { DataTable } from "@/components/datatable/DataTable";
 import prisma from "@/lib/prisma";
 
-export interface SearchParams {
-  page?: number;
-  limit?: number;
-}
 
-const page = async ({ limit, page }: SearchParams) => {
-  const newLimit = limit || 10;
+const page = async () => {
   const feedbacks = await prisma.feedback.findMany({
     orderBy: {
       createdAt: "desc",
     },
-    take: newLimit,
-    skip: page ? (page - 1) * newLimit : 0,
+    take: 10,
   });
   return (
     <>
