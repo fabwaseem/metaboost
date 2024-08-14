@@ -69,6 +69,7 @@ export async function POST(req: NextRequest, res: NextResponse) {
     data: {
       status: "PROCESSING",
       totalFiles: files.length,
+      userId: user.id,
     },
   });
 

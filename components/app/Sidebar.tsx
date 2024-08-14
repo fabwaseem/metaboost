@@ -10,24 +10,24 @@ import { Button } from "../ui/button";
 const Sidebar = () => {
   const pathname = usePathname();
   return (
-    <div className="w-[300px] z-10   transition-all flex flex-col pt-12 mr-0 max-lg:fixed  max-lg:h-screen top-0 left-0  max-lg:p-4 max-lg:bg-white max-lg:-translate-x-full">
+    <div className="left-0 top-0 z-10 mr-0 flex w-[300px] flex-col pt-12 transition-all max-lg:fixed max-lg:h-screen max-lg:-translate-x-full max-lg:bg-white max-lg:p-4">
       <div className="flex-1">
         {sidebarItems.map((item, index) => (
           <Link
             href={item.href}
             key={index}
             className={cn(
-              "flex items-center gap-4 px-8 py-6   rounded-full text-[#5F5F5F]  transition-all",
+              "flex items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all",
               pathname === item.href
-                ? "text-white bg-gradient-to-r from-black to-[#070A54]"
-                : "hover:text-black hover:bg-muted"
+                ? "bg-gradient-to-r from-black to-[#070A54] text-white"
+                : "hover:bg-muted hover:text-black",
             )}
           >
             <item.icon />
             <span>
               {item.title}
               {item.badge && (
-                <span className="bg-red-500 text-white rounded-full px-2 py-1.5 ml-3 text-2xs">
+                <span className="ml-3 rounded-full bg-red-500 px-2 py-1.5 text-2xs text-white">
                   {item.badge}
                 </span>
               )}
@@ -35,15 +35,14 @@ const Sidebar = () => {
           </Link>
         ))}
       </div>
-      {/* upgrade */}
-      <div className="text-center bg-white rounded-2xl  p-10">
-        <h1 className="text-2xl font-bold">Upgrade to PRO</h1>
-        <p className="mt-3 text-muted-foreground max">
-          Enjoy more features with pro plan
+      <div className="rounded-2xl bg-white px-5 py-8 text-center">
+        <h1 className="text-2xl font-bold">Buy more credits</h1>
+        <p className="max mt-2 text-muted-foreground">
+          Running out of credits? Buy more now to keep generating.
         </p>
-        <Link href={"/app/upgrade"}>
-          <Button className="mt-5" size={"lg"}>
-            Upgrade
+        <Link href={"/app/buy"}>
+          <Button className="mt-3" size={"lg"}>
+            Buy Now
           </Button>
         </Link>
       </div>

@@ -66,7 +66,7 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
                   parseInt(e.target.value) > 50 ? 50 : parseInt(e.target.value),
               })
             }
-            className="mt-1 "
+            className="mt-1"
           />
         </div>
       )}
