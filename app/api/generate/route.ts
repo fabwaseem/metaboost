@@ -12,7 +12,6 @@ import { generatePrompt, metadataPrompt } from "@/lib/prompt";
 import { updateUserCredits } from "@/lib/user";
 import { auth } from "@/auth";
 import { User } from "@prisma/client";
-
 export async function POST(req: NextRequest, res: NextResponse) {
   const {
     files,

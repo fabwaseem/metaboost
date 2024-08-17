@@ -13,6 +13,7 @@ import { generators } from "@/config/app";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import prisma from "@/lib/prisma";
 
 interface params {
   searchParams: {
