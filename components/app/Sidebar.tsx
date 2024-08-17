@@ -16,7 +16,7 @@ const Sidebar = () => {
   const user = useAppSelector((state) => state.user);
 
   return (
-    <div className="left-0 top-0 z-10 mr-0 flex w-[300px] flex-col transition-all max-lg:fixed max-lg:h-screen max-lg:-translate-x-full max-lg:bg-white max-lg:p-4">
+    <div className="left-0 top-0 z-10 mr-0 flex w-[300px] flex-col  max-lg:fixed max-lg:h-screen max-lg:-translate-x-full max-lg:bg-white max-lg:p-4">
       <div className="flex items-center gap-3">
         <Image
           src={user.data?.image || "/images/avatar.jpg"}

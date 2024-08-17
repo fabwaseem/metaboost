@@ -13,7 +13,12 @@ export async function apiCall<T>(
       url: route,
       data,
     });
-    return response.data;
+    const apiResponse = response.data;
+    if (!apiResponse.success) {
+      toast.error(apiResponse.msg);
+      return null;
+    }
+    return apiResponse;
   } catch (error: any) {
     if (error.response) {
       toast.error(error.response.data.msg);

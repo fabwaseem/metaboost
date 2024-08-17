@@ -72,6 +72,8 @@ const CreateForm = () => {
         error: 0,
       });
       checkTaskStatus(res.taskId);
+    } else {
+      setIsGenerating(false);
     }
   };
 

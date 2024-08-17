@@ -43,6 +43,11 @@ enum Role {
   SUPERADMIN
 }
 
+enum AiApi {
+  OPENAI
+  GEMINI
+}
+
 model User {
   id                 String              @id @default(cuid())
   name               String?
@@ -50,6 +55,9 @@ model User {
   emailVerified      DateTime?           @map("email_verified")
   image              String?
   role               Role                @default(USER)
+  openAiApiKey       String?
+  geminiApiKey       String?
+  preferredApi       AiApi?              @default(OPENAI)
   accounts           Account[]
   sessions           Session[]
   credits            Credits?
@@ -71,7 +79,6 @@ model Credits {
 
   @@map("credits")
 }
-
 
 enum TransactionType {
   PURCHASE
@@ -137,17 +144,17 @@ enum TaskStatus {
 }
 
 model Task {
-  id         String     @id @default(cuid())
-  status     TaskStatus @default(PROCESSING)
-  progress   Int        @default(0)
-  totalFiles Int
-  generator  String
+  id          String     @id @default(cuid())
+  status      TaskStatus @default(PROCESSING)
+  progress    Int        @default(0)
+  totalFiles  Int
+  generator   String
   creditsUsed Int
-  result     Json?
-  userId     String     @map("user_id")
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  result      Json?
+  userId      String     @map("user_id")
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   @@map("tasks")
 }

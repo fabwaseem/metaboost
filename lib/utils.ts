@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import {
+  APICallError,
   generateObject,
   generateText,
   JSONParseError,
@@ -10,6 +11,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import Resizer from "react-image-file-resizer";
 import { metadataPrompt } from "./prompt";
+import { AiApi } from "@prisma/client";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -31,6 +33,36 @@ export const trimFileName = (name: string, length: number) => {
   }
   return name;
 };
+
+export async function checkApiKeyValidity(
+  apiType: AiApi,
+  apiKey: string,
+): Promise<{ success: boolean; msg: string }> {
+  try {
+    const provider =
+      apiType === "OPENAI"
+        ? createOpenAI({ apiKey })
+        : createGoogleGenerativeAI({ apiKey });
+
+    const { text } = await generateText({
+      model: provider(
+        apiType === "OPENAI" ? "gpt-3.5-turbo" : "models/gemini-1.5-pro-latest",
+      ),
+      prompt: ` Reply with only  "hi"  `,
+    });
+    console.log({ text });
+    return { success: true, msg: "API key is valid" };
+  } catch (error: any) {
+    console.error("API key validation error:", error);
+    if (error instanceof APICallError) {
+      return { success: false, msg: error.message };
+    }
+    return {
+      success: false,
+      msg: "Failed to validate API key. Please check your key and try again.",
+    };
+  }
+}
 
 export const getMetadadataByFilename = async ({
   openAiApiKey,
@@ -74,18 +106,23 @@ export const getMetadadataByFilename = async ({
     });
 
     const parsedJson = JSON.parse(text);
-    return parsedJson;
+    return { success: true, data: parsedJson };
   } catch (error: any) {
-    if (TypeValidationError.isInstance(error)) {
-      console.log(error.value);
-    } else if (JSONParseError.isInstance(error)) {
-      console.log(error.text);
-    } else {
-      console.log("Something went wrong, please check your keys and try again");
+    if (error instanceof APICallError) {
+      return { success: false, msg: error.message };
     }
-    console.log(error);
-    throw error;
-    return null;
+
+    if (error instanceof SyntaxError) {
+      return {
+        success: false,
+        msg: "Failed to parse the generated metadata. Please try again.",
+      };
+    }
+
+    return {
+      success: false,
+      msg: "An unexpected error occurred. Please check your API key and try again.",
+    };
   }
 };
 export const getMetadadataByImage = async ({

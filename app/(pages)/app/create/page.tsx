@@ -9,9 +9,7 @@ const page = () => {
       <p className="mt-2 pb-4 text-sm text-muted-foreground">
         Generate CSV files with metadata
       </p>
-      <ScrollArea>
-        <CreateForm />
-      </ScrollArea>
+      <CreateForm />
     </>
   );
 };

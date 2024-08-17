@@ -22,6 +22,7 @@ const page = async () => {
             <Link
               href={`https://www.youtube.com/watch?v=${video.id}`}
               key={video.id}
+              target="_blank"
             >
               <div className="relative aspect-video">
                 <Image

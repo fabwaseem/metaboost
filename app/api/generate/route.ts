@@ -4,14 +4,15 @@ import prisma from "@/lib/prisma";
 import { ExtendedFile, Generator } from "@/types";
 import {
   CREDITS_PER_FILE_WITH_OUR_API,
+  CREDITS_PER_FILE_WITH_USER_API,
   PROCESS_FILES_AT_A_TIME,
   UPDATE_INTERVAL,
 } from "@/config/api";
-import { getMetadadataByFilename } from "@/lib/utils";
-import { generatePrompt, metadataPrompt } from "@/lib/prompt";
+import { checkApiKeyValidity, getMetadadataByFilename } from "@/lib/utils";
+import { generatePrompt } from "@/lib/prompt";
 import { updateUserCredits } from "@/lib/user";
 import { auth } from "@/auth";
-import { User } from "@prisma/client";
+import { AiApi, User } from "@prisma/client";
 export async function POST(req: NextRequest, res: NextResponse) {
   const {
     files,
@@ -51,8 +52,36 @@ export async function POST(req: NextRequest, res: NextResponse) {
     where: { userId: user.id },
   });
 
-  const totalRequiredCredits = files.length * CREDITS_PER_FILE_WITH_OUR_API;
+  let apiKey: string | undefined;
+  let apiType: AiApi | undefined;
 
+  let ourApi = false;
+
+  if (user.openAiApiKey && user.geminiApiKey) {
+    // User has both keys, use preferred API
+    if (user.preferredApi === "GEMINI") {
+      apiKey = user.geminiApiKey;
+      apiType = "GEMINI";
+    } else {
+      apiKey = user.openAiApiKey;
+      apiType = "OPENAI";
+    }
+  } else if (user.openAiApiKey) {
+    apiKey = user.openAiApiKey;
+    apiType = "OPENAI";
+  } else if (user.geminiApiKey) {
+    apiKey = user.geminiApiKey;
+    apiType = "GEMINI";
+  } else {
+    // User hasn't added any keys, use our OpenAI key
+    apiKey = process.env.OPENAI_API_KEY;
+    apiType = "OPENAI";
+    ourApi = true;
+  }
+
+  const totalRequiredCredits =
+    files.length *
+    (ourApi ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API);
   if (!userCredits || userCredits.balance < totalRequiredCredits) {
     return NextResponse.json(
       {
@@ -60,6 +89,20 @@ export async function POST(req: NextRequest, res: NextResponse) {
         msg: "Insufficient credits, buy now to keep generating",
       },
       { status: 402 },
+    );
+  }
+
+  const apiCheck = await checkApiKeyValidity("OPENAI", apiKey + "");
+
+  if (!apiCheck.success) {
+    return NextResponse.json(
+      {
+        success: false,
+        msg: ourApi
+          ? "Something went wrong, please try again later"
+          : apiCheck.msg,
+      },
+      { status: 400 },
     );
   }
 
@@ -75,7 +118,14 @@ export async function POST(req: NextRequest, res: NextResponse) {
   });
 
   // Start processing files asynchronously
-  processFilesAsync(task.id, files, generator, numKeywords, user);
+  processFilesAsync(
+    task.id,
+    files,
+    generator,
+    numKeywords,
+    user,
+    totalRequiredCredits,
+  );
 
   return NextResponse.json({ success: true, taskId: task.id }, { status: 200 });
 }
@@ -86,6 +136,7 @@ async function processFilesAsync(
   generator: Generator,
   numKeywords: number,
   user: User,
+  totalRequiredCredits: number,
 ) {
   let results: any[] = [];
   let lastUpdateTime = Date.now();
@@ -106,7 +157,13 @@ async function processFilesAsync(
   };
 
   const processSingleFile = async (file: ExtendedFile) => {
-    const newResult = await processFile(file, generator, numKeywords, user);
+    const newResult = await processFile(
+      file,
+      generator,
+      numKeywords,
+      user,
+      totalRequiredCredits,
+    );
     results.push(newResult);
     await updateProgress();
     return newResult;
@@ -134,18 +191,48 @@ async function processFile(
   generator: Generator,
   numKeywords: number,
   user: User,
+  totalRequiredCredits: number,
 ) {
   try {
     const prompt = generatePrompt(generator, numKeywords);
-    console.log(prompt);
-    const metadata = await getMetadadataByFilename({
+
+    let apiKey: string | undefined;
+    let apiType: AiApi | undefined;
+
+    if (user.openAiApiKey && user.geminiApiKey) {
+      // User has both keys, use preferred API
+      if (user.preferredApi === "GEMINI") {
+        apiKey = user.geminiApiKey;
+        apiType = "GEMINI";
+      } else {
+        apiKey = user.openAiApiKey;
+        apiType = "OPENAI";
+      }
+    } else if (user.openAiApiKey) {
+      apiKey = user.openAiApiKey;
+      apiType = "OPENAI";
+    } else if (user.geminiApiKey) {
+      apiKey = user.geminiApiKey;
+      apiType = "GEMINI";
+    } else {
+      // User hasn't added any keys, use our OpenAI key
+      apiKey = process.env.OPENAI_API_KEY;
+      apiType = "OPENAI";
+    }
+
+    const result = await getMetadadataByFilename({
       filename: file.name,
-      openAiApiKey: process.env.OPENAI_API_KEY,
+      [apiType === "OPENAI" ? "openAiApiKey" : "geminiApiKey"]: apiKey,
       metadataPrompt: prompt,
     });
+
+    if (!result.success) {
+      throw new Error(result.msg);
+    }
     // Update user credits
-    await updateUserCredits(user.id, CREDITS_PER_FILE_WITH_OUR_API, "USAGE");
-    const processedMetadata = processMetadata(metadata, file, generator);
+
+    await updateUserCredits(user.id, totalRequiredCredits, "USAGE");
+    const processedMetadata = processMetadata(result.data, file, generator);
     return {
       id: file.id,
       metadata: {
@@ -153,8 +240,8 @@ async function processFile(
         status: true,
       },
     };
-  } catch (error) {
-    console.log("Error processing file:", error);
+  } catch (error: any) {
+    console.log("Error processing file");
     return {
       id: file.id,
       metadata: {

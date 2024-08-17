@@ -57,10 +57,19 @@ const FileMetadata = ({
   };
 
   const handleSave = () => {
+    // set success true in the metadata
+    const updatedFile = {
+      ...currentEditedFile,
+      metadata: {
+        ...currentEditedFile.metadata,
+        status: true,
+      },
+    };
+
     setPostData((prevState) => ({
       ...prevState,
       files: prevState.files.map((f) =>
-        f.id === currentEditedFile?.id ? currentEditedFile : f,
+        f.id === currentEditedFile?.id ? updatedFile : f,
       ),
     }));
   };
