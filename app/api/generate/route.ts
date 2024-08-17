@@ -69,6 +69,8 @@ export async function POST(req: NextRequest, res: NextResponse) {
     data: {
       status: "PROCESSING",
       totalFiles: files.length,
+      generator: generator.title,
+      creditsUsed: totalRequiredCredits,
       userId: user.id,
     },
   });
@@ -193,7 +195,7 @@ const processMetadata = (
         Title: metadata.Title,
         Keywords: metadata.Keywords,
         Prompt: metadata.Title,
-        Model: "Midjourney  5",
+        Model: "Midjourney 5",
       };
       break;
     case 4:

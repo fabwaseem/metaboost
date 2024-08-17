@@ -1,6 +1,5 @@
-import { generators } from "@/config/app";
 import { cn, truncateString } from "@/lib/utils";
-import { ExtendedFile, PostData } from "@/types";
+import { ExtendedFile, Generator, PostData } from "@/types";
 import Image from "next/image";
 import React, { useState } from "react";
 import { Button } from "../ui/button";
@@ -30,9 +29,18 @@ interface FileMetadataProps {
   file: ExtendedFile;
   postData: PostData;
   setPostData: React.Dispatch<React.SetStateAction<PostData>>;
+  generator: Generator;
 }
 
-const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
+const FileMetadata = ({
+  file,
+  postData,
+  setPostData,
+  generator,
+}: FileMetadataProps) => {
+  const [currentEditedFile, setCurrentEditedFile] =
+    useState<ExtendedFile>(file);
+
   const deleteFile = (fileId: string): void => {
     setPostData((prevState) => ({
       ...prevState,
@@ -41,11 +49,19 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
   };
 
   const categoriesToOptions = () => {
-    const generator = generators.find((g) => g.id === postData.generatorId);
     if (!generator || !generator.categories) return [];
     return generator?.categories.map((category) => ({
       value: category.id.toString(),
       label: category.name,
+    }));
+  };
+
+  const handleSave = () => {
+    setPostData((prevState) => ({
+      ...prevState,
+      files: prevState.files.map((f) =>
+        f.id === currentEditedFile?.id ? currentEditedFile : f,
+      ),
     }));
   };
 
@@ -89,7 +105,7 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
                 {file.metadata?.Keywords.map((keyword) => (
                   <span
                     key={keyword}
-                    className="rounded-full bg-blue-900 px-2 py-0.5 text-white"
+                    className="rounded-full bg-purple-500 px-2 py-0.5 text-white"
                   >
                     {keyword}
                   </span>
@@ -101,10 +117,9 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
               <div className="text-xs text-gray-500">
                 Category:{" "}
                 {
-                  generators
-                    .find((g) => g.id === postData.generatorId)
-                    ?.categories?.find((c) => c.id === file.metadata?.Category)
-                    ?.name
+                  generator?.categories?.find(
+                    (c) => c.id === file.metadata?.Category,
+                  )?.name
                 }
               </div>
             )}
@@ -114,15 +129,16 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
                 {file.metadata?.Categories.map((cat) => (
                   <span
                     key={cat}
-                    className="rounded-full bg-blue-900 px-2 py-0.5 text-xs text-white"
+                    className="rounded-full bg-purple-500 px-2 py-0.5 text-white"
                   >
-                    {
-                      generators
-                        .find((g) => g.id === postData.generatorId)
-                        ?.categories?.find((c) => c.id === cat)?.name
-                    }
+                    {generator.categories?.find((c) => c.id === cat)?.name}
                   </span>
                 ))}
+              </div>
+            )}
+            {file.metadata?.Model && (
+              <div className="text-xs text-gray-500">
+                Model: {file.metadata?.Model}
               </div>
             )}
           </>
@@ -140,6 +156,7 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
               variant="secondary"
               className="rounded-full"
               aria-label="Edit file"
+              onClick={() => setCurrentEditedFile(file)}
             >
               <Edit size={16} />
             </Button>
@@ -148,7 +165,10 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
             <DialogHeader>
               <DialogTitle>Edit File Details</DialogTitle>
             </DialogHeader>
-            {(file.metadata?.Title || file.metadata?.["Image Name"]) && (
+            {(file.metadata?.Title ||
+              file.metadata?.["Image Name"] ||
+              generator.csvRequirements.structure.includes("Title") ||
+              generator.csvRequirements.structure.includes("Image Name")) && (
               <div>
                 <label className="mb-1 text-xs font-bold" htmlFor="title">
                   Title:
@@ -156,32 +176,48 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
                 <Input
                   id="title"
                   placeholder="Title"
-                  value={file.metadata?.Title || file.metadata?.["Image Name"]}
+                  value={
+                    currentEditedFile.metadata?.Title ||
+                    currentEditedFile.metadata?.["Image Name"] ||
+                    ""
+                  }
                   onChange={(e) => {
-                    setPostData((prevState) => ({
+                    setCurrentEditedFile((prevState) => ({
                       ...prevState,
-                      files: prevState.files.map((f) =>
-                        f.id === file.id
-                          ? {
-                              ...f,
-                              metadata: {
-                                ...f.metadata,
-                                ...(file.metadata?.Title
-                                  ? { Title: e.target.value }
-                                  : {
-                                      "Image Name":
-                                        file.metadata?.["Image Name"],
-                                    }),
-                              },
-                            }
-                          : f,
-                      ),
+                      metadata: {
+                        ...prevState.metadata,
+                        ...(file.metadata?.Title
+                          ? { Title: e.target.value }
+                          : { "Image Name": e.target.value }),
+                      },
                     }));
                   }}
+                  // onChange={(e) => {
+                  //   setPostData((prevState) => ({
+                  //     ...prevState,
+                  //     files: prevState.files.map((f) =>
+                  //       f.id === file.id
+                  //         ? {
+                  //             ...f,
+                  //             metadata: {
+                  //               ...f.metadata,
+                  //               ...(file.metadata?.Title
+                  //                 ? { Title: e.target.value }
+                  //                 : {
+                  //                     "Image Name":
+                  //                       file.metadata?.["Image Name"],
+                  //                   }),
+                  //             },
+                  //           }
+                  //         : f,
+                  //     ),
+                  //   }));
+                  // }}
                 />
               </div>
             )}
-            {file.metadata?.Description && (
+            {(file.metadata?.Description ||
+              generator.csvRequirements.structure.includes("Description")) && (
               <div>
                 <label className="mb-1 text-xs font-bold" htmlFor="description">
                   Description:
@@ -189,27 +225,37 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
                 <Textarea
                   id="description"
                   placeholder="Description"
-                  value={file.metadata?.Description}
+                  value={currentEditedFile.metadata?.Description || ""}
                   onChange={(e) => {
-                    setPostData((prevState) => ({
+                    setCurrentEditedFile((prevState) => ({
                       ...prevState,
-                      files: prevState.files.map((f) =>
-                        f.id === file.id
-                          ? {
-                              ...f,
-                              metadata: {
-                                ...f.metadata,
-                                Description: e.target.value,
-                              },
-                            }
-                          : f,
-                      ),
+                      metadata: {
+                        ...prevState.metadata,
+                        Description: e.target.value,
+                      },
                     }));
                   }}
+                  // onChange={(e) => {
+                  //   setPostData((prevState) => ({
+                  //     ...prevState,
+                  //     files: prevState.files.map((f) =>
+                  //       f.id === file.id
+                  //         ? {
+                  //             ...f,
+                  //             metadata: {
+                  //               ...f.metadata,
+                  //               Description: e.target.value,
+                  //             },
+                  //           }
+                  //         : f,
+                  //     ),
+                  //   }));
+                  // }}
                 />
               </div>
             )}
-            {file.metadata?.Keywords && (
+            {(file.metadata?.Keywords ||
+              generator.csvRequirements.structure.includes("Keywords")) && (
               <div>
                 <label className="mb-1 text-xs font-bold" htmlFor="keywords">
                   Keywords:
@@ -217,103 +263,192 @@ const FileMetadata = ({ file, postData, setPostData }: FileMetadataProps) => {
                 <Textarea
                   id="keywords"
                   placeholder="Keywords"
-                  value={file.metadata?.Keywords.join(", ")}
+                  value={currentEditedFile.metadata?.Keywords?.join(", ") || ""}
                   onChange={(e) => {
                     const value = e.target.value;
-                    const keywords = value.split(",").map((k) => k.trim());
-                    setPostData((prevState) => ({
+                    let keywords = value.split(",").map((k) => k.trim());
+                    keywords = keywords.filter((k) => k !== "");
+                    setCurrentEditedFile((prevState) => ({
                       ...prevState,
-                      files: prevState.files.map((f) =>
-                        f.id === file.id
-                          ? {
-                              ...f,
-                              metadata: {
-                                ...f.metadata,
-                                Keywords: keywords,
-                              },
-                            }
-                          : f,
-                      ),
+                      metadata: {
+                        ...prevState.metadata,
+                        Keywords: keywords,
+                      },
                     }));
                   }}
+                  // onChange={(e) => {
+                  //   const value = e.target.value;
+                  //   const keywords = value.split(",").map((k) => k.trim());
+                  //   setPostData((prevState) => ({
+                  //     ...prevState,
+                  //     files: prevState.files.map((f) =>
+                  //       f.id === file.id
+                  //         ? {
+                  //             ...f,
+                  //             metadata: {
+                  //               ...f.metadata,
+                  //               Keywords: keywords,
+                  //             },
+                  //           }
+                  //         : f,
+                  //     ),
+                  //   }));
+                  // }}
                 />
               </div>
             )}
-            {file.metadata?.Category && (
+            {(file.metadata?.Category ||
+              generator.csvRequirements.structure.includes("Category")) && (
               <div>
                 <label className="mb-1 text-xs font-bold" htmlFor="category">
                   Category:
                 </label>
                 <Select
-                  defaultValue={file.metadata?.Category.toString()}
-                  onValueChange={(value) => {
-                    setPostData((prevState) => ({
+                  defaultValue={
+                    currentEditedFile.metadata?.Category
+                      ? currentEditedFile.metadata?.Category.toString()
+                      : "1"
+                  }
+                  onValueChange={(value) =>
+                    setCurrentEditedFile((prevState) => ({
                       ...prevState,
-                      files: prevState.files.map((f) =>
-                        f.id === file.id
-                          ? {
-                              ...f,
-                              metadata: {
-                                ...f.metadata,
-                                Category: parseInt(value),
-                              },
-                            }
-                          : f,
-                      ),
-                    }));
-                  }}
+                      metadata: {
+                        ...prevState.metadata,
+                        Category: parseInt(value),
+                      },
+                    }))
+                  }
+                  // onValueChange={(value) => {
+                  //   setPostData((prevState) => ({
+                  //     ...prevState,
+                  //     files: prevState.files.map((f) =>
+                  //       f.id === file.id
+                  //         ? {
+                  //             ...f,
+                  //             metadata: {
+                  //               ...f.metadata,
+                  //               Category: parseInt(value),
+                  //             },
+                  //           }
+                  //         : f,
+                  //     ),
+                  //   }));
+                  // }}
                 >
                   <SelectTrigger className="">
                     <SelectValue placeholder="Category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {generators
-                      .find((g) => g.id === postData.generatorId)
-                      ?.categories?.map((category) => (
-                        <SelectItem
-                          key={category.id}
-                          value={category.id.toString()}
-                        >
-                          {category.name}
-                        </SelectItem>
-                      ))}
+                    {generator?.categories?.map((category) => (
+                      <SelectItem
+                        key={category.id}
+                        value={category.id.toString()}
+                      >
+                        {category.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
             )}
-            {file.metadata?.Categories && (
+            {(file.metadata?.Categories ||
+              generator.csvRequirements.structure.includes("Categories")) && (
               <div>
                 <label className="mb-1 text-xs font-bold" htmlFor="categories">
                   Categories:
                 </label>
                 <MultiSelect
                   options={categoriesToOptions()}
-                  defaultValue={file.metadata?.Categories.map(
-                    (c) => c?.toString() || "",
-                  )}
-                  onValueChange={(value) => {
-                    console.log(value);
-                    setPostData((prevState) => ({
+                  defaultValue={
+                    currentEditedFile.metadata?.Categories
+                      ? currentEditedFile.metadata?.Categories.map(
+                          (c) => c?.toString() || "",
+                        )
+                      : []
+                  }
+                  onValueChange={(value) =>
+                    setCurrentEditedFile((prevState) => ({
                       ...prevState,
-                      files: prevState.files.map((f) =>
-                        f.id === file.id
-                          ? {
-                              ...f,
-                              metadata: {
-                                ...f.metadata,
-                                Categories: value.map((v) => parseInt(v)),
-                              },
-                            }
-                          : f,
-                      ),
-                    }));
-                  }}
+                      metadata: {
+                        ...prevState.metadata,
+                        Categories: value.map((v) => parseInt(v)),
+                      },
+                    }))
+                  }
+                  // onValueChange={(value) => {
+                  //   console.log(value);
+                  //   setPostData((prevState) => ({
+                  //     ...prevState,
+                  //     files: prevState.files.map((f) =>
+                  //       f.id === file.id
+                  //         ? {
+                  //             ...f,
+                  //             metadata: {
+                  //               ...f.metadata,
+                  //               Categories: value.map((v) => parseInt(v)),
+                  //             },
+                  //           }
+                  //         : f,
+                  //     ),
+                  //   }));
+                  // }}
                   variant="secondary"
                 />
               </div>
             )}
+            {(file.metadata?.Model ||
+              generator.csvRequirements.structure.includes("Model")) && (
+              <div>
+                <label className="mb-1 text-xs font-bold" htmlFor="category">
+                  Model:
+                </label>
+                <Select
+                  defaultValue={
+                    currentEditedFile.metadata?.Model
+                      ? currentEditedFile.metadata?.Model.toString()
+                      : ""
+                  }
+                  onValueChange={(value) =>
+                    setCurrentEditedFile((prevState) => ({
+                      ...prevState,
+                      metadata: {
+                        ...prevState.metadata,
+                        Model: value,
+                      },
+                    }))
+                  }
+                  // onValueChange={(value) => {
+                  //   setPostData((prevState) => ({
+                  //     ...prevState,
+                  //     files: prevState.files.map((f) =>
+                  //       f.id === file.id
+                  //         ? {
+                  //             ...f,
+                  //             metadata: {
+                  //               ...f.metadata,
+                  //               Model: value,
+                  //             },
+                  //           }
+                  //         : f,
+                  //     ),
+                  //   }));
+                  // }}
+                >
+                  <SelectTrigger className="">
+                    <SelectValue placeholder="Model" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {generator?.models?.map((models) => (
+                      <SelectItem key={models} value={models}>
+                        {models}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <DialogClose asChild>
-              <Button size="lg" className="mt-4">
+              <Button size="lg" className="mt-4" onClick={handleSave}>
                 <Save size={16} />
                 Save
               </Button>

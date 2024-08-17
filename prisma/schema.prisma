@@ -66,12 +66,12 @@ model Credits {
   userId    String   @unique
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   balance   Int      @default(0)
-  images    Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("credits")
 }
+
 
 enum TransactionType {
   PURCHASE
@@ -141,6 +141,8 @@ model Task {
   status     TaskStatus @default(PROCESSING)
   progress   Int        @default(0)
   totalFiles Int
+  generator  String
+  creditsUsed Int
   result     Json?
   userId     String     @map("user_id")
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)

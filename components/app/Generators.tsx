@@ -13,7 +13,7 @@ interface GeneratorProps {
 const Generators = ({ postData, setPostData }: GeneratorProps) => {
   return (
     <>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className=" text-lg font-medium text-muted-foreground">
         Choose a generator to get started
       </p>
       <div className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
@@ -23,7 +23,7 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
             className={cn(
               "flex cursor-pointer flex-col items-center justify-center gap-5 rounded-2xl bg-muted p-5",
               postData.generatorId === generator.id &&
-                "bg-gradient-to-r from-black to-[#070A54] text-white",
+                "bg-gradient-to-r from-blue-500 to-purple-500 text-white",
             )}
             onClick={() =>
               setPostData({ ...postData, generatorId: generator.id })

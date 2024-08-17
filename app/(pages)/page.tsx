@@ -20,15 +20,14 @@ const page = () => {
           <div className="relative inline-flex">
             <h1 className="inline-flex text-center text-7xl font-bold tracking-tighter sm:text-[150px]">
               Bulk Metadata <br />
-              Like Pro`&apos;s
+              Like Pro&apos;s
             </h1>
           </div>
         </div>
         <div className="flex justify-center">
           <p className="mt-8 max-w-xl text-center text-xl">
             Streamline your microstock workflow with our efficient tool. Select
-            your files and instantly generate a CSV containing metadata for
-            thousands of images, saving time and effort in the upload process.
+            your files and instantly generate a CSV.
           </p>
         </div>
         <div className="mt-8 flex justify-center">

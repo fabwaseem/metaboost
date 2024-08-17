@@ -22,6 +22,7 @@ export interface Generator {
     delimiter: string;
   };
   categories?: Array<{ id: number; name: string }>;
+  models?: Array<string>;
 }
 
 export type ExtendedFile = {
@@ -42,6 +43,7 @@ export type FileMetadata = {
   Categories?: number[] | (string | undefined)[];
   "Image Name"?: string;
   status?: null | boolean;
+  Model?: string;
 };
 
 export type PostData = {

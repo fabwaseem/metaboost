@@ -77,7 +77,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
 
   return (
     <>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className=" text-lg  font-medium text-muted-foreground">
         Select all your files you want to generate
       </p>
       <div

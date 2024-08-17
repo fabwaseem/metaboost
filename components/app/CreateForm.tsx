@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { PostData } from "@/types";
+import { Generator, PostData } from "@/types";
 import Generators from "./Generators";
 import Uploader from "./Uploader";
 import axios from "axios";
@@ -15,8 +15,11 @@ import { generators } from "@/config/app";
 import Papa from "papaparse";
 import { apiCall } from "@/lib/api";
 import FileMetadata from "./FileMetadataPreview";
+import { useAppDispatch } from "@/store/useRedux";
+import { fetchUserData, updateUserData } from "@/store/slices/userSlice";
 
 const CreateForm = () => {
+  const dispatch = useAppDispatch();
   const [currentStep, setCurrentStep] = useState(1);
   const [postData, setPostData] = useState<PostData>({
     generatorId: 1,
@@ -31,6 +34,16 @@ const CreateForm = () => {
     success: 0,
     error: 0,
   });
+  const [selectedGenerator, setSelectedGenerator] = useState<Generator | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (postData.generatorId) {
+      const generator = generators.find((g) => g.id === postData.generatorId);
+      setSelectedGenerator(generator || null);
+    }
+  }, [postData.generatorId]);
 
   const handleGenerate = async () => {
     setIsGenerating(true);
@@ -66,7 +79,6 @@ const CreateForm = () => {
     const data = await apiCall("GET", `/api/task?taskId=${taskId}`);
     if (data.success) {
       const { status, progress, result } = data.task as any;
-      console.log({ result });
       setProgress((prev) => ({
         ...prev,
         processed: progress,
@@ -93,6 +105,8 @@ const CreateForm = () => {
       if (status === "COMPLETED") {
         setCompleted(true);
         setIsGenerating(false);
+        dispatch(updateUserData());
+        console.log(result);
         toast.success("Processing completed");
       } else if (status === "FAILED") {
         toast.error("Task processing failed");
@@ -149,7 +163,7 @@ const CreateForm = () => {
 
         {currentStep === 3 && (
           <>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="text-lg font-medium text-muted-foreground">
               {completed
                 ? `Processing completed, you can download the files now`
                 : `Processing  ${progress.total} files, please wait...`}
@@ -200,6 +214,7 @@ const CreateForm = () => {
                       file={file}
                       postData={postData}
                       setPostData={setPostData}
+                      generator={selectedGenerator as Generator}
                     />
                   ))}
                 </ul>

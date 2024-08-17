@@ -78,7 +78,6 @@ export const updateUserCredits = async (
       where: { userId },
       data: {
         balance: newBalance,
-        ...(type === "USAGE" && { images: { increment: 1 } }),
       },
     });
 
