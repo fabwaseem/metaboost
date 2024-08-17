@@ -13,14 +13,31 @@ import { generatePrompt } from "@/lib/prompt";
 import { updateUserCredits } from "@/lib/user";
 import { auth } from "@/auth";
 import { AiApi, User } from "@prisma/client";
-export async function POST(req: NextRequest, res: NextResponse) {
-  const {
-    files,
-    generatorId,
-    numKeywords,
-  }: { files: ExtendedFile[]; generatorId: number; numKeywords: number } =
-    await req.json();
 
+async function getUserApiConfig(
+  user: User,
+): Promise<{ apiKey: string; apiType: AiApi; ourApi: boolean }> {
+  if (user.openAiApiKey && user.geminiApiKey) {
+    return {
+      apiKey:
+        user.preferredApi === "GEMINI" ? user.geminiApiKey : user.openAiApiKey,
+      apiType: user.preferredApi as AiApi,
+      ourApi: false,
+    };
+  } else if (user.openAiApiKey) {
+    return { apiKey: user.openAiApiKey, apiType: "OPENAI", ourApi: false };
+  } else if (user.geminiApiKey) {
+    return { apiKey: user.geminiApiKey, apiType: "GEMINI", ourApi: false };
+  }
+  return {
+    apiKey: process.env.OPENAI_API_KEY!,
+    apiType: "OPENAI",
+    ourApi: true,
+  };
+}
+
+export async function POST(req: NextRequest) {
+  const { files, generatorId, numKeywords } = await req.json();
   const session = await auth();
   const user = await prisma.user.findUnique({
     where: { id: session?.user.id },
@@ -33,7 +50,7 @@ export async function POST(req: NextRequest, res: NextResponse) {
     );
   }
 
-  if (!files || !Array.isArray(files) || files.length === 0) {
+  if (!files?.length) {
     return NextResponse.json(
       { success: false, msg: "No files provided" },
       { status: 400 },
@@ -48,40 +65,15 @@ export async function POST(req: NextRequest, res: NextResponse) {
     );
   }
 
+  const { apiKey, apiType, ourApi } = await getUserApiConfig(user);
+  const creditsPerFile = ourApi
+    ? CREDITS_PER_FILE_WITH_OUR_API
+    : CREDITS_PER_FILE_WITH_USER_API;
+  const totalRequiredCredits = files.length * creditsPerFile;
+
   const userCredits = await prisma.credits.findUnique({
     where: { userId: user.id },
   });
-
-  let apiKey: string | undefined;
-  let apiType: AiApi | undefined;
-
-  let ourApi = false;
-
-  if (user.openAiApiKey && user.geminiApiKey) {
-    // User has both keys, use preferred API
-    if (user.preferredApi === "GEMINI") {
-      apiKey = user.geminiApiKey;
-      apiType = "GEMINI";
-    } else {
-      apiKey = user.openAiApiKey;
-      apiType = "OPENAI";
-    }
-  } else if (user.openAiApiKey) {
-    apiKey = user.openAiApiKey;
-    apiType = "OPENAI";
-  } else if (user.geminiApiKey) {
-    apiKey = user.geminiApiKey;
-    apiType = "GEMINI";
-  } else {
-    // User hasn't added any keys, use our OpenAI key
-    apiKey = process.env.OPENAI_API_KEY;
-    apiType = "OPENAI";
-    ourApi = true;
-  }
-
-  const totalRequiredCredits =
-    files.length *
-    (ourApi ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API);
   if (!userCredits || userCredits.balance < totalRequiredCredits) {
     return NextResponse.json(
       {
@@ -92,8 +84,7 @@ export async function POST(req: NextRequest, res: NextResponse) {
     );
   }
 
-  const apiCheck = await checkApiKeyValidity("OPENAI", apiKey + "");
-
+  const apiCheck = await checkApiKeyValidity(apiType, apiKey);
   if (!apiCheck.success) {
     return NextResponse.json(
       {
@@ -106,7 +97,6 @@ export async function POST(req: NextRequest, res: NextResponse) {
     );
   }
 
-  // Create a new task in the database
   const task = await prisma.task.create({
     data: {
       status: "PROCESSING",
@@ -117,7 +107,6 @@ export async function POST(req: NextRequest, res: NextResponse) {
     },
   });
 
-  // Start processing files asynchronously
   processFilesAsync(
     task.id,
     files,
@@ -125,6 +114,8 @@ export async function POST(req: NextRequest, res: NextResponse) {
     numKeywords,
     user,
     totalRequiredCredits,
+    apiKey,
+    apiType,
   );
 
   return NextResponse.json({ success: true, taskId: task.id }, { status: 200 });
@@ -137,6 +128,8 @@ async function processFilesAsync(
   numKeywords: number,
   user: User,
   totalRequiredCredits: number,
+  apiKey: string,
+  apiType: AiApi,
 ) {
   let results: any[] = [];
   let lastUpdateTime = Date.now();
@@ -161,8 +154,8 @@ async function processFilesAsync(
       file,
       generator,
       numKeywords,
-      user,
-      totalRequiredCredits,
+      apiKey,
+      apiType,
     );
     results.push(newResult);
     await updateProgress();
@@ -174,9 +167,8 @@ async function processFilesAsync(
       const batch = files.slice(i, i + PROCESS_FILES_AT_A_TIME);
       await Promise.all(batch.map(processSingleFile));
     }
-
-    // Ensure final update
     await updateProgress(true);
+    await updateUserCredits(user.id, totalRequiredCredits, "USAGE");
   } catch (error) {
     console.error("Error processing files:", error);
     await prisma.task.update({
@@ -190,36 +182,11 @@ async function processFile(
   file: ExtendedFile,
   generator: Generator,
   numKeywords: number,
-  user: User,
-  totalRequiredCredits: number,
+  apiKey: string,
+  apiType: AiApi,
 ) {
   try {
     const prompt = generatePrompt(generator, numKeywords);
-
-    let apiKey: string | undefined;
-    let apiType: AiApi | undefined;
-
-    if (user.openAiApiKey && user.geminiApiKey) {
-      // User has both keys, use preferred API
-      if (user.preferredApi === "GEMINI") {
-        apiKey = user.geminiApiKey;
-        apiType = "GEMINI";
-      } else {
-        apiKey = user.openAiApiKey;
-        apiType = "OPENAI";
-      }
-    } else if (user.openAiApiKey) {
-      apiKey = user.openAiApiKey;
-      apiType = "OPENAI";
-    } else if (user.geminiApiKey) {
-      apiKey = user.geminiApiKey;
-      apiType = "GEMINI";
-    } else {
-      // User hasn't added any keys, use our OpenAI key
-      apiKey = process.env.OPENAI_API_KEY;
-      apiType = "OPENAI";
-    }
-
     const result = await getMetadadataByFilename({
       filename: file.name,
       [apiType === "OPENAI" ? "openAiApiKey" : "geminiApiKey"]: apiKey,
@@ -229,89 +196,46 @@ async function processFile(
     if (!result.success) {
       throw new Error(result.msg);
     }
-    // Update user credits
 
-    await updateUserCredits(user.id, totalRequiredCredits, "USAGE");
     const processedMetadata = processMetadata(result.data, file, generator);
-    return {
-      id: file.id,
-      metadata: {
-        ...processedMetadata,
-        status: true,
-      },
-    };
-  } catch (error: any) {
-    console.log("Error processing file");
-    return {
-      id: file.id,
-      metadata: {
-        status: false,
-      },
-    };
+    return { id: file.id, metadata: { ...processedMetadata, status: true } };
+  } catch (error) {
+    console.log("Error processing file:", error);
+    return { id: file.id, metadata: { status: false } };
   }
 }
 
-const processMetadata = (
+function processMetadata(
   metadata: any,
   file: ExtendedFile,
   generator: Generator,
-) => {
-  let processedMetadata: { [key: string]: any } = {};
-  const generatorId = generator.id;
-  switch (generatorId) {
-    case 1:
-      processedMetadata = {
-        Filename: file.name,
-        Title: metadata.Title,
-        Keywords: metadata.Keywords,
-        Category: metadata.Category ?? 8,
-      };
+) {
+  const baseMetadata: { [key: string]: any } = {
+    [generator.csvRequirements.structure[0]]: file.name, // Filename or File name
+  };
+
+  // Add generated fields
+  generator.csvRequirements.generate.forEach((field) => {
+    if (metadata[field]) {
+      baseMetadata[field] = metadata[field];
+    }
+  });
+
+  // Special cases
+  switch (generator.id) {
+    case 1: // AdobeStock
+      baseMetadata.Category = metadata.Category ?? 8;
       break;
-    case 2:
-      processedMetadata = {
-        Filename: file.name,
-        Description: metadata.Description,
-        Keywords: metadata.Keywords,
-        Categories: metadata.Categories,
-      };
+    case 3: // Freepik
+      baseMetadata.Prompt = metadata.Title;
+      baseMetadata.Model = "Midjourney 5"; // You might want to make this configurable
       break;
-    case 3:
-      processedMetadata = {
-        "File name": file.name,
-        Title: metadata.Title,
-        Keywords: metadata.Keywords,
-        Prompt: metadata.Title,
-        Model: "Midjourney 5",
-      };
-      break;
-    case 4:
-      processedMetadata = {
-        Filename: file.name,
-        Title: metadata.Title,
-        Description: metadata.Description,
-        Keywords: metadata.Keywords,
-      };
-      break;
-    case 5:
-      processedMetadata = {
-        Filename: file.name,
-        Title: metadata.Title,
-        Description: metadata.Description,
-        Keywords: metadata.Keywords,
-      };
-      break;
-    case 6:
-      processedMetadata = {
-        Filename: file.name,
-        "Image Name": metadata["Image Name"],
-        Description: metadata.Description,
-        Category1: 0,
-        Category2: 0,
-        Category3: 0,
-        Keywords: metadata.Keywords,
-      };
+    case 6: // Dreamstime
+      baseMetadata.Category1 = 0;
+      baseMetadata.Category2 = 0;
+      baseMetadata.Category3 = 0;
       break;
   }
 
-  return processedMetadata;
-};
+  return baseMetadata;
+}
