@@ -81,7 +81,7 @@ const FileMetadata = ({
     >
       <Image
         src={file.thumbnail}
-        alt={file.name}
+        alt={file.title}
         width={200}
         height={200}
         className={cn(
