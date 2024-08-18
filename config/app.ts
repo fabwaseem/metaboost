@@ -74,6 +74,7 @@ export const generators: Generator[] = [
       { id: 20, name: "Transport" },
       { id: 21, name: "Travel" },
     ],
+    comingSoon: false,
   },
   {
     id: 2,
@@ -113,6 +114,7 @@ export const generators: Generator[] = [
       { id: 25, name: "Transportation" },
       { id: 26, name: "Vintage" },
     ],
+    comingSoon: false,
   },
   {
     id: 3,
@@ -147,6 +149,7 @@ export const generators: Generator[] = [
       "Stable Diffusion XL",
       "Wepik",
     ],
+    comingSoon: false,
   },
   {
     id: 4,
@@ -158,6 +161,7 @@ export const generators: Generator[] = [
       generate: ["Title", "Description", "Keywords"],
       delimiter: ",",
     },
+    comingSoon: false,
   },
   {
     id: 5,
@@ -169,6 +173,7 @@ export const generators: Generator[] = [
       generate: ["Title", "Description", "Keywords"],
       delimiter: ",",
     },
+    comingSoon: true,
   },
   {
     id: 6,
@@ -188,6 +193,27 @@ export const generators: Generator[] = [
       generate: ["Image Name", "Description", "keywords"],
       delimiter: ",",
     },
+    comingSoon: true,
+  },
+  {
+    id: 7,
+    title: "Motion Element",
+    color: "#DD4FC3",
+    icon: Dreamstime,
+    csvRequirements: {
+      structure: [
+        "Filename",
+        "Image Name",
+        "Description",
+        "Category 1",
+        "Category 2",
+        "Category 3",
+        "Keywords",
+      ],
+      generate: ["Image Name", "Description", "keywords"],
+      delimiter: ",",
+    },
+    comingSoon: true,
   },
 ];
 

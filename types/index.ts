@@ -23,6 +23,7 @@ export interface Generator {
   };
   categories?: Array<{ id: number; name: string }>;
   models?: Array<string>;
+  comingSoon: boolean;
 }
 
 export type ExtendedFile = {

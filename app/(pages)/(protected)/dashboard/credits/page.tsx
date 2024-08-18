@@ -26,23 +26,54 @@ type SelectedPackage = CreditPackage | null;
 interface BankDetailsProps {
   bankName: string;
   accountNumber: string;
-  ifscCode: string;
+  iban: string;
   whatsappNumber: string;
 }
+const CopyButton: React.FC<{ text: string }> = ({ text }) => {
+  const [copied, setCopied] = useState(false);
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy text: ", err);
+    }
+  };
+
+  return (
+    <Button onClick={handleCopy} variant="outline" size="sm" className="ml-2">
+      {copied ? "Copied!" : "Copy"}
+    </Button>
+  );
+};
 const BankDetails: React.FC<BankDetailsProps> = ({
   bankName,
   accountNumber,
-  ifscCode,
+  iban,
   whatsappNumber,
 }) => (
   <div className="mt-4 rounded-lg bg-muted p-4">
     <h3 className="mb-2 font-semibold">Bank Details</h3>
-    <p>Bank Name: {bankName}</p>
-    <p>Account Number: {accountNumber}</p>
-    <p>IFSC Code: {ifscCode}</p>
+    <div className="mb-2 flex items-center justify-between">
+      <p>Bank Name: {bankName}</p>
+      <CopyButton text={bankName} />
+    </div>
+    <div className="mb-2 flex items-center justify-between">
+      <p>Account Number: {accountNumber}</p>
+      <CopyButton text={accountNumber} />
+    </div>
+    <div className="mb-2 flex items-center justify-between">
+      <p>IBAN Code: {iban}</p>
+      <CopyButton text={iban} />
+    </div>
+    <div className="mt-2 flex items-center justify-between">
+      <p>WhatsApp: {whatsappNumber}</p>
+      <CopyButton text={whatsappNumber} />
+    </div>
     <p className="mt-2">
-      After payment, please send a screenshot to our WhatsApp: {whatsappNumber}
+      After payment, please send a screenshot to our WhatsApp.
     </p>
   </div>
 );
@@ -96,10 +127,10 @@ const BuyCreditsPage: React.FC = () => {
   };
 
   const bankDetails: BankDetailsProps = {
-    bankName: "Your Bank",
-    accountNumber: "1234567890",
-    ifscCode: "ABCD0001234",
-    whatsappNumber: "+1234567890",
+    bankName: "Habib Bank Limited",
+    accountNumber: "25747000060599",
+    iban: "PK96HABB0025747000060599",
+    whatsappNumber: "+923019222435",
   };
 
   return (
