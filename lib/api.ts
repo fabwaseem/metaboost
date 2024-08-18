@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 
 // api call general function
 export async function apiCall<T>(
-  method: "GET" | "POST" | "PUT" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH",
   route: string,
   data?: Record<string, any>,
 ) {

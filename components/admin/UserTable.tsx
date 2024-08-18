@@ -49,6 +49,7 @@ import {
 } from "../ui/form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { apiCall } from "@/lib/api";
 
 type UserWithCredits = User & { credits: { balance: number } | null };
 
@@ -243,17 +244,13 @@ export default function UserTable() {
   const handleRoleUpdate = useCallback(
     async (userId: string, newRole: Role) => {
       try {
-        const response = await fetch(`/api/users/${userId}/role`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role: newRole }),
+        const response = await apiCall("PATCH", `/api/users/${userId}/role`, {
+          role: newRole,
         });
 
-        if (response.ok) {
+        if (response.success) {
           toast.success("User role updated successfully");
           refetch();
-        } else {
-          throw new Error("Failed to update user role");
         }
       } catch (error) {
         toast.error("Failed to update user role. Please try again.");

@@ -62,8 +62,8 @@ export default function TasksTable() {
       },
       {
         accessorKey: "progress",
-        header: "Progress",
-        cell: ({ row }) => `${row.original.progress}%`,
+        header: "Processed",
+        cell: ({ row }) => `${row.original.progress}`,
       },
       {
         accessorKey: "totalFiles",
