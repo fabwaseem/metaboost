@@ -47,7 +47,8 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
             ...prevData.files,
             {
               id,
-              name: file.name,
+              filename: file.name,
+              title: file.name.split(".")[0],
               size: file.size,
               type: file.type,
               thumbnail: "/images/place.jpg",

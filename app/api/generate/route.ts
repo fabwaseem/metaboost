@@ -200,7 +200,7 @@ async function processFile(
   try {
     const prompt = generatePrompt(generator, numKeywords);
     const result = await getMetadadataByFilename({
-      filename: file.name,
+      filename: file.title,
       [apiType === "OPENAI" ? "openAiApiKey" : "geminiApiKey"]: apiKey,
       metadataPrompt: prompt,
     });
@@ -228,11 +228,11 @@ function processMetadata(
   generator: Generator,
 ) {
 
-  let fileName = file.name;
+  let fileName = file.filename;
   if (generator.id === 4) {
     fileName = fileName.replace(/\s+/g, "_");
   }
-  
+
   const baseMetadata: { [key: string]: any } = {
     [generator.csvRequirements.structure[0]]: fileName, // Filename or File name
   };

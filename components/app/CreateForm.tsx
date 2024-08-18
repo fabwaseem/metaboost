@@ -53,7 +53,8 @@ const CreateForm = () => {
     const files = postData.files.map((file) => {
       return {
         id: file.id,
-        name: file.name,
+        filename: file.filename,
+        title: file.title,
       };
     });
 

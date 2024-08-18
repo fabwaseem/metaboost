@@ -1,9 +1,10 @@
 import { ExtendedFile, PostData } from "@/types";
-import { Grid2X2, ListTodo, Trash2, X } from "lucide-react";
+import { Grid2X2, ListTodo, X, Edit2, Check } from "lucide-react";
 import React, { useState } from "react";
 import { Button } from "../ui/button";
 import { cn, formatBytes } from "@/lib/utils";
 import Image from "next/image";
+import { Input } from "../ui/input";
 
 interface FilePreviewProps {
   postData: PostData;
@@ -15,6 +16,8 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
   setPostData,
 }) => {
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+  const [editingFileId, setEditingFileId] = useState<string | null>(null);
+  const [editedTitle, setEditedTitle] = useState<string>("");
 
   const deleteFile = (fileId: string): void => {
     setPostData((prevState) => ({
@@ -23,12 +26,73 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
     }));
   };
 
+  const startEditing = (fileId: string, currentTitle: string) => {
+    setEditingFileId(fileId);
+    setEditedTitle(currentTitle);
+  };
+
+  const saveEditedTitle = (fileId: string) => {
+    setPostData((prevState) => ({
+      ...prevState,
+      files: prevState.files.map((file) =>
+        file.id === fileId ? { ...file, title: editedTitle } : file,
+      ),
+    }));
+    setEditingFileId(null);
+  };
+
+  const renderFileTitle = (file: ExtendedFile) => {
+    if (editingFileId === file.id) {
+      return (
+        <div className="flex items-center">
+          <Input
+            type="text"
+            value={editedTitle}
+            onChange={(e) => setEditedTitle(e.target.value)}
+            className="mr-2 max-w-80"
+          />
+          <Button
+            size="icon"
+            variant="secondary"
+            onClick={() => saveEditedTitle(file.id)}
+            aria-label="Save title"
+          >
+            <Check className="h-4 w-4" />
+          </Button>
+        </div>
+      );
+    }
+    return (
+      <div className="flex items-center">
+        <span className="mr-2 block text-sm font-medium text-gray-700">
+          {file.title}
+        </span>
+        <Button
+          size="icon"
+          variant="secondary"
+          onClick={() => startEditing(file.id, file.title)}
+          aria-label="Edit title"
+        >
+          <Edit2 className="h-4 w-4" />
+        </Button>
+      </div>
+    );
+  };
+
   return (
     <>
       {postData.files.length > 0 && (
         <div className="mt-8 rounded-xl border border-gray-100 bg-white py-6 shadow-lg">
           <div className="mb-6 flex flex-col items-center justify-between gap-3 px-4 sm:flex-row">
-            <h4 className="text-2xl font-bold text-gray-800">Selected Files</h4>
+            <div>
+              <h4 className="text-2xl font-bold text-gray-800">
+                Selected Files
+              </h4>
+              <p className="text-sm text-gray-500">
+                {postData.files.length} files selected <br />
+                You can update filenames to make them more descriptive.
+              </p>
+            </div>
             <div className="flex space-x-2 rounded-lg bg-gray-100 p-1">
               <Button
                 size={"sm"}
@@ -67,15 +131,13 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
                   >
                     <Image
                       src={file.thumbnail}
-                      alt={file.name}
+                      alt={file.title}
                       width={200}
                       height={200}
                       className="h-16 w-16 rounded-lg object-cover shadow-sm"
                     />
                     <div className="flex-grow">
-                      <span className="block text-sm font-medium text-gray-700">
-                        {file.name}
-                      </span>
+                      {renderFileTitle(file)}
                       <span className="text-xs text-gray-500">
                         {formatBytes(file.size)}
                       </span>
@@ -102,15 +164,13 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
                     <div className="mb-2 aspect-square overflow-hidden rounded-lg">
                       <Image
                         src={file.thumbnail}
-                        alt={file.name}
+                        alt={file.filename}
                         width={200}
                         height={200}
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <span className="block truncate text-sm font-medium text-gray-700">
-                      {file.name}
-                    </span>
+                    {renderFileTitle(file)}
                     <span className="text-xs text-gray-500">
                       {formatBytes(file.size)}
                     </span>

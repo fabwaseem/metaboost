@@ -5,8 +5,8 @@ import prisma from "@/lib/prisma";
 
 async function getStats() {
   const userCount = await prisma.user.count();
-  const totalCredits = await prisma.credits.aggregate({
-    _sum: { balance: true },
+  const totalProcessed = await prisma.task.aggregate({
+    _sum: { progress: true },
   });
   const totalTasks = await prisma.task.count();
   const completedTasks = await prisma.task.count({
@@ -15,7 +15,7 @@ async function getStats() {
 
   return {
     userCount,
-    totalCredits: totalCredits._sum.balance || 0,
+    totalProcessed: totalProcessed._sum.progress || 0,
     totalTasks,
     completedTasks,
   };
@@ -32,8 +32,8 @@ export default async function StatsOverview() {
       color: "text-blue-600",
     },
     {
-      title: "Total Credits",
-      value: stats.totalCredits,
+      title: "Total Files Processed",
+      value: stats.totalProcessed,
       icon: CreditCard,
       color: "text-green-600",
     },
