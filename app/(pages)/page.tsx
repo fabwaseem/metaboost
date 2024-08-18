@@ -33,7 +33,7 @@ const page = async () => {
         </div>
         <div className="mt-8 flex justify-center">
           <Link
-            href={session ? "/app" : "/login"}
+            href={session ? "/dashboard" : "/login"}
             className="rounded-lg bg-white px-5 py-3 font-medium text-black"
           >
             {session ? "Dashboard" : "Get Started"}

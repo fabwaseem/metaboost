@@ -1,9 +1,12 @@
 "use client";
+import { ADMIN_ROLES } from "@/config/api";
 import { useAppSelector } from "@/store/useRedux";
+import { redirect, usePathname } from "next/navigation";
 import React from "react";
 
 const Loader = ({ children }: { children: React.ReactNode }) => {
   const user = useAppSelector((state) => state.user);
+  const pathname = usePathname();
 
   if (user.status !== "succeeded") {
     return (
@@ -15,6 +18,14 @@ const Loader = ({ children }: { children: React.ReactNode }) => {
         </div>
       </div>
     );
+  }
+
+  // check if its /admin* route and user.role not in admin roles
+  if (
+    pathname.startsWith("/admin") &&
+    !ADMIN_ROLES.includes(user.data?.role + "")
+  ) {
+    redirect("/login");
   }
 
   return <>{children}</>;

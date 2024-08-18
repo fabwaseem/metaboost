@@ -101,7 +101,7 @@ const Sidebar = () => {
           <p className="max mt-2 text-muted-foreground">
             Running out of credits? Buy more now to keep generating.
           </p>
-          <Link href={"/app/credits"}>
+          <Link href={"/dashboard/credits"}>
             <Button className="mt-3" size={"lg"}>
               Buy Now
             </Button>

@@ -20,23 +20,23 @@ export const sidebarItems = [
   {
     title: "Dashboard",
     icon: Dashboard,
-    href: "/app",
+    href: "/dashboard",
   },
   {
     title: "Create CSV",
     icon: Create,
-    href: "/app/create",
+    href: "/dashboard/create",
   },
   {
     title: "Tutorials",
     icon: Tutorial,
-    href: "/app/tutorials",
+    href: "/dashboard/tutorials",
     badge: "How to use",
   },
   {
     title: "Settings",
     icon: Settings,
-    href: "/app/settings",
+    href: "/dashboard/settings",
   },
 ];
 

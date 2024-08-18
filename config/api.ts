@@ -13,4 +13,4 @@ export const CREDIT_VALUE = 0.001;
 export const DISCOUNT_RATE = 0.01;
 export const MAX_DISCOUNT = 0.3;
 
-export const ADMIN_ROLES: Role[] = ["ADMIN", "SUPERADMIN"];
+export const ADMIN_ROLES = ["ADMIN", "SUPERADMIN"];
