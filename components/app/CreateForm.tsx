@@ -72,7 +72,7 @@ const CreateForm = () => {
         success: 0,
         error: 0,
       });
-      checkTaskStatus(res.taskId);
+      setTimeout(() => checkTaskStatus(res.taskId), TASK_FETCH_INTERVAL);
     } else {
       setIsGenerating(false);
       setCurrentStep(2);

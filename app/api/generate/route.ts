@@ -141,10 +141,13 @@ async function processFilesAsync(
   let results: any[] = [];
   let lastUpdateTime = Date.now();
   let processedImages = 0;
+  let failedImages = 0;
 
   const updateProgress = async (force = false) => {
     const currentTime = Date.now();
     if (force || currentTime - lastUpdateTime >= UPDATE_INTERVAL) {
+      console.log("Updating progress...");
+
       await prisma.task.update({
         where: { id: taskId },
         data: {
@@ -165,6 +168,7 @@ async function processFilesAsync(
         [apiType === "OPENAI" ? "openAiApiKey" : "geminiApiKey"]: apiKey,
         metadataPrompt: prompt,
       });
+      console.log("metadata generated");
 
       if (!result.success) {
         throw new Error(result.msg);
@@ -177,7 +181,8 @@ async function processFilesAsync(
         metadata: { ...processedMetadata, status: true },
       });
     } catch (error) {
-      console.error("Error processing file:", error);
+      console.log("Error processing file:", error);
+      failedImages++;
       results.push({ id: file.id, metadata: { status: false } });
     }
 
@@ -195,11 +200,13 @@ async function processFilesAsync(
 
     await updateProgress(true);
   } catch (error) {
-    console.error("Error processing files:", error);
-    await prisma.task.update({
-      where: { id: taskId },
-      data: { status: "FAILED" },
-    });
+    console.log("Error processing files:", error);
+    if (failedImages === files.length) {
+      await prisma.task.update({
+        where: { id: taskId },
+        data: { status: "FAILED" },
+      });
+    }
   }
 }
 
