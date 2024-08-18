@@ -5,6 +5,7 @@ import { ExtendedFile, Generator } from "@/types";
 import {
   CREDITS_PER_FILE_WITH_OUR_API,
   CREDITS_PER_FILE_WITH_USER_API,
+  PROCESS_FILES_AT_A_TIME,
   UPDATE_INTERVAL,
 } from "@/config/api";
 import { checkApiKeyValidity, getMetadadataByFilename } from "@/lib/utils";
@@ -12,6 +13,7 @@ import { generatePrompt } from "@/lib/prompt";
 import { updateUserCredits } from "@/lib/user";
 import { auth } from "@/auth";
 import { AiApi, User } from "@prisma/client";
+import pLimit from "p-limit";
 
 async function getUserApiConfig(user: User): Promise<{
   apiKey: string;
@@ -190,7 +192,10 @@ async function processFilesAsync(
   };
 
   try {
-    await Promise.all(files.map(processSingleFile));
+    const limit = pLimit(PROCESS_FILES_AT_A_TIME);
+    await Promise.all(
+      files.map((file) => limit(() => processSingleFile(file))),
+    );
 
     // Update credits only once after all files are processed
     const creditsUsed =
