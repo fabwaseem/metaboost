@@ -1,7 +1,7 @@
 import { allowedFileTypes } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { ExtendedFile, PostData } from "@/types";
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { File } from "../icons";
 import { Upload } from "lucide-react";
@@ -15,7 +15,11 @@ interface UploaderProps {
 }
 
 const Uploader = ({ postData, setPostData }: UploaderProps) => {
+  const [processing, setProcessing] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [total, setTotal] = useState(0);
   const onDrop = useCallback((acceptedFiles: File[]) => {
+    setTotal(acceptedFiles.length);
     handleFiles(acceptedFiles);
   }, []);
 
@@ -31,30 +35,35 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
   });
 
   const handleFiles = async (files: File[]) => {
-    const processedFiles = await Promise.all(
-      files.map(async (file) => {
-        const id = Math.random().toString(36).substr(2, 9);
-        const thumbnail = await generateThumbnail(file);
+    setProcessing(true);
+    for (const file of files) {
+      setCurrent((prev) => prev + 1);
+      const id = Math.random().toString(36).substr(2, 9);
+      const thumbnail = await generateThumbnail(file);
+      setPostData((prevData) => {
         return {
-          id,
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          thumbnail,
-          file,
-          metadata: {
-            status: null,
-          },
-        } as ExtendedFile;
-      }),
-    );
-
-    setPostData((prevData) => {
-      return {
-        ...prevData,
-        files: [...processedFiles, ...prevData.files],
-      };
-    });
+          ...prevData,
+          files: [
+            ...prevData.files,
+            {
+              id,
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              thumbnail,
+              file,
+              metadata: {
+                Title: "",
+                status: null,
+                Keywords: [],
+              },
+            },
+          ],
+        };
+      });
+    }
+    setProcessing(false);
+    setCurrent(0);
   };
 
   const generateThumbnail = async (file: File): Promise<string> => {
@@ -77,7 +86,20 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
 
   return (
     <>
-      <p className=" text-lg  font-medium text-muted-foreground">
+      {/* fixed loader when processing */}
+      {processing && (
+        <div className="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-white bg-opacity-90">
+          <div className="flex items-center flex-col gap-2">
+            <div className="relative h-10 w-10">
+              <div className="h-10 w-10 animate-spin rounded-full border-2 border-dashed border-primary"></div>
+            </div>
+            <p>
+              Processing {current} of {total} files, please wait...
+            </p>
+          </div>
+        </div>
+      )}
+      <p className="text-lg font-medium text-muted-foreground">
         Select all your files you want to generate
       </p>
       <div

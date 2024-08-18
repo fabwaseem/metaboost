@@ -1,62 +1,44 @@
-// app/api/settings/route.ts
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
-import { checkApiKeyValidity } from "@/lib/utils";
 
-export async function POST(req: NextRequest) {
-  const session = await auth();
-  const user = session?.user;
+export async function GET() {
+  try {
+    const settings = await prisma.settings.findMany();
+    const settingsObject = settings.reduce(
+      (acc, setting) => {
+        acc[setting.key] = setting.value;
+        return acc;
+      },
+      {} as Record<string, string>,
+    );
 
-  if (!user) {
+    return NextResponse.json({ success: true }, { status: 200 });
+  } catch (error) {
     return NextResponse.json(
-      { success: false, msg: "Unauthorized" },
-      { status: 401 },
+      { success: false, msg: "Failed to fetch settings" },
+      { status: 500 },
     );
   }
+}
 
-  const { openAiApiKey, geminiApiKey, preferredApi } = await req.json();
-
-  // Validate API keys if provided
-  if (openAiApiKey) {
-    const openAiCheck = await checkApiKeyValidity("OPENAI", openAiApiKey);
-    console.log("openAiCheck", openAiCheck);
-    if (!openAiCheck.success) {
-      return NextResponse.json(
-        { success: false, msg: openAiCheck.msg },
-        { status: 400 },
-      );
-    }
-  }
-
-  if (geminiApiKey) {
-    const geminiCheck = await checkApiKeyValidity("GEMINI", geminiApiKey);
-    if (!geminiCheck.success) {
-      return NextResponse.json(
-        { success: false, msg: `Gemini key error: ${geminiCheck.msg}` },
-        { status: 400 },
-      );
-    }
-  }
+export async function POST(request: Request) {
+  const data = await request.json();
 
   try {
-    const updatedUser = await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        openAiApiKey,
-        geminiApiKey,
-        preferredApi: preferredApi || geminiApiKey ? "GEMINI" : "OPENAI",
-      },
-    });
-
-    return NextResponse.json(
-      { success: true, msg: "Settings saved successfully", user: updatedUser },
-      { status: 200 },
+    const updatedSettings = await prisma.$transaction(
+      Object.entries(data).map(([key, value]) =>
+        prisma.settings.upsert({
+          where: { key },
+          update: { value: value as string },
+          create: { key, value: value as string },
+        }),
+      ),
     );
+
+    return NextResponse.json(updatedSettings);
   } catch (error) {
-    console.error("Error saving settings:", error);
     return NextResponse.json(
-      { success: false, msg: "Something went wrond" },
+      { success: false, msg: "Failed to update settings" },
       { status: 500 },
     );
   }

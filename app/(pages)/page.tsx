@@ -1,8 +1,9 @@
-import { ArrowRight } from "lucide-react";
+import { auth } from "@/auth";
 import Link from "next/link";
 import React from "react";
 
-const page = () => {
+const page = async () => {
+  const session = await auth();
   return (
     <div className="primary-grad relative min-h-screen overflow-clip bg-gradient-to-b py-[72px] text-white sm:py-24">
       <div className="absolute left-1/2 top-[calc(100%-96px)] h-[375px] w-[750px] -translate-x-1/2 rounded-[100%] border border-[#B48CDE] bg-black bg-[radial-gradient(closest-side,#000_82%,#9560EB)] sm:top-[calc(100%-120px)] sm:h-[728px] sm:w-[1536px] lg:h-[700px] lg:w-[2380px]" />
@@ -32,10 +33,10 @@ const page = () => {
         </div>
         <div className="mt-8 flex justify-center">
           <Link
-            href={"/login"}
+            href={session ? "/app" : "/login"}
             className="rounded-lg bg-white px-5 py-3 font-medium text-black"
           >
-            Get started
+            {session ? "Dashboard" : "Get Started"}
           </Link>
         </div>
       </div>

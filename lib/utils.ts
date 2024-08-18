@@ -12,6 +12,7 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import Resizer from "react-image-file-resizer";
 import { metadataPrompt } from "./prompt";
 import { AiApi } from "@prisma/client";
+import { CREDIT_VALUE, DISCOUNT_RATE, MAX_DISCOUNT } from "@/config/api";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -245,3 +246,12 @@ export const truncateString = (str: string, num: number) => {
   }
   return str.slice(0, num) + "...";
 };
+
+export function calculateCreditPrice(numberOfCredits: number): number {
+  if (numberOfCredits <= 0) return 0;
+
+  const discount = Math.min(numberOfCredits * DISCOUNT_RATE, MAX_DISCOUNT);
+  const finalPrice = numberOfCredits * CREDIT_VALUE * (1 - discount);
+
+  return parseFloat(finalPrice.toFixed(2));
+}

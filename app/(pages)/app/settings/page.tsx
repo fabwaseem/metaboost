@@ -24,7 +24,7 @@ const SettingsPage = () => {
     e.preventDefault();
     const data = { openAiApiKey, geminiApiKey, preferredApi };
     try {
-      const res = await apiCall("POST", "/api/settings", data);
+      const res = await apiCall("POST", "/api/user/settings", data);
       if (res?.success) {
         toast.success(res.msg);
       }

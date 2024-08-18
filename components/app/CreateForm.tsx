@@ -47,7 +47,7 @@ const CreateForm = () => {
 
   const handleGenerate = async () => {
     setIsGenerating(true);
-
+    setCurrentStep(3);
     // get only id and name
     const files = postData.files.map((file) => {
       return {
@@ -64,7 +64,6 @@ const CreateForm = () => {
 
     const res = await apiCall("POST", "/api/generate", data);
     if (res && res.success) {
-      setCurrentStep(3);
       setProgress({
         total: postData.files.length,
         processed: 0,
@@ -74,6 +73,7 @@ const CreateForm = () => {
       checkTaskStatus(res.taskId);
     } else {
       setIsGenerating(false);
+      setCurrentStep(2);
     }
   };
 

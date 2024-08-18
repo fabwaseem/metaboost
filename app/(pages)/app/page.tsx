@@ -87,7 +87,11 @@ const page = async ({ searchParams }: params) => {
           style={{ backgroundImage: "url('/images/card-bg.jpg')" }}
         >
           <div className="flex items-center justify-between">
-            <p>Total Files</p>
+            <p>
+              {
+                !generator ? "Total Files" : `${generator} Files`
+              }
+            </p>
             <DropdownMenu>
               <DropdownMenuTrigger>
                 <p className="flex items-center gap-2 rounded-full bg-white/20 px-2 py-1 text-xs">
