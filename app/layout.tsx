@@ -29,7 +29,14 @@ export default function RootLayout({
         )}
       >
         {children}
-        <Toaster />
+        <Toaster
+          toastOptions={{
+            style: {
+              wordBreak: "break-all",
+              maxWidth: "auto",
+            },
+          }}
+        />
       </body>
     </html>
   );

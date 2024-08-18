@@ -1,13 +1,17 @@
 "use client";
 import { ADMIN_ROLES } from "@/config/api";
-import { useAppSelector } from "@/store/useRedux";
+import { fetchUserData } from "@/store/slices/userSlice";
+import { useAppDispatch, useAppSelector } from "@/store/useRedux";
 import { redirect, usePathname } from "next/navigation";
-import React from "react";
+import React, { useEffect } from "react";
 
 const Loader = ({ children }: { children: React.ReactNode }) => {
   const user = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    dispatch(fetchUserData());
+  }, []);
   const pathname = usePathname();
-
   if (user.status !== "succeeded") {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-r from-blue-500 to-purple-500">

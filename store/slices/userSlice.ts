@@ -22,7 +22,6 @@ export const fetchUserData = createAsyncThunk<UserData>(
   "user/fetchUserData",
   async () => {
     const data = await apiCall("GET", "/api/user");
-
     if (!data) {
       throw new Error("Failed to fetch user data");
     }
@@ -74,7 +73,3 @@ const userSlice = createSlice({
 export const { setUser } = userSlice.actions;
 
 export default userSlice.reducer;
-
-export const initializeUser = () => async (dispatch: any) => {
-  await dispatch(fetchUserData());
-};

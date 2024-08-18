@@ -17,11 +17,17 @@ import { useAppSelector } from "@/store/useRedux";
 
 const SettingsPage = () => {
   const user = useAppSelector((state) => state.user);
-  const [openAiApiKey, setOpenAiApiKey] = useState(user.data?.openAiApiKey);
-  const [geminiApiKey, setGeminiApiKey] = useState(user.data?.geminiApiKey);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [openAiApiKey, setOpenAiApiKey] = useState(
+    user.data?.openAiApiKey || "",
+  );
+  const [geminiApiKey, setGeminiApiKey] = useState(
+    user.data?.geminiApiKey || "",
+  );
   const [preferredApi, setPreferredApi] = useState<AiApi>("OPENAI");
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoaded(true);
     const data = { openAiApiKey, geminiApiKey, preferredApi };
     try {
       const res = await apiCall("POST", "/api/user/settings", data);
@@ -31,6 +37,8 @@ const SettingsPage = () => {
     } catch (error) {
       console.error("Error saving settings:", error);
       alert("An error occurred while saving settings");
+    } finally {
+      setIsLoaded(false);
     }
   };
 
@@ -62,34 +70,38 @@ const SettingsPage = () => {
           </p>
           <Input
             type="text"
-            value={geminiApiKey  + ""}
+            value={geminiApiKey + ""}
             onChange={(e) => setGeminiApiKey(e.target.value)}
             placeholder="Enter your Gemini API key"
             className="mt-2 bg-white"
           />
         </div>
-        {(openAiApiKey && geminiApiKey)  && (
-            <div className="rounded-2xl bg-muted p-5">
-              <h3 className="font-semibold">Preferred API</h3>
-              <p className="mt-2 text-muted-foreground">
-                Select your preferred API when both keys are present
-              </p>
-              <Select
-                defaultValue={user.data?.preferredApi || "OPENAI"}
-                onValueChange={(value) => setPreferredApi(value as AiApi)}
-              >
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Select API" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="OPENAI">OpenAI</SelectItem>
-                  <SelectItem value="GEMINI">Gemini</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+        {openAiApiKey && geminiApiKey && (
+          <div className="rounded-2xl bg-muted p-5">
+            <h3 className="font-semibold">Preferred API</h3>
+            <p className="mt-2 text-muted-foreground">
+              Select your preferred API when both keys are present
+            </p>
+            <Select
+              defaultValue={user.data?.preferredApi || "OPENAI"}
+              onValueChange={(value) => setPreferredApi(value as AiApi)}
+            >
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Select API" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="OPENAI">OpenAI</SelectItem>
+                <SelectItem value="GEMINI">Gemini</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="flex justify-end">
-          <Button type="submit" size="lg">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={!openAiApiKey || !geminiApiKey || isLoaded}
+          >
             Save
           </Button>
         </div>

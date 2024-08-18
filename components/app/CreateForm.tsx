@@ -17,6 +17,7 @@ import { apiCall } from "@/lib/api";
 import FileMetadata from "./FileMetadataPreview";
 import { useAppDispatch } from "@/store/useRedux";
 import { fetchUserData, updateUserData } from "@/store/slices/userSlice";
+import { Parser } from "json2csv";
 
 const CreateForm = () => {
   const dispatch = useAppDispatch();
@@ -108,7 +109,6 @@ const CreateForm = () => {
         setCompleted(true);
         setIsGenerating(false);
         dispatch(updateUserData());
-        console.log(result);
         toast.success("Processing completed");
       } else if (status === "FAILED") {
         toast.error("Task processing failed");
@@ -119,37 +119,77 @@ const CreateForm = () => {
   };
 
   const handleDownload = async () => {
-    const metadata = postData.files.map((file) => file.metadata);
-    // remove status field
-    metadata.forEach((m) => {
-      delete m.status;
-    });
-    const generator = generators.find((g) => g.id === postData.generatorId);
+    const metadata = postData.files.map((file) => file.metadata) as any;
+    console.log(metadata);
+    const generator = selectedGenerator;
 
     if (!generator) {
       toast.error("Something went wrong, please try again");
       return;
     }
 
-    // metadata.Categories add name instead of id
-    metadata.forEach((m) => {
-      if (m.Categories) {
-        m.Categories = m.Categories.map((cat) => {
-          if (generator?.categories) {
-            return generator?.categories.find((c) => c.id === cat)?.name;
-          }
-        });
-      }
-    });
-    // Create CSV file with headers and metadata
-    const csv = Papa.unparse(metadata, {
-      header: true,
-      delimiter: generator.csvRequirements.delimiter,
+    const processedMetadata = metadata.map((m: any) => {
+      const processedItem: { [key: string]: any } = {};
+
+      generator.csvRequirements.structure.forEach((field) => {
+        if (field === "Categories") {
+          processedItem[field] = m[field]
+            ? m[field]
+                .map(
+                  (catId: number) =>
+                    generator.categories?.find((c) => c.id === catId)?.name,
+                )
+                .filter(Boolean)
+                .join(", ")
+            : "";
+        } else if (field === "Category") {
+          processedItem[field] =
+            generator.categories?.find((c) => c.id === m[field])?.name || "";
+        } else if (field === "Keywords") {
+          // Join keywords with commas, without quotes
+          processedItem[field] = Array.isArray(m[field])
+            ? m[field].join(", ")
+            : m[field];
+        } else {
+          processedItem[field] = m[field] || "";
+        }
+      });
+
+      return processedItem;
     });
 
-    const blob = new Blob([csv], { type: "text/csv" });
-    saveAs(blob, "metadata.csv");
-    toast.success("Download Started");
+    const fields = generator.csvRequirements.structure;
+    const opts = {
+      fields,
+      delimiter: generator.csvRequirements.delimiter,
+      quote: "",
+    };
+
+    try {
+      const parser = new Parser(opts);
+      const csv = parser.parse(processedMetadata);
+
+      const escapedCsv = csv
+        .split("\n")
+        .map((row) =>
+          row
+            .split(generator.csvRequirements.delimiter)
+            .map((field) =>
+              field.includes(generator.csvRequirements.delimiter)
+                ? `"${field}"`
+                : field,
+            )
+            .join(generator.csvRequirements.delimiter),
+        )
+        .join("\n");
+
+      const blob = new Blob([escapedCsv], { type: "text/csv;charset=utf-8;" });
+      saveAs(blob, "metadata.csv");
+      toast.success("Download Started");
+    } catch (err) {
+      console.error(err);
+      toast.error("Error generating CSV");
+    }
   };
 
   return (

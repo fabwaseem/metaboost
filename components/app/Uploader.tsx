@@ -39,7 +39,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
     for (const file of files) {
       setCurrent((prev) => prev + 1);
       const id = Math.random().toString(36).substr(2, 9);
-      const thumbnail = await generateThumbnail(file);
+      // const thumbnail = await generateThumbnail(file);
       setPostData((prevData) => {
         return {
           ...prevData,
@@ -50,7 +50,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
               name: file.name,
               size: file.size,
               type: file.type,
-              thumbnail,
+              thumbnail: "/images/place.jpg",
               file,
               metadata: {
                 Title: "",
@@ -89,7 +89,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
       {/* fixed loader when processing */}
       {processing && (
         <div className="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-white bg-opacity-90">
-          <div className="flex items-center flex-col gap-2">
+          <div className="flex flex-col items-center gap-2">
             <div className="relative h-10 w-10">
               <div className="h-10 w-10 animate-spin rounded-full border-2 border-dashed border-primary"></div>
             </div>

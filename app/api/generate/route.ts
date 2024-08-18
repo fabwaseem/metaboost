@@ -113,9 +113,9 @@ export async function POST(req: NextRequest) {
     generator,
     numKeywords,
     user,
-    totalRequiredCredits,
     apiKey,
     apiType,
+    ourApi,
   );
 
   return NextResponse.json({ success: true, taskId: task.id }, { status: 200 });
@@ -127,25 +127,34 @@ async function processFilesAsync(
   generator: Generator,
   numKeywords: number,
   user: User,
-  totalRequiredCredits: number,
   apiKey: string,
   apiType: AiApi,
+  ourApi: boolean,
 ) {
   let results: any[] = [];
   let lastUpdateTime = Date.now();
 
   const updateProgress = async (force = false) => {
-    const currentTime = Date.now();
-    if (force || currentTime - lastUpdateTime >= UPDATE_INTERVAL) {
-      await prisma.task.update({
-        where: { id: taskId },
-        data: {
-          progress: results.length,
-          result: results,
-          ...(results.length === files.length && { status: "COMPLETED" }),
-        },
-      });
-      lastUpdateTime = currentTime;
+    try {
+      const currentTime = Date.now();
+      if (force || currentTime - lastUpdateTime >= UPDATE_INTERVAL) {
+        await prisma.task.update({
+          where: { id: taskId },
+          data: {
+            progress: results.length,
+            result: results,
+            ...(results.length === files.length && { status: "COMPLETED" }),
+          },
+        });
+        lastUpdateTime = currentTime;
+      }
+    } catch (error) {
+      console.error("Error updating progress:", error);
+      // Optionally, you can update the task status to 'FAILED' here as well
+      // await prisma.task.update({
+      //   where: { id: taskId },
+      //   data: { status: "FAILED" },
+      // });
     }
   };
 
@@ -156,6 +165,8 @@ async function processFilesAsync(
       numKeywords,
       apiKey,
       apiType,
+      user,
+      ourApi,
     );
     results.push(newResult);
     await updateProgress();
@@ -168,7 +179,6 @@ async function processFilesAsync(
       await Promise.all(batch.map(processSingleFile));
     }
     await updateProgress(true);
-    await updateUserCredits(user.id, totalRequiredCredits, "USAGE");
   } catch (error) {
     console.error("Error processing files:", error);
     await prisma.task.update({
@@ -184,6 +194,8 @@ async function processFile(
   numKeywords: number,
   apiKey: string,
   apiType: AiApi,
+  user: User,
+  ourApi: boolean,
 ) {
   try {
     const prompt = generatePrompt(generator, numKeywords);
@@ -196,6 +208,11 @@ async function processFile(
     if (!result.success) {
       throw new Error(result.msg);
     }
+    await updateUserCredits(
+      user.id,
+      ourApi ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API,
+      "USAGE",
+    );
 
     const processedMetadata = processMetadata(result.data, file, generator);
     return { id: file.id, metadata: { ...processedMetadata, status: true } };
@@ -210,8 +227,14 @@ function processMetadata(
   file: ExtendedFile,
   generator: Generator,
 ) {
+
+  let fileName = file.name;
+  if (generator.id === 4) {
+    fileName = fileName.replace(/\s+/g, "_");
+  }
+  
   const baseMetadata: { [key: string]: any } = {
-    [generator.csvRequirements.structure[0]]: file.name, // Filename or File name
+    [generator.csvRequirements.structure[0]]: fileName, // Filename or File name
   };
 
   // Add generated fields
