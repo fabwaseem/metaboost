@@ -100,7 +100,7 @@ const SettingsPage = () => {
           <Button
             type="submit"
             size="lg"
-            disabled={!openAiApiKey || !geminiApiKey || isLoaded}
+            disabled={(!openAiApiKey && !geminiApiKey) || isLoaded}
           >
             Save
           </Button>

@@ -15,6 +15,8 @@ import {
   CREDITS_PER_FILE_WITH_USER_API,
 } from "@/config/api";
 import { calculateCreditPrice } from "@/lib/utils";
+import { PayPalScriptProvider } from "@paypal/react-paypal-js";
+import PayPalButton from "@/components/PayPalButton";
 
 type CreditPackage = {
   credits: number;
@@ -134,63 +136,79 @@ const BuyCreditsPage: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto px-4">
-      <h1 className="mb-4 text-5xl font-semibold">Buy Credits</h1>
-      <p className="mb-8 text-sm text-muted-foreground">
-        Running out of credits? Buy more now to keep generating.
-      </p>
+    // <PayPalScriptProvider
+    //   options={{
+    //     clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID!,
+    //     components: "buttons",
+    //     currency: "USD",
+    //     intent: "capture",
+    //   }}
+    // >
+      <div className="container mx-auto px-4">
+        <h1 className="mb-4 text-5xl font-semibold">Buy Credits</h1>
+        <p className="mb-8 text-sm text-muted-foreground">
+          Running out of credits? Buy more now to keep generating.
+        </p>
 
-      {!selectedPackage ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <CreditPackage credits={1000} onSelect={handlePackageSelect} />
-          <CreditPackage credits={5000} onSelect={handlePackageSelect} />
-          <Card className="w-full">
-            <CardHeader>
-              <CardTitle>Custom Credits</CardTitle>
-              <CardDescription>
-                Our Key: {CREDITS_PER_FILE_WITH_OUR_API} credits per file <br />
-                Your Key: {CREDITS_PER_FILE_WITH_USER_API} credits per file
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Input
-                type="number"
-                placeholder="Enter number of credits"
-                value={customCredits}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setCustomCredits(e.target.value)
-                }
-              />
-            </CardContent>
-            <CardFooter className="mt-auto">
-              <Button
-                onClick={handleCustomCredits}
-                className="w-full"
-                size={"lg"}
-              >
-                Continue
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
-      ) : (
-        <div>
-          <h2 className="mb-4 text-2xl font-semibold">
-            Selected Package: {selectedPackage.credits.toLocaleString()} Credits
-            for ${selectedPackage.price}
-          </h2>
-          <BankDetails {...bankDetails} />
-          <Button
-            onClick={() => setSelectedPackage(null)}
-            className="ml-auto mt-4 block"
-            size={"lg"}
-            variant={"destructive"}
-          >
-            Choose Different Package
-          </Button>
-        </div>
-      )}
-    </div>
+        {!selectedPackage ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <CreditPackage credits={1000} onSelect={handlePackageSelect} />
+            <CreditPackage credits={5000} onSelect={handlePackageSelect} />
+            <Card className="w-full">
+              <CardHeader>
+                <CardTitle>Custom Credits</CardTitle>
+                <CardDescription>
+                  Our Key: {CREDITS_PER_FILE_WITH_OUR_API} credits per file{" "}
+                  <br />
+                  Your Key: {CREDITS_PER_FILE_WITH_USER_API} credits per file
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Input
+                  type="number"
+                  placeholder="Enter number of credits"
+                  value={customCredits}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setCustomCredits(e.target.value)
+                  }
+                />
+              </CardContent>
+              <CardFooter className="mt-auto">
+                <Button
+                  onClick={handleCustomCredits}
+                  className="w-full"
+                  size={"lg"}
+                >
+                  Continue
+                </Button>
+              </CardFooter>
+            </Card>
+          </div>
+        ) : (
+          <div>
+            <h2 className="mb-4 text-2xl font-semibold">
+              Selected Package: {selectedPackage.credits.toLocaleString()}{" "}
+              Credits for ${selectedPackage.price}
+            </h2>
+            <BankDetails {...bankDetails} />
+            <Button
+              onClick={() => setSelectedPackage(null)}
+              className="ml-auto mt-4 block"
+              size={"lg"}
+              variant={"destructive"}
+            >
+              Choose Different Package
+            </Button>
+          </div>
+        )}
+      </div>
+      // <PayPalButton
+      //   amount={1}
+      //   credits={1}
+      //   userId={"12"}
+      //   onSuccess={() => console.log("Payment successful!")}
+      // />
+    // </PayPalScriptProvider>
   );
 };
 
