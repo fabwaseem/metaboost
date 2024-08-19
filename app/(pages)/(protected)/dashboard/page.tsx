@@ -81,7 +81,7 @@ const page = async ({ searchParams }: params) => {
         Let&apos;s see stats of your CSV creation{" "}
       </p>
 
-      <div className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
+      <div className="mt-10 grid lg:grid-cols-2 gap-5">
         <div
           className="relative rounded-2xl bg-muted bg-cover bg-center p-5 text-white"
           style={{ backgroundImage: "url('/images/card-bg.jpg')" }}

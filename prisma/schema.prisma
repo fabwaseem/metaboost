@@ -66,6 +66,8 @@ model User {
   Transaction        Transaction[]
   tasks              Task[]
   Feedback           Feedback[]
+  Upvote             Upvote[]
+  Comment            Comment[]
 
   @@map("users")
 }
@@ -183,13 +185,41 @@ model Feedback {
   types       FeedbackType[] @default([])
   status      FeedbackStatus @default(UNDER_REVIEW)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
-  userId    String
+  upvotes  Upvote[]
+  comments Comment[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("feedbacks")
+}
+
+model Upvote {
+  id         String   @id @default(cuid())
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  feedbackId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  createdAt  DateTime @default(now())
+
+  @@unique([feedbackId, userId])
+  @@map("upvotes")
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  content    String   @db.Text
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  feedbackId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("comments")
 }
 
 model Settings {
