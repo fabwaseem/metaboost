@@ -15,8 +15,7 @@ import { auth } from "@/auth";
 import { AiApi, User } from "@prisma/client";
 import pLimit from "p-limit";
 
-export const maxDuration = 60;
-export const dynamic = "force-dynamic";
+export const runtime = "edge";
 
 async function getUserApiConfig(user: User): Promise<{
   apiKey: string;
@@ -119,6 +118,7 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  // Start processing files asynchronously
   processFilesAsync(
     task.id,
     files,
@@ -151,21 +151,23 @@ async function processFilesAsync(
   const updateProgress = async (force = false) => {
     const currentTime = Date.now();
     if (force || currentTime - lastUpdateTime >= UPDATE_INTERVAL) {
-      console.log("Updating progress...");
-
       await prisma.task.update({
         where: { id: taskId },
         data: {
-          progress: results.length,
+          progress: processedImages,
+          // failedCount: failedImages,
           result: results,
-          ...(results.length === files.length && { status: "COMPLETED" }),
+          status:
+            processedImages + failedImages === files.length
+              ? "COMPLETED"
+              : "PROCESSING",
         },
       });
       lastUpdateTime = currentTime;
     }
   };
 
-  const processSingleFile = async (file: ExtendedFile) => {
+  const processSingleFile = async (file: ExtendedFile, retryCount = 0) => {
     try {
       const prompt = generatePrompt(generator, numKeywords);
       const result = await getMetadadataByFilename({
@@ -173,7 +175,6 @@ async function processFilesAsync(
         [apiType === "OPENAI" ? "openAiApiKey" : "geminiApiKey"]: apiKey,
         metadataPrompt: prompt,
       });
-      console.log("metadata generated");
 
       if (!result.success) {
         throw new Error(result.msg);
@@ -186,9 +187,19 @@ async function processFilesAsync(
         metadata: { ...processedMetadata, status: true },
       });
     } catch (error) {
-      console.log("Error processing file:", error);
-      failedImages++;
-      results.push({ id: file.id, metadata: { status: false } });
+      console.error("Error processing file:", file.title, error);
+
+      if (retryCount < 2) {
+        // Retry up to 2 times
+        console.log(`Retrying file: ${file.title}, attempt ${retryCount + 1}`);
+        await processSingleFile(file, retryCount + 1);
+      } else {
+        failedImages++;
+        results.push({
+          id: file.id,
+          metadata: { status: false },
+        });
+      }
     }
 
     await updateProgress();
