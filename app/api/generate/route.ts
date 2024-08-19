@@ -15,7 +15,6 @@ import { auth } from "@/auth";
 import { AiApi, User } from "@prisma/client";
 import pLimit from "p-limit";
 
-export const runtime = "edge";
 
 async function getUserApiConfig(user: User): Promise<{
   apiKey: string;
