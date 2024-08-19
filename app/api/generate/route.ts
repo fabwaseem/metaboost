@@ -15,9 +15,10 @@ import { auth } from "@/auth";
 import { AiApi, User } from "@prisma/client";
 import pLimit from "p-limit";
 
-// export const runtime = "edge";
-export const maxDuration = 60;
-export const dynamic = "force-dynamic";
+export const config = {
+  runtime: "edge",
+  regions: ["iad1"], // Specify the region(s) you want to deploy to
+};
 
 async function getUserApiConfig(user: User): Promise<{
   apiKey: string;
