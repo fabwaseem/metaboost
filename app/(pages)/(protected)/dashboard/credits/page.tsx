@@ -65,6 +65,10 @@ const BankDetails: React.FC<BankDetailsProps> = ({
       <CopyButton text={bankName} />
     </div>
     <div className="mb-2 flex items-center justify-between">
+      <p>Account Title: Muhammad</p>
+      <CopyButton text={"Muhammad"} />
+    </div>
+    <div className="mb-2 flex items-center justify-between">
       <p>Account Number: {accountNumber}</p>
       <CopyButton text={accountNumber} />
     </div>

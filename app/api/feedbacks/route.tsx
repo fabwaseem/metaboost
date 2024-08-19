@@ -13,11 +13,7 @@ export async function GET(request: Request) {
 
   const skip = (page - 1) * limit;
 
-  const where = {
-    title: { contains: search, mode: "insensitive" as const },
-    ...(type !== "ALL" && { types: { has: type } }),
-    ...(status !== "ALL" && { status }),
-  };
+  const where = {};
 
   const session = await auth();
 
@@ -26,39 +22,39 @@ export async function GET(request: Request) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-
-    try {
-      const [feedbacks, total] = await Promise.all([
-        prisma.feedback.findMany({
-          where,
-          skip,
-          take: limit,
-          include: {
-            user: { select: { name: true } },
-            _count: { select: { upvotes: true } },
-            upvotes: {
-              where: { userId },
-              select: { id: true },
-            },
+  console.log("feedbacks");
+  try {
+    const [feedbacks, total] = await Promise.all([
+      prisma.feedback.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          user: { select: { name: true } },
+          _count: { select: { upvotes: true } },
+          upvotes: {
+            where: { userId },
+            select: { id: true },
           },
-          orderBy: { createdAt: "desc" },
-        }),
-        prisma.feedback.count({ where }),
-      ]);
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.feedback.count({ where }),
+    ]);
+console.log("feedbacks2");
+    const formattedFeedbacks = feedbacks.map((feedback) => ({
+      ...feedback,
+      hasUserUpvoted: feedback.upvotes.length > 0,
+      upvotes: undefined, // Remove the upvotes array from the response
+    }));
 
-      const formattedFeedbacks = feedbacks.map((feedback) => ({
-        ...feedback,
-        hasUserUpvoted: feedback.upvotes.length > 0,
-        upvotes: undefined, // Remove the upvotes array from the response
-      }));
+    const totalPages = Math.ceil(total / limit);
 
-      const totalPages = Math.ceil(total / limit);
-
-      return NextResponse.json({ feedbacks: formattedFeedbacks, totalPages });
-    } catch (error) {
-      return NextResponse.json(
-        { error: "Failed to fetch feedbacks" },
-        { status: 500 },
-      );
-    }
+    return NextResponse.json({ feedbacks: formattedFeedbacks, totalPages });
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Failed to fetch feedbacks" },
+      { status: 500 },
+    );
+  }
 }
