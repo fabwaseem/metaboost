@@ -249,9 +249,6 @@ export const truncateString = (str: string, num: number) => {
 
 export function calculateCreditPrice(numberOfCredits: number): number {
   if (numberOfCredits <= 0) return 0;
-
-  const discount = Math.min(numberOfCredits * DISCOUNT_RATE, MAX_DISCOUNT);
-  const finalPrice = numberOfCredits * CREDIT_VALUE * (1 - discount);
-
+  const finalPrice = numberOfCredits * CREDIT_VALUE;
   return parseFloat(finalPrice.toFixed(2));
 }
