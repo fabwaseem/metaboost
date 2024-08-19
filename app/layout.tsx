@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "react-hot-toast";
 import { site } from "@/config/site";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -37,6 +38,8 @@ export default function RootLayout({
             },
           }}
         />
+
+        <GoogleAnalytics />
       </body>
     </html>
   );
