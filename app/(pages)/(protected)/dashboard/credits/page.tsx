@@ -227,7 +227,7 @@ const BuyCreditsPage: React.FC = () => {
         >
           <div className="relative z-10 flex h-full items-center gap-2">
             <div className="flex h-full w-40 items-center justify-center">
-              I don't have API Key
+              I don&apos;t have API Key
             </div>
             <div className="flex h-full w-40 items-center justify-center">
               I have API Key
