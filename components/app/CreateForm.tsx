@@ -47,6 +47,10 @@ const CreateForm = () => {
   }, [postData.generatorId]);
 
   const handleGenerate = async () => {
+    if (postData.files.length > 500) {
+      toast.error("You can only process 500 files at a time");
+      return;
+    }
     setIsGenerating(true);
     setCurrentStep(3);
     // get only id and name
@@ -194,7 +198,7 @@ const CreateForm = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col mt-5">
       <div className="flex-1">
         {currentStep === 1 && (
           <Generators postData={postData} setPostData={setPostData} />

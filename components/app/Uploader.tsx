@@ -19,13 +19,12 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
   const [current, setCurrent] = useState(0);
   const [total, setTotal] = useState(0);
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    setTotal(acceptedFiles.length);
+    setTotal((prev) => prev + acceptedFiles.length);
     handleFiles(acceptedFiles);
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    maxFiles: 1000,
     accept: allowedFileTypes.reduce(
       (acc, fileType) => {
         acc[fileType.type] = [];
@@ -136,7 +135,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
               {isDragActive
                 ? "Drop the files here"
                 : "Drag and Drop Files Here"}{" "}
-              (max 1000)
+              (max 500)
             </h3>
             <p className="mt-2 text-sm text-black/20">
               or click to select files

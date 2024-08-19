@@ -45,9 +45,8 @@ const SettingsPage = () => {
   return (
     <>
       <h1 className="text-5xl font-semibold">Settings</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Want to use your own API keys? Enter them here and double-check your
-        keys before saving.
+      <p className="mt-2  text-muted-foreground">
+        Only add the API keys if you want to use your own API keys.
       </p>
       <form onSubmit={handleSubmit} className="mt-8 grid gap-6">
         <div className="rounded-2xl bg-muted p-5">

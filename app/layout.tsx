@@ -33,7 +33,6 @@ export default function RootLayout({
         <Toaster
           toastOptions={{
             style: {
-              wordBreak: "break-all",
               maxWidth: "auto",
             },
           }}

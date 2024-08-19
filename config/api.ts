@@ -8,7 +8,7 @@ export const MAX_FILES = 10;
 export const CREDITS_PER_FILE_WITH_OUR_API = 5;
 export const CREDITS_PER_FILE_WITH_USER_API = 1;
 
-export const CREDIT_VALUE = 0.00015;
+export const CREDIT_VALUE = 0.0001665;
 
 
 export const ADMIN_ROLES = ["ADMIN", "SUPERADMIN"];

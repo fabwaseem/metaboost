@@ -11,14 +11,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  CREDIT_VALUE,
   CREDITS_PER_FILE_WITH_OUR_API,
   CREDITS_PER_FILE_WITH_USER_API,
 } from "@/config/api";
-import { calculateCreditPrice } from "@/lib/utils";
-import { PayPalScriptProvider } from "@paypal/react-paypal-js";
-import PayPalButton from "@/components/PayPalButton";
+import { calculateCreditPrice, cn } from "@/lib/utils";
 import toast from "react-hot-toast";
+import {
+  ArrowUpRight,
+  CheckCheck,
+  Copy,
+  CopyCheck,
+  InfoIcon,
+  Phone,
+} from "lucide-react";
+import Link from "next/link";
 
 type CreditPackage = {
   credits: number;
@@ -48,7 +54,7 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
 
   return (
     <Button onClick={handleCopy} variant="outline" size="sm" className="ml-2">
-      {copied ? "Copied!" : "Copy"}
+      {copied ? <CopyCheck size={16} /> : <Copy size={16} />}
     </Button>
   );
 };
@@ -58,53 +64,116 @@ const BankDetails: React.FC<BankDetailsProps> = ({
   iban,
   whatsappNumber,
 }) => (
-  <div className="mt-4 rounded-lg bg-muted p-4">
-    <h3 className="mb-2 font-semibold">Bank Details</h3>
-    <div className="mb-2 flex items-center justify-between">
-      <p>Bank Name: {bankName}</p>
-      <CopyButton text={bankName} />
+  <div className="mx-auto mt-4 max-w-2xl rounded-lg bg-muted p-6 shadow-md">
+    <h2 className="mb-4 text-2xl font-bold text-primary">Payment Details</h2>
+
+    <div className="mb-6">
+      <h3 className="mb-3 text-lg font-semibold">Bank Transfer</h3>
+      <div className="space-y-2">
+        {[
+          { label: "Bank Name", value: bankName },
+          { label: "Account Title", value: "Muhammad" },
+          { label: "Account Number", value: accountNumber },
+          { label: "IBAN Code", value: iban },
+        ].map(({ label, value }) => (
+          <div key={label} className="flex items-center justify-between">
+            <span className="font-medium">{label}:</span>
+            <div className="flex items-center space-x-2">
+              <span className="text-sm">{value}</span>
+              <CopyButton text={value} />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
-    <div className="mb-2 flex items-center justify-between">
-      <p>Account Title: Muhammad</p>
-      <CopyButton text={"Muhammad"} />
+
+    <div className="mb-6">
+      <h3 className="mb-3 text-lg font-semibold">Cryptocurrency</h3>
+      <div className="space-y-2">
+        {[
+          {
+            label: "Wallet Address",
+            value: "0x90008a64e57438ad8ae3c8bee9cfeb70b8eee74d",
+          },
+        ].map(({ label, value }) => (
+          <div key={label} className="flex items-center justify-between">
+            <span className="font-medium">{label}:</span>
+            <div className="flex items-center space-x-2">
+              <span className="text-sm">{value}</span>
+              <CopyButton text={value} />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
-    <div className="mb-2 flex items-center justify-between">
-      <p>Account Number: {accountNumber}</p>
-      <CopyButton text={accountNumber} />
+
+    <div className="rounded-md bg-blue-50 p-4">
+      <div className="flex">
+        <div className="flex-shrink-0">
+          <InfoIcon className="h-5 w-5 text-blue-400" />
+        </div>
+        <div className="ml-3">
+          <h3 className="text-sm font-medium text-blue-800">
+            Payment Confirmation
+          </h3>
+          <div className="mt-2 flex items-center text-sm text-blue-700">
+            <p>After payment, please send a screenshot to our WhatsApp: </p>
+            <Link href={"https://wa.link/m5rrem"} target="_blank" className="flex items-center font-bold">
+              {whatsappNumber} <ArrowUpRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
-    <div className="mb-2 flex items-center justify-between">
-      <p>IBAN Code: {iban}</p>
-      <CopyButton text={iban} />
-    </div>
-    <div className="mt-2 flex items-center justify-between">
-      <p>WhatsApp: {whatsappNumber}</p>
-      <CopyButton text={whatsappNumber} />
-    </div>
-    <p className="mt-2">
-      After payment, please send a screenshot to our WhatsApp.
-    </p>
   </div>
 );
 
 interface CreditPackageProps {
   credits: number;
   onSelect: (credits: number, price: number) => void;
+  section: "our" | "own";
 }
 
-const CreditPackage: React.FC<CreditPackageProps> = ({ credits, onSelect }) => {
+const CreditPackage: React.FC<CreditPackageProps> = ({
+  credits,
+  onSelect,
+  section,
+}) => {
   const price = calculateCreditPrice(credits);
+  const value = Math.floor(
+    credits /
+      (section === "our"
+        ? CREDITS_PER_FILE_WITH_OUR_API
+        : CREDITS_PER_FILE_WITH_USER_API),
+  );
   return (
-    <Card className="flex w-full flex-col">
+    <Card className="flex h-[500px] w-full flex-col rounded-3xl">
       <CardHeader>
         <CardTitle>{credits.toLocaleString()} Credits</CardTitle>
-        <CardDescription>
-          <span className="mt-2 text-lg">
-            ~{Math.floor(credits / CREDITS_PER_FILE_WITH_OUR_API)} images
-          </span>
-        </CardDescription>
+        <CardDescription>Buy our Initial package</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-2xl font-bold">${price}</p>
+        <p className="mt-5 text-5xl font-semibold">${price}</p>
+        <div className="mt-9 flex items-center gap-2">
+          <CheckCheck size={18} className="text-green-500" />
+          <span className="block text-lg">~{value} images</span>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <CheckCheck size={18} className="text-green-500" />
+          <span className="block text-lg">
+            {section === "our"
+              ? "Don't Need a API Key"
+              : "Your OpenAI/Gemini API Key"}
+          </span>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <CheckCheck size={18} className="text-green-500" />
+          <span className="block text-lg">
+            {section === "our"
+              ? "Fast Processing"
+              : "Speed Depends on your API"}
+          </span>
+        </div>
       </CardContent>
       <CardFooter className="mt-auto">
         <Button
@@ -122,9 +191,10 @@ const CreditPackage: React.FC<CreditPackageProps> = ({ credits, onSelect }) => {
 const BuyCreditsPage: React.FC = () => {
   const [selectedPackage, setSelectedPackage] = useState<SelectedPackage>(null);
   const [customCredits, setCustomCredits] = useState<string>("10000");
+  const [section, setSection] = useState<"our" | "own">("our");
 
   const handlePackageSelect = (credits: number, price: number): void => {
-    setSelectedPackage({ credits, price: 10 });
+    setSelectedPackage({ credits, price });
   };
 
   const handleCustomCredits = (): void => {
@@ -148,20 +218,44 @@ const BuyCreditsPage: React.FC = () => {
 
   return (
     <div className="container mx-auto px-4">
-      <h1 className="mb-4 text-5xl font-semibold">Buy Credits</h1>
-      <p className="mb-3 text-sm text-muted-foreground">
-        Running out of credits? Buy more now to keep generating.
-      </p>
-      <p className="mb-8 text-sm text-muted-foreground">
-        Our Key: {CREDITS_PER_FILE_WITH_OUR_API} credits per file <br />
-        Your Key: {CREDITS_PER_FILE_WITH_USER_API} credits per file{" "}
-      </p>
+      <div className="flex items-center gap-3">
+        <h1 className="mb-4 text-5xl font-semibold">Buy Credits</h1>
+
+        <div
+          className="relative h-14 cursor-pointer grid-cols-2 whitespace-nowrap rounded-full bg-black/10 px-4 text-sm"
+          onClick={() => setSection(section === "our" ? "own" : "our")}
+        >
+          <div className="relative z-10 flex h-full items-center gap-2">
+            <div className="flex h-full w-40 items-center justify-center">
+              I don't have API Key
+            </div>
+            <div className="flex h-full w-40 items-center justify-center">
+              I have API Key
+            </div>
+          </div>
+          <div
+            className={cn(
+              "pointer-events-none absolute top-1/2 h-[calc(100%-8px)] w-[calc(50%+4px)] -translate-y-1/2 rounded-full bg-white",
+              section === "our" ? "left-1" : "right-1",
+            )}
+          ></div>
+        </div>
+      </div>
+      <p className="mb-3 text-sm text-muted-foreground">Our Pricing</p>
 
       {!selectedPackage ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <CreditPackage credits={6666} onSelect={handlePackageSelect} />
-          <CreditPackage credits={9999} onSelect={handlePackageSelect} />
-          <Card className="w-full">
+        <div className="mx-auto mt-20 grid max-w-4xl grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-6">
+          <CreditPackage
+            credits={15000}
+            onSelect={handlePackageSelect}
+            section={section}
+          />
+          <CreditPackage
+            credits={30000}
+            onSelect={handlePackageSelect}
+            section={section}
+          />
+          {/* <Card className="h-[500px] w-full">
             <CardHeader>
               <CardTitle>Custom Credits</CardTitle>
               <CardDescription>
@@ -198,10 +292,10 @@ const BuyCreditsPage: React.FC = () => {
                 Continue
               </Button>
             </CardFooter>
-          </Card>
+          </Card> */}
         </div>
       ) : (
-        <div>
+        <div className="mx-auto max-w-2xl">
           <h2 className="mb-4 text-2xl font-semibold">
             Selected Package: {selectedPackage.credits.toLocaleString()} Credits
             for ${selectedPackage.price}
