@@ -25,6 +25,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    maxFiles: 1000,
     accept: allowedFileTypes.reduce(
       (acc, fileType) => {
         acc[fileType.type] = [];
@@ -134,7 +135,8 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
             <h3 className="text-xl font-medium">
               {isDragActive
                 ? "Drop the files here"
-                : "Drag and Drop Files Here"}
+                : "Drag and Drop Files Here"}{" "}
+              (max 1000)
             </h3>
             <p className="mt-2 text-sm text-black/20">
               or click to select files

@@ -94,9 +94,9 @@ const CreditPackage: React.FC<CreditPackageProps> = ({ credits, onSelect }) => {
       <CardHeader>
         <CardTitle>{credits.toLocaleString()} Credits</CardTitle>
         <CardDescription>
-          <p className="mt-2 text-lg">
+          <span className="mt-2 text-lg">
             ~{Math.floor(credits / CREDITS_PER_FILE_WITH_OUR_API)} images
-          </p>
+          </span>
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -161,13 +161,13 @@ const BuyCreditsPage: React.FC = () => {
             <CardHeader>
               <CardTitle>Custom Credits</CardTitle>
               <CardDescription>
-                <p className="mt-2 text-lg">
+                <span className="mt-2 text-lg">
                   ~
                   {Math.floor(
                     parseFloat(customCredits) / CREDITS_PER_FILE_WITH_OUR_API,
                   )}{" "}
                   images
-                </p>
+                </span>
                 <br />
                 Minimum: 10,000 credits
               </CardDescription>
