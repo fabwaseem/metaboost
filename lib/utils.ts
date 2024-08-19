@@ -1,18 +1,17 @@
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { CREDIT_VALUE } from "@/config/api";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createOpenAI } from "@ai-sdk/openai";
+import { AiApi } from "@prisma/client";
 import {
   APICallError,
-  generateObject,
   generateText,
   JSONParseError,
-  TypeValidationError,
+  TypeValidationError
 } from "ai";
-import { createOpenAI } from "@ai-sdk/openai";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { type ClassValue, clsx } from "clsx";
 import Resizer from "react-image-file-resizer";
+import { twMerge } from "tailwind-merge";
 import { metadataPrompt } from "./prompt";
-import { AiApi } from "@prisma/client";
-import { CREDIT_VALUE, DISCOUNT_RATE, MAX_DISCOUNT } from "@/config/api";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
