@@ -10,6 +10,7 @@ import {
   Settings,
   Menu,
   X,
+  MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,7 @@ const menuItems = [
   { icon: Users, label: "Users", href: "/admin/users" },
   { icon: CreditCard, label: "Transactions", href: "/admin/transactions" },
   { icon: FileText, label: "Tasks", href: "/admin/tasks" },
+  { icon: MessageCircle, label: "Feedbacks", href: "/admin/feedbacks" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
 

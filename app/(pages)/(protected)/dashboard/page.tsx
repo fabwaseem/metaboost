@@ -91,7 +91,10 @@ const page = async ({ searchParams }: params) => {
             <DropdownMenu>
               <DropdownMenuTrigger>
                 <p className="flex items-center gap-2 rounded-full bg-white/20 px-2 py-1 text-xs">
-                  AdobeStock <ChevronDown size={16} />
+                  {generators.find(
+                    (gen) => gen.title === searchParams.generator,
+                  )?.title || "All"}
+                  <ChevronDown size={16} />
                 </p>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
