@@ -18,6 +18,7 @@ import FileMetadata from "./FileMetadataPreview";
 import { useAppDispatch } from "@/store/useRedux";
 import { fetchUserData, updateUserData } from "@/store/slices/userSlice";
 import { Parser } from "json2csv";
+import Link from "next/link";
 
 const CreateForm = () => {
   const dispatch = useAppDispatch();
@@ -144,7 +145,10 @@ const CreateForm = () => {
             <p className="text-lg font-medium text-muted-foreground">
               {completed
                 ? `Processing completed, you can download the files now`
-                : `Processing  ${progress.total} files, please wait...`}
+                : `Processing  ${progress.total} files ...`}
+              <br />
+              You can leave this page and access your task later{" "}
+              <Link href="/dashboard/tasks" className="text-blue-500 underline">here</Link>
             </p>
             <div className="mt-8 space-y-6">
               <div className="rounded-lg bg-white p-6 shadow">
@@ -228,7 +232,7 @@ const CreateForm = () => {
             Generate
           </Button>
         )}
-        {completed && currentStep === 3 && (
+        {currentStep === 3 && (
           <>
             <Button
               onClick={() => {

@@ -40,6 +40,7 @@ const FileMetadata = ({
 }: FileMetadataProps) => {
   const [currentEditedFile, setCurrentEditedFile] =
     useState<ExtendedFile>(file);
+  const [editingKeywords, setEditingKeywords] = useState("");
 
   const deleteFile = (fileId: string): void => {
     setPostData((prevState) => ({
@@ -165,7 +166,10 @@ const FileMetadata = ({
               variant="secondary"
               className="rounded-full"
               aria-label="Edit file"
-              onClick={() => setCurrentEditedFile(file)}
+              onClick={() => {
+                setEditingKeywords(file.metadata.Keywords.join(", "));
+                setCurrentEditedFile(file);
+              }}
             >
               <Edit size={16} />
             </Button>
@@ -272,9 +276,10 @@ const FileMetadata = ({
                 <Textarea
                   id="keywords"
                   placeholder="Keywords"
-                  value={currentEditedFile.metadata?.Keywords?.join(", ") || ""}
+                  value={editingKeywords}
                   onChange={(e) => {
                     const value = e.target.value;
+                    setEditingKeywords(value);
                     let keywords = value.split(",").map((k) => k.trim());
                     keywords = keywords.filter((k) => k !== "");
                     setCurrentEditedFile((prevState) => ({
