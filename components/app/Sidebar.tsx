@@ -74,7 +74,7 @@ const Sidebar = () => {
                   : "hover:bg-muted hover:text-black",
               )}
             >
-              <item.icon className="transition-all  group-hover:rotate-12" />
+              <item.icon className="transition-transform  group-hover:rotate-12" />
               <span>
                 {item.title}
                 {item.badge && (
@@ -93,7 +93,7 @@ const Sidebar = () => {
               signOut({ callbackUrl: "/", redirect: true });
             }}
           >
-            <LogOut className="transition-all duration-300 group-hover:rotate-12" />
+            <LogOut className="transition-transform duration-300 group-hover:rotate-12" />
             <span>Logout</span>
           </button>
         </div>

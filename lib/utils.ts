@@ -281,9 +281,6 @@ export const handleDownload = async ({
               .filter(Boolean)
               .join(", ")
           : "";
-      } else if (field === "Category") {
-        processedItem[field] =
-          generator.categories?.find((c) => c.id === m[field])?.name || "";
       } else if (field === "Keywords") {
         // Join keywords with commas, without quotes
         processedItem[field] = Array.isArray(m[field])

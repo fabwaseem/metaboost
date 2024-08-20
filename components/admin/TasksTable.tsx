@@ -35,6 +35,10 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
     pageIndex: 0,
     pageSize: 10,
   });
+  const [tasksData, setTasksData] = useState<{
+    tasks: TaskWithUser[];
+    pageCount: number;
+  } | null>(null);
 
   const fetchDataOptions = {
     pageIndex,
@@ -42,7 +46,10 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
     isAdmin,
   };
 
-  const { data, isLoading, isError, refetch } = useTaskData(fetchDataOptions);
+  const { isLoading, isError, refetch } = useTaskData(
+    fetchDataOptions,
+    setTasksData,
+  );
 
   const defaultData = useMemo(() => [], []);
 
@@ -68,16 +75,23 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
 
       if (response.ok) {
         toast.success("Task deleted successfully");
-        refetch();
+        // Remove the deleted task from the existing data
+        setTasksData((prevData) => {
+          if (!prevData) return null;
+          return {
+            ...prevData,
+            tasks: prevData.tasks.filter((task) => task.id !== deletingId),
+          };
+        });
       } else {
-        throw new Error("Failed to delete user");
+        throw new Error("Failed to delete task");
       }
     } catch (error) {
-      toast.error("Failed to delete user. Please try again.");
+      toast.error("Failed to delete task. Please try again.");
     } finally {
       setDeletingId(null);
     }
-  }, [deletingId, toast, refetch]);
+  }, [deletingId]);
 
   const columns = useMemo<ColumnDef<TaskWithUser>[]>(
     () => [
@@ -178,9 +192,9 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
   );
 
   const table = useReactTable({
-    data: data?.tasks ?? defaultData,
+    data: tasksData?.tasks ?? defaultData,
     columns,
-    pageCount: data?.pageCount ?? -1,
+    pageCount: tasksData?.pageCount ?? -1,
     state: {
       pagination,
     },
@@ -274,15 +288,19 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
   );
 }
 
-function useTaskData(options: {
-  pageIndex: number;
-  pageSize: number;
-  isAdmin: boolean;
-}) {
-  const [data, setData] = useState<{
-    tasks: TaskWithUser[];
-    pageCount: number;
-  } | null>(null);
+function useTaskData(
+  options: {
+    pageIndex: number;
+    pageSize: number;
+    isAdmin: boolean;
+  },
+  setTasksData: React.Dispatch<
+    React.SetStateAction<{
+      tasks: TaskWithUser[];
+      pageCount: number;
+    } | null>
+  >,
+) {
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
 
@@ -297,7 +315,7 @@ function useTaskData(options: {
       if (!response.success) {
         throw new Error("Failed to fetch tasks");
       }
-      setData(response);
+      setTasksData(response);
     } catch (error) {
       setIsError(true);
     } finally {
@@ -309,5 +327,5 @@ function useTaskData(options: {
     fetchData();
   }, [fetchData]);
 
-  return { data, isLoading, isError, refetch: fetchData };
+  return { isLoading, isError, refetch: fetchData };
 }
