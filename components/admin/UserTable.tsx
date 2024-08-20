@@ -496,6 +496,38 @@ export default function UserTable() {
                     className="col-span-3"
                   />
                 </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="openai" className="text-right">
+                    OpenAi Key
+                  </Label>
+                  <Input
+                    id="openai"
+                    value={editingUser.openAiApiKey || ""}
+                    onChange={(e) =>
+                      setEditingUser({
+                        ...editingUser,
+                        openAiApiKey: e.target.value,
+                      })
+                    }
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="gemini" className="text-right">
+                    Gemini Key
+                  </Label>
+                  <Input
+                    id="gemini"
+                    value={editingUser.geminiApiKey || ""}
+                    onChange={(e) =>
+                      setEditingUser({
+                        ...editingUser,
+                        geminiApiKey: e.target.value,
+                      })
+                    }
+                    className="col-span-3"
+                  />
+                </div>
                 {/* Add more fields as needed */}
               </div>
               <DialogFooter>

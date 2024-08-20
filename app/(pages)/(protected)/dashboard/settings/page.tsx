@@ -45,7 +45,7 @@ const SettingsPage = () => {
   return (
     <>
       <h1 className="text-5xl font-semibold">Settings</h1>
-      <p className="mt-2  text-muted-foreground">
+      <p className="mt-2 text-muted-foreground">
         Only add the API keys if you want to use your own API keys.
       </p>
       <form onSubmit={handleSubmit} className="mt-8 grid gap-6">
@@ -96,11 +96,7 @@ const SettingsPage = () => {
           </div>
         )}
         <div className="flex justify-end">
-          <Button
-            type="submit"
-            size="lg"
-            disabled={(!openAiApiKey && !geminiApiKey) || isLoaded}
-          >
+          <Button type="submit" size="lg" disabled={isLoaded}>
             Save
           </Button>
         </div>
