@@ -50,6 +50,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { apiCall } from "@/lib/api";
+import { useDebounce } from "use-debounce";
 
 type UserWithCredits = User & { credits: { balance: number } | null };
 
@@ -91,6 +92,7 @@ export default function UserTable() {
     Partial<Transaction & { creditAmount: number }>
   >({});
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
   const [editingRole, setEditingRole] = useState<{
     userId: string;
     role: Role;
@@ -103,7 +105,7 @@ export default function UserTable() {
   const fetchDataOptions = {
     pageIndex,
     pageSize,
-    searchTerm,
+    searchTerm: debouncedSearchTerm,
   };
 
   const { data, isLoading, isError, refetch } = useUserData(fetchDataOptions);

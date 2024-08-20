@@ -88,6 +88,30 @@ const BankDetails: React.FC<BankDetailsProps> = ({
     </div>
 
     <div className="mb-6">
+      <h3 className="mb-3 text-lg font-semibold">JazzCash</h3>
+      <div className="space-y-2">
+        {[
+          {
+            label: "Name",
+            value: "Waseem Anjum",
+          },
+          {
+            label: "Number",
+            value: "03019222435",
+          },
+        ].map(({ label, value }) => (
+          <div key={label} className="flex items-center justify-between">
+            <span className="font-medium">{label}:</span>
+            <div className="flex items-center space-x-2">
+              <span className="text-sm">{value}</span>
+              <CopyButton text={value} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="mb-6">
       <h3 className="mb-3 text-lg font-semibold">Cryptocurrency</h3>
       <div className="space-y-2">
         {[
@@ -118,7 +142,11 @@ const BankDetails: React.FC<BankDetailsProps> = ({
           </h3>
           <div className="mt-2 flex items-center text-sm text-blue-700">
             <p>After payment, please send a screenshot to our WhatsApp: </p>
-            <Link href={"https://wa.link/m5rrem"} target="_blank" className="flex items-center font-bold">
+            <Link
+              href={"https://wa.link/m5rrem"}
+              target="_blank"
+              className="flex items-center font-bold"
+            >
               {whatsappNumber} <ArrowUpRight size={16} />
             </Link>
           </div>

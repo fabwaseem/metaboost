@@ -1,7 +1,6 @@
 import {
   Create,
   Dashboard,
-  Settings,
   Star,
   Tutorial,
 } from "@/components/icons";
@@ -14,17 +13,17 @@ import {
   Vecteezy,
 } from "@/components/icons";
 import { Generator } from "@/types";
-import { CheckCircle, MessageCircle } from "lucide-react";
+import { CheckCircle, FilePenLine, FileVideo, LayoutDashboard, MessageCircle, Settings } from "lucide-react";
 
 export const sidebarItems = [
   {
     title: "Dashboard",
-    icon: Dashboard,
+    icon: LayoutDashboard,
     href: "/dashboard",
   },
   {
     title: "Create CSV",
-    icon: Create,
+    icon: FilePenLine,
     href: "/dashboard/create",
   },
   {
@@ -35,7 +34,7 @@ export const sidebarItems = [
   },
   {
     title: "Tutorials",
-    icon: Tutorial,
+    icon: FileVideo,
     href: "/dashboard/tutorials",
     badge: "How to use",
   },

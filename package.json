@@ -78,6 +78,7 @@
     "sonner": "^1.5.0",
     "tailwind-merge": "^2.4.0",
     "tailwindcss-animate": "^1.0.7",
+    "use-debounce": "^10.0.3",
     "vaul": "^0.9.1",
     "youtubei": "^1.5.4",
     "zod": "^3.23.8"

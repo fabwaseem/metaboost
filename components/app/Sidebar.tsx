@@ -56,8 +56,9 @@ const Sidebar = () => {
           />
           <div>
             <h1 className="text-xl font-bold">{user.data?.name}</h1>
-            <p className="text-muted-foreground font-bold">
-              {user.data?.credits.balance} <span className="text-sm font-normal">Credits Remaining</span>
+            <p className="font-bold text-muted-foreground">
+              {user.data?.credits.balance}{" "}
+              <span className="text-sm font-normal">Credits Remaining</span>
             </p>
           </div>
         </div>
@@ -67,13 +68,13 @@ const Sidebar = () => {
               href={item.href}
               key={index}
               className={cn(
-                "flex items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all",
+                "group flex items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all" ,
                 pathname === item.href
                   ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white"
                   : "hover:bg-muted hover:text-black",
               )}
             >
-              <item.icon />
+              <item.icon className="transition-all  group-hover:rotate-12" />
               <span>
                 {item.title}
                 {item.badge && (
@@ -86,13 +87,13 @@ const Sidebar = () => {
           ))}
           <button
             className={cn(
-              "flex w-full items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all hover:bg-muted hover:text-black",
+              "flex w-full items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all hover:bg-muted hover:text-black group",
             )}
             onClick={() => {
               signOut({ callbackUrl: "/", redirect: true });
             }}
           >
-            <LogOut />
+            <LogOut className="transition-all duration-300 group-hover:rotate-12" />
             <span>Logout</span>
           </button>
         </div>
