@@ -10,7 +10,7 @@ import Image from "next/image";
 import { X } from "lucide-react";
 import toast from "react-hot-toast";
 import { TASK_FETCH_INTERVAL } from "@/config/api";
-import { cn, saveAs } from "@/lib/utils";
+import { cn, handleDownload, saveAs } from "@/lib/utils";
 import { generators } from "@/config/app";
 import Papa from "papaparse";
 import { apiCall } from "@/lib/api";
@@ -123,82 +123,13 @@ const CreateForm = () => {
     }
   };
 
-  const handleDownload = async () => {
+  const startDownload = async () => {
     const metadata = postData.files.map((file) => file.metadata) as any;
-    console.log(metadata);
-    const generator = selectedGenerator;
-
-    if (!generator) {
-      toast.error("Something went wrong, please try again");
-      return;
-    }
-
-    const processedMetadata = metadata.map((m: any) => {
-      const processedItem: { [key: string]: any } = {};
-
-      generator.csvRequirements.structure.forEach((field) => {
-        if (field === "Categories") {
-          processedItem[field] = m[field]
-            ? m[field]
-                .map(
-                  (catId: number) =>
-                    generator.categories?.find((c) => c.id === catId)?.name,
-                )
-                .filter(Boolean)
-                .join(", ")
-            : "";
-        } else if (field === "Category") {
-          processedItem[field] =
-            generator.categories?.find((c) => c.id === m[field])?.name || "";
-        } else if (field === "Keywords") {
-          // Join keywords with commas, without quotes
-          processedItem[field] = Array.isArray(m[field])
-            ? m[field].join(", ")
-            : m[field];
-        } else {
-          processedItem[field] = m[field] || "";
-        }
-      });
-
-      return processedItem;
-    });
-
-    const fields = generator.csvRequirements.structure;
-    const opts = {
-      fields,
-      delimiter: generator.csvRequirements.delimiter,
-      quote: "",
-    };
-
-    try {
-      const parser = new Parser(opts);
-      const csv = parser.parse(processedMetadata);
-
-      const escapedCsv = csv
-        .split("\n")
-        .map((row) =>
-          row
-            .split(generator.csvRequirements.delimiter)
-            .map((field) =>
-              field.includes(generator.csvRequirements.delimiter)
-                ? `"${field}"`
-                : field,
-            )
-            .join(generator.csvRequirements.delimiter),
-        )
-        .join("\n");
-
-      const blob = new Blob([escapedCsv], { type: "text/csv;charset=utf-8;" });
-      saveAs(blob, "metadata.csv");
-      toast.success("Download Started");
-    } catch (err) {
-      console.error(err);
-      toast.error("Error generating CSV");
-    }
+    handleDownload({ metadata, generator: selectedGenerator as Generator });
   };
 
   return (
-    <div className="flex flex-1 flex-col mt-5">
+    <div className="mt-5 flex flex-1 flex-col">
       <div className="flex-1">
         {currentStep === 1 && (
           <Generators postData={postData} setPostData={setPostData} />
@@ -320,7 +251,7 @@ const CreateForm = () => {
               disabled={
                 postData.files.length === 0 || isGenerating || !completed
               }
-              onClick={handleDownload}
+              onClick={startDownload}
             >
               Download
             </Button>

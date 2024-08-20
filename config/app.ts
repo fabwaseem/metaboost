@@ -14,7 +14,7 @@ import {
   Vecteezy,
 } from "@/components/icons";
 import { Generator } from "@/types";
-import { MessageCircle } from "lucide-react";
+import { CheckCircle, MessageCircle } from "lucide-react";
 
 export const sidebarItems = [
   {
@@ -26,6 +26,11 @@ export const sidebarItems = [
     title: "Create CSV",
     icon: Create,
     href: "/dashboard/create",
+  },
+  {
+    title: "Recent Tasks",
+    icon: CheckCircle,
+    href: "/dashboard/tasks",
   },
   {
     title: "Tutorials",

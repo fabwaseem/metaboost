@@ -11,10 +11,26 @@ import { Task, User } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { apiCall } from "@/lib/api";
+import { DownloadCloud, Trash } from "lucide-react";
+import { handleDownload } from "@/lib/utils";
+import { generators } from "@/config/app";
+import { Generator } from "@/types";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
+import toast from "react-hot-toast";
 
 type TaskWithUser = Task & { user: User };
 
-export default function TasksTable() {
+export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
@@ -23,6 +39,7 @@ export default function TasksTable() {
   const fetchDataOptions = {
     pageIndex,
     pageSize,
+    isAdmin,
   };
 
   const { data, isLoading, isError, refetch } = useTaskData(fetchDataOptions);
@@ -37,12 +54,43 @@ export default function TasksTable() {
     [pageIndex, pageSize],
   );
 
+  const handleDelete = useCallback((id: string) => {
+    setDeletingId(id);
+  }, []);
+
+  const confirmDelete = useCallback(async () => {
+    if (!deletingId) return;
+
+    try {
+      const response = await fetch(`/api/tasks/${deletingId}`, {
+        method: "DELETE",
+      });
+
+      if (response.ok) {
+        toast.success("Task deleted successfully");
+        refetch();
+      } else {
+        throw new Error("Failed to delete user");
+      }
+    } catch (error) {
+      toast.error("Failed to delete user. Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  }, [deletingId, toast, refetch]);
+
   const columns = useMemo<ColumnDef<TaskWithUser>[]>(
     () => [
-      {
-        accessorKey: "user.name",
-        header: "User Name",
-      },
+      ...(isAdmin
+        ? [
+            {
+              accessorKey: "user",
+              header: "User",
+              cell: ({ row }: { row: any }) => row.original.user.name,
+            },
+          ]
+        : []),
+
       {
         accessorKey: "status",
         header: "Status",
@@ -75,12 +123,55 @@ export default function TasksTable() {
       },
       {
         accessorKey: "creditsUsed",
-        header: "Credits Used",
+        header: "Credits",
       },
       {
         accessorKey: "createdAt",
         header: "Created At",
         cell: ({ row }) => new Date(row.original.createdAt).toLocaleString(),
+      },
+      {
+        accessorKey: "status",
+        header: "Actions",
+        cell: ({ row }) => {
+          return (
+            <div className="flex items-center gap-2">
+              <Button
+                size={"icon"}
+                disabled={row.original.status !== "COMPLETED"}
+                onClick={() => {
+                  if (row.original.result) {
+                    const metadata = Array.isArray(row.original.result)
+                      ? row.original.result.map((file: any) => file.metadata)
+                      : [];
+                    const generatorTitle = row.original.generator;
+                    const generator = generators.find(
+                      (g) => g.title === generatorTitle,
+                    );
+
+                    handleDownload({
+                      metadata,
+                      generator: generator as Generator,
+                    });
+                  }
+                }}
+              >
+                <DownloadCloud size={16} />
+              </Button>
+              <Button
+                size={"icon"}
+                variant={"destructive"}
+                disabled={
+                  row.original.status !== "COMPLETED" &&
+                  row.original.status !== "FAILED"
+                }
+                onClick={() => handleDelete(row.original.id)}
+              >
+                <Trash size={16} />
+              </Button>
+            </div>
+          );
+        },
       },
     ],
     [],
@@ -161,11 +252,33 @@ export default function TasksTable() {
           Next
         </Button>
       </div>
+
+      <AlertDialog open={!!deletingId} onOpenChange={() => setDeletingId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the
+              task.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
 
-function useTaskData(options: { pageIndex: number; pageSize: number }) {
+function useTaskData(options: {
+  pageIndex: number;
+  pageSize: number;
+  isAdmin: boolean;
+}) {
   const [data, setData] = useState<{
     tasks: TaskWithUser[];
     pageCount: number;
@@ -179,7 +292,7 @@ function useTaskData(options: { pageIndex: number; pageSize: number }) {
     try {
       const response = await apiCall(
         "GET",
-        `/api/tasks?page=${options.pageIndex + 1}&limit=${options.pageSize}`,
+        `/api/tasks?page=${options.pageIndex + 1}&limit=${options.pageSize}&isAdmin=${options.isAdmin}`,
       );
       if (!response.success) {
         throw new Error("Failed to fetch tasks");

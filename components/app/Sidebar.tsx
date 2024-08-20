@@ -56,8 +56,8 @@ const Sidebar = () => {
           />
           <div>
             <h1 className="text-xl font-bold">{user.data?.name}</h1>
-            <p className="text-sm text-muted-foreground">
-              {user.data?.credits.balance} Credits Remaining
+            <p className="text-muted-foreground font-bold">
+              {user.data?.credits.balance} <span className="text-sm font-normal">Credits Remaining</span>
             </p>
           </div>
         </div>

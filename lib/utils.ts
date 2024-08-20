@@ -6,12 +6,15 @@ import {
   APICallError,
   generateText,
   JSONParseError,
-  TypeValidationError
+  TypeValidationError,
 } from "ai";
 import { type ClassValue, clsx } from "clsx";
 import Resizer from "react-image-file-resizer";
 import { twMerge } from "tailwind-merge";
 import { metadataPrompt } from "./prompt";
+import toast from "react-hot-toast";
+import { Generator } from "@/types";
+import { Parser } from "json2csv";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -251,3 +254,79 @@ export function calculateCreditPrice(numberOfCredits: number): number {
   const finalPrice = numberOfCredits * CREDIT_VALUE;
   return parseFloat(finalPrice.toFixed(2));
 }
+
+export const handleDownload = async ({
+  metadata,
+  generator,
+}: {
+  metadata: any;
+  generator: Generator;
+}) => {
+  if (!generator) {
+    toast.error("Something went wrong, please try again");
+    return;
+  }
+
+  const processedMetadata = metadata.map((m: any) => {
+    const processedItem: { [key: string]: any } = {};
+
+    generator.csvRequirements.structure.forEach((field) => {
+      if (field === "Categories") {
+        processedItem[field] = m[field]
+          ? m[field]
+              .map(
+                (catId: number) =>
+                  generator.categories?.find((c) => c.id === catId)?.name,
+              )
+              .filter(Boolean)
+              .join(", ")
+          : "";
+      } else if (field === "Category") {
+        processedItem[field] =
+          generator.categories?.find((c) => c.id === m[field])?.name || "";
+      } else if (field === "Keywords") {
+        // Join keywords with commas, without quotes
+        processedItem[field] = Array.isArray(m[field])
+          ? m[field].join(", ")
+          : m[field];
+      } else {
+        processedItem[field] = m[field] || "";
+      }
+    });
+
+    return processedItem;
+  });
+
+  const fields = generator.csvRequirements.structure;
+  const opts = {
+    fields,
+    delimiter: generator.csvRequirements.delimiter,
+    quote: "",
+  };
+
+  try {
+    const parser = new Parser(opts);
+    const csv = parser.parse(processedMetadata);
+
+    const escapedCsv = csv
+      .split("\n")
+      .map((row) =>
+        row
+          .split(generator.csvRequirements.delimiter)
+          .map((field) =>
+            field.includes(generator.csvRequirements.delimiter)
+              ? `"${field}"`
+              : field,
+          )
+          .join(generator.csvRequirements.delimiter),
+      )
+      .join("\n");
+
+    const blob = new Blob([escapedCsv], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, `${generator.title}_MetaBoost.csv`);
+    toast.success("Download Started");
+  } catch (err) {
+    console.error(err);
+    toast.error("Error generating CSV");
+  }
+};
