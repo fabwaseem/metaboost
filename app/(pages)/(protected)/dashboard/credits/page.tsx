@@ -300,7 +300,7 @@ const BuyCreditsPage: React.FC = () => {
           {!paymentMethod ? (
             <div className="mx-auto mt-20 flex min-h-96 flex-col justify-center gap-3">
               <h3 className="mb-5 text-4xl">Select Payment Method</h3>
-              {/* <Button
+              <Button
                 onClick={() => setPaymentMethod("paypal")}
                 size="lg"
                 variant={"ghost"}
@@ -308,7 +308,7 @@ const BuyCreditsPage: React.FC = () => {
               >
                 <Paypal />
                 Pay with PayPal/Card
-              </Button> */}
+              </Button>
               <Button onClick={() => setPaymentMethod("bank")} size="lg">
                 Bank, JazzCash, Cryptocurrency
               </Button>
