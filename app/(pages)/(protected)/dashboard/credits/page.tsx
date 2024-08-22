@@ -25,6 +25,8 @@ import {
   Phone,
 } from "lucide-react";
 import Link from "next/link";
+import PayPalButton from "@/components/PayPalButton";
+import { Paypal } from "@/components/icons";
 
 type CreditPackage = {
   credits: number;
@@ -39,6 +41,7 @@ interface BankDetailsProps {
   iban: string;
   whatsappNumber: string;
 }
+
 const CopyButton: React.FC<{ text: string }> = ({ text }) => {
   const [copied, setCopied] = useState(false);
 
@@ -58,6 +61,7 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
     </Button>
   );
 };
+
 const BankDetails: React.FC<BankDetailsProps> = ({
   bankName,
   accountNumber,
@@ -220,6 +224,9 @@ const BuyCreditsPage: React.FC = () => {
   const [selectedPackage, setSelectedPackage] = useState<SelectedPackage>(null);
   const [customCredits, setCustomCredits] = useState<string>("10000");
   const [section, setSection] = useState<"our" | "own">("our");
+  const [paymentMethod, setPaymentMethod] = useState<"paypal" | "bank" | null>(
+    null,
+  );
 
   const handlePackageSelect = (credits: number, price: number): void => {
     setSelectedPackage({ credits, price });
@@ -246,30 +253,30 @@ const BuyCreditsPage: React.FC = () => {
 
   return (
     <div className="container mx-auto px-4">
-      <div className="flex items-center gap-3">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
         <h1 className="mb-4 text-5xl font-semibold">Buy Credits</h1>
-
-        <div
-          className="relative h-14 cursor-pointer grid-cols-2 whitespace-nowrap rounded-full bg-black/10 px-4 text-sm"
-          onClick={() => setSection(section === "our" ? "own" : "our")}
-        >
-          <div className="relative z-10 flex h-full items-center gap-2">
-            <div className="flex h-full w-40 items-center justify-center">
-              I don&apos;t have API Key
-            </div>
-            <div className="flex h-full w-40 items-center justify-center">
-              I have API Key
-            </div>
-          </div>
+        {!selectedPackage && (
           <div
-            className={cn(
-              "pointer-events-none absolute top-1/2 h-[calc(100%-8px)] w-[calc(50%+4px)] -translate-y-1/2 rounded-full bg-white",
-              section === "our" ? "left-1" : "right-1",
-            )}
-          ></div>
-        </div>
+            className="relative h-14 cursor-pointer grid-cols-2 whitespace-nowrap rounded-full bg-black/10 px-4 text-sm"
+            onClick={() => setSection(section === "our" ? "own" : "our")}
+          >
+            <div className="relative z-10 flex h-full items-center gap-2">
+              <div className="flex h-full w-40 items-center justify-center">
+                I don&apos;t have API Key
+              </div>
+              <div className="flex h-full w-40 items-center justify-center">
+                I have API Key
+              </div>
+            </div>
+            <div
+              className={cn(
+                "pointer-events-none absolute top-1/2 h-[calc(100%-8px)] w-[calc(50%+4px)] -translate-y-1/2 rounded-full bg-white",
+                section === "our" ? "left-1" : "right-1",
+              )}
+            ></div>
+          </div>
+        )}
       </div>
-      <p className="mb-3 text-sm text-muted-foreground">Our Pricing</p>
 
       {!selectedPackage ? (
         <div className="mx-auto mt-20 grid max-w-4xl grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-6">
@@ -283,54 +290,44 @@ const BuyCreditsPage: React.FC = () => {
             onSelect={handlePackageSelect}
             section={section}
           />
-          {/* <Card className="h-[500px] w-full">
-            <CardHeader>
-              <CardTitle>Custom Credits</CardTitle>
-              <CardDescription>
-                <span className="mt-2 text-lg">
-                  ~
-                  {Math.floor(
-                    parseFloat(customCredits) / CREDITS_PER_FILE_WITH_OUR_API,
-                  )}{" "}
-                  images
-                </span>
-                <br />
-                Minimum: 10,000 credits
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Input
-                type="number"
-                min={10000}
-                placeholder="Enter number of credits"
-                value={customCredits}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  // Ensure the user can only enter numbers and greater than 10,000
-                  if (!/^\d+$/.test(e.target.value)) return;
-                  setCustomCredits(e.target.value);
-                }}
-              />
-            </CardContent>
-            <CardFooter className="mt-auto">
-              <Button
-                onClick={handleCustomCredits}
-                className="w-full"
-                size={"lg"}
-              >
-                Continue
-              </Button>
-            </CardFooter>
-          </Card> */}
         </div>
       ) : (
         <div className="mx-auto max-w-2xl">
-          <h2 className="mb-4 text-2xl font-semibold">
+          {/* <h2 className="mb-4 text-2xl font-semibold">
             Selected Package: {selectedPackage.credits.toLocaleString()} Credits
             for ${selectedPackage.price}
-          </h2>
-          <BankDetails {...bankDetails} />
+          </h2> */}
+          {!paymentMethod ? (
+            <div className="mx-auto mt-20 flex min-h-96 flex-col justify-center gap-3">
+              <h3 className="mb-5 text-4xl">Select Payment Method</h3>
+              {/* <Button
+                onClick={() => setPaymentMethod("paypal")}
+                size="lg"
+                variant={"ghost"}
+                className="bg-gray-200"
+              >
+                <Paypal />
+                Pay with PayPal/Card
+              </Button> */}
+              <Button onClick={() => setPaymentMethod("bank")} size="lg">
+                Bank, JazzCash, Cryptocurrency
+              </Button>
+            </div>
+          ) : paymentMethod === "paypal" ? (
+            <div className="mt-10">
+              <PayPalButton
+                amount={selectedPackage.price.toString()}
+                credits={selectedPackage.credits}
+              />
+            </div>
+          ) : (
+            <BankDetails {...bankDetails} />
+          )}
           <Button
-            onClick={() => setSelectedPackage(null)}
+            onClick={() => {
+              setSelectedPackage(null);
+              setPaymentMethod(null);
+            }}
             className="ml-auto mt-4 block"
             size={"lg"}
             variant={"destructive"}

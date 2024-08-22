@@ -42,8 +42,8 @@ export async function POST(req: NextRequest) {
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: {
-        openAiApiKey,
-        geminiApiKey,
+        openAiApiKey: openAiApiKey ? openAiApiKey : null,
+        geminiApiKey: geminiApiKey ? geminiApiKey : null,
         preferredApi: preferredApi || geminiApiKey ? "GEMINI" : "OPENAI",
       },
     });

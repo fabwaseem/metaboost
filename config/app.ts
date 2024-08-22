@@ -30,7 +30,6 @@ export const sidebarItems = [
     title: "Recent Tasks",
     icon: CheckCircle,
     href: "/dashboard/tasks",
-    badge: "New",
   },
   {
     title: "Tutorials",

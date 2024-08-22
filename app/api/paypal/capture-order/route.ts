@@ -1,48 +1,70 @@
+import { auth } from "@/auth";
+import { getPaypalAccessToken, PAYPAL_API_BASE } from "@/lib/paypal";
+import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import checkoutNodeJssdk from "@paypal/checkout-server-sdk";
-import paypalClient from "@/lib/paypalClient";
-
-const prisma = new PrismaClient();
 
 export async function POST(req: Request) {
   try {
-    // const { orderId, userId, credits } = await req.json();
+    const session = await auth();
+    if (!session || !session.user) {
+      return NextResponse.json(
+        { success: false, msg: "Unauthorized" },
+        { status: 401 },
+      );
+    }
+    const { orderID, transactionId } = await req.json();
 
-    // const request = new checkoutNodeJssdk.orders.OrdersCaptureRequest(orderId);
-    // const response = await paypalClient.execute(request);
+    const accessToken = await getPaypalAccessToken();
 
-    // if (response.result.status === "COMPLETED") {
-    //   const amount = parseFloat(
-    //     response.result.purchase_units[0].payments.captures[0].amount.value,
-    //   );
+    const response = await fetch(
+      `${PAYPAL_API_BASE}/v2/checkout/orders/${orderID}/capture`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+      },
+    );
 
-    //   // Update user's credits and create a payment record
-    //   await prisma.user.update({
-    //     where: { id: userId },
-    //     data: {
-    //       credits: { increment: credits },
-    //       payments: {
-    //         create: {
-    //           amount,
-    //           creditsBought: credits,
-    //           paypalOrderId: orderId,
-    //         },
-    //       },
-    //     },
-    //   });
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error("PayPal API error:", errorData);
+      throw new Error("Failed to capture PayPal order");
+    }
 
-      return NextResponse.json({ success: true });
-    // } else {
-    //   return NextResponse.json(
-    //     { error: "Payment not completed" },
-    //     { status: 400 },
-    //   );
-    // }
+    const captureData = await response.json();
+    console.log("PayPal order captured:", captureData);
+
+    const updatedTransaction = await prisma.$transaction(async (prisma) => {
+      const transaction = await prisma.transaction.update({
+        where: { id: transactionId },
+        data: { status: "COMPLETED" },
+      });
+
+      const creditTransaction = await prisma.creditTransaction.create({
+        data: {
+          userId: session.user.id,
+          amount: transaction.creditAmount,
+          type: "PURCHASE",
+          transactionId: transaction.id,
+        },
+      });
+
+      const updatedCredits = await prisma.credits.upsert({
+        where: { userId: session.user.id },
+        update: { balance: { increment: transaction.creditAmount } },
+        create: { userId: session.user.id, balance: transaction.creditAmount },
+      });
+
+      return { transaction, creditTransaction, updatedCredits };
+    });
+
+    return NextResponse.json({ captureData, updatedTransaction });
   } catch (error) {
     console.error("Error capturing PayPal order:", error);
     return NextResponse.json(
-      { error: "Failed to capture order" },
+      { success: false, msg: "Something went wrong" },
       { status: 500 },
     );
   }

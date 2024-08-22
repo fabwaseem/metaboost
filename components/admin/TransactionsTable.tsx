@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
   useReactTable,
@@ -17,7 +17,6 @@ export default function TransactionsTable() {
     pageIndex: 0,
     pageSize: 10,
   });
-
 
   const fetchDataOptions = {
     pageIndex,
