@@ -1,3 +1,4 @@
+import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { FeedbackStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -6,6 +7,25 @@ export async function PATCH(
   request: Request,
   { params }: { params: { id: string } },
 ) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+  });
+
+  if (user?.role === "USER") {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   const id = params.id;
   const data = await request.json();
 
@@ -43,6 +63,25 @@ export async function DELETE(
   { params }: { params: { id: string } },
 ) {
   const { id } = params;
+
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+  });
+
+  if (user?.role === "USER") {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
 
   if (!id) {
     return NextResponse.json(
