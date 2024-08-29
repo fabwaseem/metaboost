@@ -14,6 +14,7 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { AiApi } from "@prisma/client";
 import { useAppSelector } from "@/store/useRedux";
+import { Switch } from "@/components/ui/switch";
 
 const SettingsPage = () => {
   const user = useAppSelector((state) => state.user);
@@ -25,10 +26,12 @@ const SettingsPage = () => {
     user.data?.geminiApiKey || "",
   );
   const [preferredApi, setPreferredApi] = useState<AiApi>("OPENAI");
+  const [useAiVision, setUseAiVision] = useState<boolean>(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoaded(true);
-    const data = { openAiApiKey, geminiApiKey, preferredApi };
+    const data = { openAiApiKey, geminiApiKey, preferredApi, useAiVision };
     try {
       const res = await apiCall("POST", "/api/user/settings", data);
       if (res?.success) {
@@ -95,6 +98,13 @@ const SettingsPage = () => {
             </Select>
           </div>
         )}
+        {/* <div className="rounded-2xl bg-muted p-5">
+          <h3 className="font-semibold">Use AI Vision</h3>
+          <p className="mt-2 text-muted-foreground">
+            Enable AI Vision to get best results
+          </p>
+          <Switch />
+        </div> */}
         <div className="flex justify-end">
           <Button type="submit" size="lg" disabled={isLoaded}>
             Save

@@ -1,1 +1,1 @@
-export const LOGIN_REWARD = 100;
+export const LOGIN_REWARD = 50;

@@ -160,7 +160,7 @@ export const getMetadadataByImage = async ({
       model: provider(
         selectedProvider === "Google"
           ? "models/gemini-1.5-pro-latest"
-          : "gpt-4o",
+          : "gpt-4o-mini",
       ),
       messages: [
         {
