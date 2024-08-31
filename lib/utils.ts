@@ -13,8 +13,10 @@ import Resizer from "react-image-file-resizer";
 import { twMerge } from "tailwind-merge";
 import { metadataPrompt } from "./prompt";
 import toast from "react-hot-toast";
-import { Generator } from "@/types";
+import { ExtendedFile, Generator } from "@/types";
 import { Parser } from "json2csv";
+import imageCompression from "browser-image-compression";
+import axios from "axios";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -66,159 +68,6 @@ export async function checkApiKeyValidity(
     };
   }
 }
-
-export const getMetadadataByFilename = async ({
-  openAiApiKey,
-  geminiApiKey,
-  filename,
-  metadataPrompt,
-}: {
-  filename: string;
-  openAiApiKey?: string;
-  geminiApiKey?: string;
-  metadataPrompt: string;
-}) => {
-  let provider = null;
-  let selectedProvider = null;
-  if (openAiApiKey) {
-    provider = createOpenAI({
-      apiKey: openAiApiKey,
-    });
-    selectedProvider = "OpenAI";
-  } else if (geminiApiKey) {
-    provider = createGoogleGenerativeAI({
-      apiKey: geminiApiKey,
-    });
-    selectedProvider = "Google";
-  }
-  if (!provider) {
-    throw new Error("No API key provided");
-  }
-  try {
-    const { text } = await generateText({
-      model: provider(
-        selectedProvider === "Google"
-          ? "models/gemini-1.5-pro-latest"
-          : "gpt-3.5-turbo",
-      ),
-
-      system: metadataPrompt,
-      prompt: ` ${
-        selectedProvider === "Google" ? metadataPrompt : ""
-      }. Generate a metadata for ${filename} `,
-    });
-
-    const parsedJson = JSON.parse(text);
-    return { success: true, data: parsedJson };
-  } catch (error: any) {
-    if (error instanceof APICallError) {
-      return { success: false, msg: error.message };
-    }
-
-    if (error instanceof SyntaxError) {
-      return {
-        success: false,
-        msg: "Failed to parse the generated metadata. Please try again.",
-      };
-    }
-
-    return {
-      success: false,
-      msg: "An unexpected error occurred. Please check your API key and try again.",
-    };
-  }
-};
-export const getMetadadataByImage = async ({
-  openAiApiKey,
-  geminiApiKey,
-  image,
-  filename,
-}: {
-  image: string;
-  openAiApiKey: string;
-  geminiApiKey: string;
-  filename: string;
-}) => {
-  let provider = null;
-  let selectedProvider = null;
-  if (openAiApiKey) {
-    provider = createOpenAI({
-      apiKey: openAiApiKey,
-    });
-    selectedProvider = "OpenAI";
-  } else if (geminiApiKey) {
-    provider = createGoogleGenerativeAI({
-      apiKey: geminiApiKey,
-    });
-    selectedProvider = "Google";
-  }
-  if (!provider) {
-    throw new Error("No API key provided");
-  }
-  try {
-    const { text } = await generateText({
-      model: provider(
-        selectedProvider === "Google"
-          ? "models/gemini-1.5-pro-latest"
-          : "gpt-4o-mini",
-      ),
-      messages: [
-        {
-          role: "system",
-          content: metadataPrompt,
-        },
-        {
-          role: "user",
-          content: [
-            {
-              type: "image",
-              image: image,
-            },
-            {
-              type: "text",
-              text: ` ${
-                selectedProvider === "Google" ? metadataPrompt : ""
-              }.Generate a metadata for this image `,
-            },
-          ],
-        },
-      ],
-    });
-    const parsedJson = JSON.parse(text);
-    const { title, keywords } = parsedJson;
-    if (!title || !keywords) {
-      throw null;
-    }
-    return { title, keywords };
-  } catch (error) {
-    console.log(error);
-    if (TypeValidationError.isTypeValidationError(error)) {
-      console.log(error.value);
-    } else if (JSONParseError.isJSONParseError(error)) {
-      console.log(error.text);
-    } else {
-      console.log("Something went wrong, please check your keys and try again");
-    }
-    return null;
-  }
-};
-
-export const resizeAndConvertToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve) => {
-    Resizer.imageFileResizer(
-      file,
-      200,
-      200,
-      "JPEG",
-      100,
-      0,
-      (uri) => {
-        resolve(uri as string);
-      },
-      "base64",
-    );
-  });
-};
 
 export const saveAs = (blob: Blob, filename: string) => {
   const url = URL.createObjectURL(blob);
@@ -327,3 +176,67 @@ export const handleDownload = async ({
     toast.error("Error generating CSV");
   }
 };
+
+async function resizeImage(file: File): Promise<File> {
+  const options = {
+    maxSizeMB: 1,
+    maxWidthOrHeight: Math.max(512, 512),
+    useWebWorker: true,
+  };
+
+  try {
+    const compressedFile = await imageCompression(file, options);
+    return new File([compressedFile], file.name, {
+      type: compressedFile.type,
+    });
+  } catch (error) {
+    console.error("Error compressing image:", error);
+    return file; // Return original file if compression fails
+  }
+}
+
+export async function uploadMultipleImages(
+  files: ExtendedFile[],
+): Promise<ExtendedFile[]> {
+  const uploadedFiles: ExtendedFile[] = [];
+
+  for (const file of files) {
+    try {
+      // Get presigned URL
+      const resizedImage = await resizeImage(file.file);
+
+      const presignedUrlResponse = await axios.get("/api/presigned", {
+        params: {
+          fileName: file.filename,
+          contentType: file.file.type,
+        },
+      });
+
+      if (!presignedUrlResponse.data.success) {
+        throw new Error("Failed to get presigned URL");
+      }
+
+      const { signedUrl } = presignedUrlResponse.data;
+
+      // Upload file to S3
+      await axios.put(signedUrl, resizedImage, {
+        headers: {
+          "Content-Type": resizedImage.type,
+        },
+      });
+
+      // Add the S3 URL to the file object
+      const s3Url = signedUrl.split("?")[0];
+      console.log("s3Url", s3Url);
+      uploadedFiles.push({
+        ...file,
+        url: s3Url,
+      });
+    } catch (error) {
+      console.error(`Error uploading file ${file.filename}:`, error);
+      // You might want to handle this error differently based on your requirements
+    }
+  }
+
+  return uploadedFiles;
+}

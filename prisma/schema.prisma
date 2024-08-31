@@ -59,6 +59,7 @@ model User {
   role               Role                @default(USER)
   openAiApiKey       String?
   geminiApiKey       String?
+  useAiVision        Boolean             @default(false)
   preferredApi       AiApi?              @default(OPENAI)
   accounts           Account[]
   sessions           Session[]
@@ -156,6 +157,8 @@ model Task {
   generator   String
   creditsUsed Int
   result      Json?
+  ourKey      Boolean    @default(true)
+  useVision   Boolean    @default(false)
   userId      String     @map("user_id")
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime   @default(now())

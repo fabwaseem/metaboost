@@ -41,6 +41,7 @@ export const sidebarItems = [
     title: "Settings",
     icon: Settings,
     href: "/dashboard/settings",
+    badge: "New",
   },
 ];
 

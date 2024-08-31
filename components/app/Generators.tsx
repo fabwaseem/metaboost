@@ -4,6 +4,12 @@ import { generators } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { PostData } from "@/types";
 import { Input } from "../ui/input";
+import { useAppSelector } from "@/store/useRedux";
+import {
+  CREDITS_PER_FILE_WITH_OUR_API,
+  CREDITS_PER_FILE_WITH_USER_API,
+  CREDITS_PER_FILE_WITH_VISION_API,
+} from "@/config/api";
 
 interface GeneratorProps {
   postData: PostData;
@@ -11,12 +17,36 @@ interface GeneratorProps {
 }
 
 const Generators = ({ postData, setPostData }: GeneratorProps) => {
+  const user = useAppSelector((state) => state.user);
+
   return (
     <>
-      <p className="text-lg font-medium text-muted-foreground">
-        Choose a generator to get started
-      </p>
-      <div className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
+      <div className="text-lg font-medium text-muted-foreground">
+        <p>Choose a generator to get started</p>
+        <div className="flex flex-wrap justify-between mt-5">
+          {" "}
+          <p>
+            Using{" "}
+            {user.data?.geminiApiKey && user.data.openAiApiKey
+              ? user.data.preferredApi
+              : user?.data?.geminiApiKey
+                ? "Gemini APi"
+                : user.data?.openAiApiKey
+                  ? "OpenAI APi"
+                  : "Our API"}
+          </p>
+          <p>Vision: {user.data?.useAiVision ? "Enabled" : "Disabled"}</p>
+          <p>
+            Credits per image:{" "}
+            {user.data?.geminiApiKey || user?.data?.openAiApiKey
+              ? CREDITS_PER_FILE_WITH_USER_API
+              : user.data?.useAiVision
+                ? CREDITS_PER_FILE_WITH_VISION_API
+                : CREDITS_PER_FILE_WITH_OUR_API}
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
         {generators.map((generator, index) => (
           <div
             key={index}

@@ -13,11 +13,13 @@ import { apiCall } from "@/lib/api";
 import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { AiApi } from "@prisma/client";
-import { useAppSelector } from "@/store/useRedux";
+import { useAppDispatch, useAppSelector } from "@/store/useRedux";
 import { Switch } from "@/components/ui/switch";
+import { updateUserData } from "@/store/slices/userSlice";
 
 const SettingsPage = () => {
   const user = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
   const [isLoaded, setIsLoaded] = useState(false);
   const [openAiApiKey, setOpenAiApiKey] = useState(
     user.data?.openAiApiKey || "",
@@ -25,8 +27,12 @@ const SettingsPage = () => {
   const [geminiApiKey, setGeminiApiKey] = useState(
     user.data?.geminiApiKey || "",
   );
-  const [preferredApi, setPreferredApi] = useState<AiApi>("OPENAI");
-  const [useAiVision, setUseAiVision] = useState<boolean>(false);
+  const [preferredApi, setPreferredApi] = useState<AiApi>(
+    user.data?.preferredApi || "OPENAI",
+  );
+  const [useAiVision, setUseAiVision] = useState<boolean>(
+    user.data?.useAiVision || false,
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +42,7 @@ const SettingsPage = () => {
       const res = await apiCall("POST", "/api/user/settings", data);
       if (res?.success) {
         toast.success(res.msg);
+        dispatch(updateUserData());
       }
     } catch (error) {
       console.error("Error saving settings:", error);
@@ -84,27 +91,31 @@ const SettingsPage = () => {
             <p className="mt-2 text-muted-foreground">
               Select your preferred API when both keys are present
             </p>
-            <Select
-              defaultValue={user.data?.preferredApi || "OPENAI"}
-              onValueChange={(value) => setPreferredApi(value as AiApi)}
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Select API" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="OPENAI">OpenAI</SelectItem>
-                <SelectItem value="GEMINI">Gemini</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="mt-2">
+              <Select
+                defaultValue={user.data?.preferredApi || "OPENAI"}
+                onValueChange={(value) => setPreferredApi(value as AiApi)}
+              >
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Select API" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="OPENAI">OpenAI</SelectItem>
+                  <SelectItem value="GEMINI">Gemini</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         )}
-        {/* <div className="rounded-2xl bg-muted p-5">
-          <h3 className="font-semibold">Use AI Vision</h3>
+        <div className="rounded-2xl bg-muted p-5">
+          <h3 className="font-semibold">Use AI Vision (new)</h3>
           <p className="mt-2 text-muted-foreground">
             Enable AI Vision to get best results
           </p>
-          <Switch />
-        </div> */}
+          <div className="mt-2">
+            <Switch checked={useAiVision} onCheckedChange={setUseAiVision} />
+          </div>
+        </div>
         <div className="flex justify-end">
           <Button type="submit" size="lg" disabled={isLoaded}>
             Save

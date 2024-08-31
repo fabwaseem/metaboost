@@ -28,6 +28,7 @@ export interface Generator {
 
 export type ExtendedFile = {
   id: string;
+  url?: string;
   filename: string;
   title: string;
   size: number;

@@ -14,7 +14,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { openAiApiKey, geminiApiKey, preferredApi } = await req.json();
+  const { openAiApiKey, geminiApiKey, preferredApi, useAiVision } =
+    await req.json();
 
   // Validate API keys if provided
   if (openAiApiKey) {
@@ -45,6 +46,7 @@ export async function POST(req: NextRequest) {
         openAiApiKey: openAiApiKey ? openAiApiKey : null,
         geminiApiKey: geminiApiKey ? geminiApiKey : null,
         preferredApi: preferredApi || geminiApiKey ? "GEMINI" : "OPENAI",
+        useAiVision,
       },
     });
 

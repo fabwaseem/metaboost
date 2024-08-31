@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   const { files, generatorId, numKeywords } = await req.json();
   const session = await auth();
 
-  if (!session?.user.id) {
+  if (!session) {
     return NextResponse.json(
       { success: false, msg: "Unauthorized" },
       { status: 401 },
@@ -85,6 +85,8 @@ export async function POST(req: NextRequest) {
       generator: generator.title,
       creditsUsed: totalRequiredCredits,
       userId: user.id,
+      useVision: user.useAiVision,
+      ourKey: ourApi,
     },
   });
 
@@ -99,6 +101,7 @@ export async function POST(req: NextRequest) {
       apiKey,
       apiType,
       ourApi,
+      useVision: user.useAiVision,
     });
 
     return NextResponse.json(

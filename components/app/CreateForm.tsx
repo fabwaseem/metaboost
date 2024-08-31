@@ -1,27 +1,23 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import { TASK_FETCH_INTERVAL } from "@/config/api";
+import { generators } from "@/config/app";
+import { apiCall } from "@/lib/api";
+import { handleDownload, uploadMultipleImages } from "@/lib/utils";
+import { updateUserData } from "@/store/slices/userSlice";
+import { useAppDispatch, useAppSelector } from "@/store/useRedux";
+import { ExtendedFile, Generator, PostData } from "@/types";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { Button } from "../ui/button";
-import { Generator, PostData } from "@/types";
+import { Progress } from "../ui/progress";
+import FileMetadata from "./FileMetadataPreview";
 import Generators from "./Generators";
 import Uploader from "./Uploader";
-import axios from "axios";
-import { Progress } from "../ui/progress";
-import Image from "next/image";
-import { X } from "lucide-react";
-import toast from "react-hot-toast";
-import { TASK_FETCH_INTERVAL } from "@/config/api";
-import { cn, handleDownload, saveAs } from "@/lib/utils";
-import { generators } from "@/config/app";
-import Papa from "papaparse";
-import { apiCall } from "@/lib/api";
-import FileMetadata from "./FileMetadataPreview";
-import { useAppDispatch } from "@/store/useRedux";
-import { fetchUserData, updateUserData } from "@/store/slices/userSlice";
-import { Parser } from "json2csv";
-import Link from "next/link";
 
 const CreateForm = () => {
   const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.user);
   const [currentStep, setCurrentStep] = useState(1);
   const [postData, setPostData] = useState<PostData>({
     generatorId: 1,
@@ -55,11 +51,19 @@ const CreateForm = () => {
     setIsGenerating(true);
     setCurrentStep(3);
     // get only id and name
-    const files = postData.files.map((file) => {
+    let uploadedFiles: ExtendedFile[] = [];
+    if (user.data?.useAiVision) {
+      uploadedFiles = await uploadMultipleImages(postData.files);
+    } else {
+      uploadedFiles = postData.files;
+    }
+
+    const files = uploadedFiles.map((file) => {
       return {
         id: file.id,
         filename: file.filename,
         title: file.title,
+        url: file.url,
       };
     });
 
@@ -147,11 +151,9 @@ const CreateForm = () => {
                 ? `Processing completed, you can download the files now`
                 : `Processing  ${progress.total} files ...`}
               <br />
-              You can leave this page and access your task later{" "}
-              <Link href="/dashboard/tasks" className="text-blue-500 underline">here</Link>
             </p>
             <div className="mt-8 space-y-6">
-              <div className="rounded-lg bg-white p-6 shadow">
+              {/* <div className="rounded-lg bg-white p-6 shadow">
                 <div className="flex items-center justify-between">
                   <h3 className="mb-4 text-lg font-semibold">Progress</h3>
 
@@ -185,9 +187,9 @@ const CreateForm = () => {
                     }
                   </span>
                 </div>
-              </div>
+              </div> */}
 
-              <div className="max-h-[calc(100vh-530px)] overflow-y-auto rounded-lg bg-white p-6 shadow">
+              <div className="max-h-[calc(100vh-410px)] overflow-y-auto rounded-lg bg-white p-6 shadow">
                 <h3 className="mb-4 text-lg font-semibold">Files</h3>
                 <ul className="space-y-3">
                   {postData.files.map((file, index) => (

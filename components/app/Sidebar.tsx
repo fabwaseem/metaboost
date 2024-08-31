@@ -68,13 +68,13 @@ const Sidebar = () => {
               href={item.href}
               key={index}
               className={cn(
-                "group flex items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all" ,
+                "group flex items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all",
                 pathname === item.href
                   ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white"
                   : "hover:bg-muted hover:text-black",
               )}
             >
-              <item.icon className="transition-transform  group-hover:rotate-12" />
+              <item.icon className="transition-transform group-hover:rotate-12" />
               <span>
                 {item.title}
                 {item.badge && (
@@ -87,7 +87,7 @@ const Sidebar = () => {
           ))}
           <button
             className={cn(
-              "flex w-full items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all hover:bg-muted hover:text-black group",
+              "group flex w-full items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all hover:bg-muted hover:text-black",
             )}
             onClick={() => {
               signOut({ callbackUrl: "/", redirect: true });
