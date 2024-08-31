@@ -1,22 +1,15 @@
 import { CREDIT_VALUE } from "@/config/api";
+import { ExtendedFile, Generator } from "@/types";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import { AiApi } from "@prisma/client";
-import {
-  APICallError,
-  generateText,
-  JSONParseError,
-  TypeValidationError,
-} from "ai";
-import { type ClassValue, clsx } from "clsx";
-import Resizer from "react-image-file-resizer";
-import { twMerge } from "tailwind-merge";
-import { metadataPrompt } from "./prompt";
-import toast from "react-hot-toast";
-import { ExtendedFile, Generator } from "@/types";
-import { Parser } from "json2csv";
-import imageCompression from "browser-image-compression";
+import { APICallError, generateText } from "ai";
 import axios from "axios";
+import imageCompression from "browser-image-compression";
+import { type ClassValue, clsx } from "clsx";
+import { Parser } from "json2csv";
+import toast from "react-hot-toast";
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -180,7 +173,7 @@ export const handleDownload = async ({
 async function resizeImage(file: File): Promise<File> {
   const options = {
     maxSizeMB: 1,
-    maxWidthOrHeight: Math.max(512, 512),
+    maxWidthOrHeight: Math.max(1024, 1024),
     useWebWorker: true,
   };
 
@@ -227,7 +220,7 @@ export async function uploadMultipleImages(
 
       // Add the S3 URL to the file object
       const s3Url = signedUrl.split("?")[0];
-      console.log("s3Url", s3Url);
+
       uploadedFiles.push({
         ...file,
         url: s3Url,

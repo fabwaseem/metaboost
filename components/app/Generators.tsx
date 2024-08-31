@@ -1,15 +1,15 @@
-import React from "react";
-import { File } from "../icons";
-import { generators } from "@/config/app";
-import { cn } from "@/lib/utils";
-import { PostData } from "@/types";
-import { Input } from "../ui/input";
-import { useAppSelector } from "@/store/useRedux";
 import {
   CREDITS_PER_FILE_WITH_OUR_API,
   CREDITS_PER_FILE_WITH_USER_API,
   CREDITS_PER_FILE_WITH_VISION_API,
 } from "@/config/api";
+import { generators } from "@/config/app";
+import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/store/useRedux";
+import { PostData } from "@/types";
+import React from "react";
+import { File } from "../icons";
+import { Input } from "../ui/input";
 
 interface GeneratorProps {
   postData: PostData;
@@ -21,32 +21,10 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
 
   return (
     <>
-      <div className="text-lg font-medium text-muted-foreground">
+      <div className="relative flex justify-between text-lg font-medium text-muted-foreground">
         <p>Choose a generator to get started</p>
-        <div className="flex flex-wrap justify-between mt-5">
-          {" "}
-          <p>
-            Using{" "}
-            {user.data?.geminiApiKey && user.data.openAiApiKey
-              ? user.data.preferredApi
-              : user?.data?.geminiApiKey
-                ? "Gemini APi"
-                : user.data?.openAiApiKey
-                  ? "OpenAI APi"
-                  : "Our API"}
-          </p>
-          <p>Vision: {user.data?.useAiVision ? "Enabled" : "Disabled"}</p>
-          <p>
-            Credits per image:{" "}
-            {user.data?.geminiApiKey || user?.data?.openAiApiKey
-              ? CREDITS_PER_FILE_WITH_USER_API
-              : user.data?.useAiVision
-                ? CREDITS_PER_FILE_WITH_VISION_API
-                : CREDITS_PER_FILE_WITH_OUR_API}
-          </p>
-        </div>
       </div>
-      <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
+      <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
         {generators.map((generator, index) => (
           <div
             key={index}
@@ -110,6 +88,29 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
           />
         </div>
       )}
+
+      <div className="mt-5 flex flex-col justify-between rounded-xl  text-lg text-muted-foreground">
+        <p>
+          Own Api:{" "}
+          {user.data?.geminiApiKey && user.data.openAiApiKey
+            ? user.data.preferredApi
+            : user?.data?.geminiApiKey
+              ? "Yes (Gemini)"
+              : user.data?.openAiApiKey
+                ? "Yes (OpenAI)"
+                : "No"}
+        </p>
+        <p>Vision: {user.data?.useAiVision ? "Enabled" : "Disabled"}</p>
+        <p>
+          Credits:{" "}
+          {user.data?.geminiApiKey || user?.data?.openAiApiKey
+            ? CREDITS_PER_FILE_WITH_USER_API
+            : user.data?.useAiVision
+              ? CREDITS_PER_FILE_WITH_VISION_API
+              : CREDITS_PER_FILE_WITH_OUR_API}
+          /image
+        </p>
+      </div>
     </>
   );
 };

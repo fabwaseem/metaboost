@@ -175,10 +175,6 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
               <Button
                 size={"icon"}
                 variant={"destructive"}
-                disabled={
-                  row.original.status !== "COMPLETED" &&
-                  row.original.status !== "FAILED"
-                }
                 onClick={() => handleDelete(row.original.id)}
               >
                 <Trash size={16} />

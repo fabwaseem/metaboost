@@ -82,14 +82,13 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
   return (
     <>
       {postData.files.length > 0 && (
-        <div className="mt-8 rounded-xl border border-gray-100 bg-white py-6 shadow-lg">
+        <div className="mt-8 rounded-xl border border-gray-100 bg-white py-6 ">
           <div className="mb-6 flex flex-col items-center justify-between gap-3 px-4 sm:flex-row">
             <div>
               <h4 className="text-2xl font-bold text-gray-800">
-                Selected Files
+                Selected Files ({postData.files.length})
               </h4>
               <p className="text-sm text-gray-500">
-                {postData.files.length} files selected <br />
                 You can update filenames to make them more descriptive.
               </p>
             </div>
@@ -121,7 +120,7 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
             </div>
           </div>
 
-          <div className="max-h-[280px] overflow-y-auto px-4">
+          <div className=" overflow-y-auto px-4">
             {viewMode === "list" ? (
               <ul className="space-y-3">
                 {postData.files.map((file) => (
@@ -130,7 +129,7 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
                     className="group flex items-center gap-4 rounded-lg bg-gray-50 p-4 shadow-sm transition-all duration-300 hover:shadow-md"
                   >
                     <Image
-                      src={file.thumbnail}
+                      src={file.url ? file.url : file.thumbnail}
                       alt={file.title}
                       width={200}
                       height={200}

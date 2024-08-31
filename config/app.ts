@@ -1,9 +1,4 @@
-import {
-  Create,
-  Dashboard,
-  Star,
-  Tutorial,
-} from "@/components/icons";
+import { Create, Dashboard, Star, Tutorial } from "@/components/icons";
 
 import {
   AdobeStock,
@@ -13,7 +8,14 @@ import {
   Vecteezy,
 } from "@/components/icons";
 import { Generator } from "@/types";
-import { CheckCircle, FilePenLine, FileVideo, LayoutDashboard, MessageCircle, Settings } from "lucide-react";
+import {
+  CheckCircle,
+  FilePenLine,
+  FileVideo,
+  LayoutDashboard,
+  MessageCircle,
+  Settings,
+} from "lucide-react";
 
 export const sidebarItems = [
   {
@@ -234,17 +236,5 @@ export const allowedFileTypes = [
     title: "PNG",
     type: "image/png",
     color: "#7d5fff",
-  },
-  {
-    id: 3,
-    title: "SVG",
-    type: "image/svg+xml",
-    color: "#fd9644",
-  },
-  {
-    id: 4,
-    title: "EPS",
-    type: "application/postscript",
-    color: "#f7b731",
   },
 ];

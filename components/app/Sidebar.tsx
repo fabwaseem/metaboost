@@ -1,14 +1,14 @@
 "use client";
 import { sidebarItems } from "@/config/app";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
-import { Button } from "../ui/button";
 import { useAppSelector } from "@/store/useRedux";
 import { LogOut, Menu } from "lucide-react";
 import { signOut } from "next-auth/react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Button } from "../ui/button";
 
 const Sidebar = () => {
   const pathname = usePathname();
@@ -30,7 +30,7 @@ const Sidebar = () => {
       />
       <div
         className={cn(
-          "left-0 top-0 z-20 mr-0 flex w-[300px] flex-col max-lg:fixed max-lg:h-screen max-lg:bg-white max-lg:p-4 max-lg:transition-all max-lg:duration-300",
+          "left-0 top-0 z-20 mr-0 flex w-[350px] flex-col p-5 max-lg:fixed max-lg:h-screen max-lg:bg-white max-lg:p-4 max-lg:transition-all max-lg:duration-300",
           isOpen ? "translate-x-0" : "max-lg:-translate-x-full",
         )}
       >
@@ -46,7 +46,7 @@ const Sidebar = () => {
           <Menu />
         </Button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 px-5 pt-5">
           <Image
             src={user.data?.image || "/images/avatar.jpg"}
             width={50}
@@ -55,14 +55,14 @@ const Sidebar = () => {
             className="rounded-full"
           />
           <div>
-            <h1 className="text-xl font-bold">{user.data?.name}</h1>
-            <p className="font-bold text-muted-foreground">
-              {user.data?.credits.balance}{" "}
-              <span className="text-sm font-normal">Credits Remaining</span>
+            <h1 className="text-lg font-bold">{user.data?.name}</h1>
+            <p className="font-bold text-muted-foreground text-sm">
+              <span className="font-normal">Balance:</span>{" "}
+              {user.data?.credits.balance} credits
             </p>
           </div>
         </div>
-        <div className="mt-10 flex-1">
+        <div className="mt-5 flex-1">
           {sidebarItems.map((item, index) => (
             <Link
               href={item.href}
@@ -97,7 +97,8 @@ const Sidebar = () => {
             <span>Logout</span>
           </button>
         </div>
-        <div className="rounded-2xl bg-white px-5 py-8 text-center">
+
+        <div className="mt-5 rounded-2xl bg-white px-5 py-8 text-center">
           <h1 className="text-2xl font-bold">Buy more credits</h1>
           <p className="max mt-2 text-muted-foreground">
             Running out of credits? Buy more now to keep generating.

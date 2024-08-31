@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { generators } from "@/config/app";
 import prisma from "@/lib/prisma";
@@ -7,6 +6,7 @@ import axios from "axios";
 import {
   CREDITS_PER_FILE_WITH_OUR_API,
   CREDITS_PER_FILE_WITH_USER_API,
+  CREDITS_PER_FILE_WITH_VISION_API,
 } from "@/config/api";
 import { checkApiKeyValidity } from "@/lib/utils";
 import { AiApi, User } from "@prisma/client";
@@ -51,7 +51,9 @@ export async function POST(req: NextRequest) {
 
   const { apiKey, apiType, ourApi } = await getUserApiConfig(user);
   const creditsPerFile = ourApi
-    ? CREDITS_PER_FILE_WITH_OUR_API
+    ? user.useAiVision
+      ? CREDITS_PER_FILE_WITH_VISION_API
+      : CREDITS_PER_FILE_WITH_OUR_API
     : CREDITS_PER_FILE_WITH_USER_API;
   const totalRequiredCredits = files.length * creditsPerFile;
 

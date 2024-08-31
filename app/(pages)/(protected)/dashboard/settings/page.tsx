@@ -16,6 +16,8 @@ import { AiApi } from "@prisma/client";
 import { useAppDispatch, useAppSelector } from "@/store/useRedux";
 import { Switch } from "@/components/ui/switch";
 import { updateUserData } from "@/store/slices/userSlice";
+import { Info } from "lucide-react";
+import { CREDITS_PER_FILE_WITH_VISION_API } from "@/config/api";
 
 const SettingsPage = () => {
   const user = useAppSelector((state) => state.user);
@@ -58,7 +60,7 @@ const SettingsPage = () => {
       <p className="mt-2 text-muted-foreground">
         Only add the API keys if you want to use your own API keys.
       </p>
-      <form onSubmit={handleSubmit} className="mt-8 grid gap-6">
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-1 flex-col gap-6">
         <div className="rounded-2xl bg-muted p-5">
           <h3 className="font-semibold">OpenAI API Key</h3>
           <p className="mt-2 text-muted-foreground">
@@ -115,8 +117,17 @@ const SettingsPage = () => {
           <div className="mt-2">
             <Switch checked={useAiVision} onCheckedChange={setUseAiVision} />
           </div>
+          {useAiVision && (
+            <div className="mt-2 flex items-center gap-2">
+              <Info size={20} />
+              <p className="text-muted-foreground">
+                Using AI Vision will cost you {CREDITS_PER_FILE_WITH_VISION_API}{" "}
+                credits per file if not using your own API keys
+              </p>
+            </div>
+          )}
         </div>
-        <div className="flex justify-end">
+        <div className="mt-auto flex justify-end">
           <Button type="submit" size="lg" disabled={isLoaded}>
             Save
           </Button>

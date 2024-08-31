@@ -44,6 +44,11 @@ const CreateForm = () => {
   }, [postData.generatorId]);
 
   const handleGenerate = async () => {
+    const generator = generators.find((g) => g.id === postData.generatorId);
+    if (!generator) {
+      toast.error("Invalid generator");
+      return;
+    }
     if (postData.files.length > 500) {
       toast.error("You can only process 500 files at a time");
       return;
@@ -54,6 +59,12 @@ const CreateForm = () => {
     let uploadedFiles: ExtendedFile[] = [];
     if (user.data?.useAiVision) {
       uploadedFiles = await uploadMultipleImages(postData.files);
+      setPostData((prev) => {
+        return {
+          ...prev,
+          files: uploadedFiles,
+        };
+      });
     } else {
       uploadedFiles = postData.files;
     }
@@ -208,7 +219,7 @@ const CreateForm = () => {
         )}
       </div>
 
-      <div className="mt-8 flex items-center justify-end gap-5">
+      <div className="fixed bottom-5 right-20 flex items-center justify-end gap-5 rounded-xl bg-gray-500/20 px-10 py-2">
         {currentStep > 1 && currentStep < 3 && (
           <Button
             onClick={() => setCurrentStep(currentStep - 1)}

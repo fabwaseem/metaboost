@@ -3,6 +3,10 @@ const nextConfig = {
   images: {
     remotePatterns: [
       {
+        hostname: "metaboost.s3.ap-south-1.amazonaws.com",
+        protocol: "https",
+      },
+      {
         hostname: "lh3.googleusercontent.com",
         protocol: "https",
       },

@@ -16,30 +16,27 @@ const page = async () => {
       <p className="mt-2 pb-4 text-sm text-muted-foreground">
         Learn how to use earn money with our tutorials
       </p>
-      <ScrollArea>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
-          {channel?.videos.items.map((video) => (
-            <Link
-              href={`https://www.youtube.com/watch?v=${video.id}`}
-              key={video.id}
-              target="_blank"
-            >
-              <div className="relative aspect-video">
-                <Image
-                  src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
-                  alt={video.title}
-                  fill
-                  className="rounded-lg object-cover"
-                />
-              </div>
-              <h3 className="mt-2 font-semibold">{video.title}</h3>
-              <p className="text-sm text-muted-foreground">
-                {video.description}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </ScrollArea>
+
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
+        {channel?.videos.items.map((video) => (
+          <Link
+            href={`https://www.youtube.com/watch?v=${video.id}`}
+            key={video.id}
+            target="_blank"
+          >
+            <div className="relative aspect-video">
+              <Image
+                src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
+                alt={video.title}
+                fill
+                className="rounded-lg object-cover"
+              />
+            </div>
+            <h3 className="mt-2 font-semibold">{video.title}</h3>
+            <p className="text-sm text-muted-foreground">{video.description}</p>
+          </Link>
+        ))}
+      </div>
     </>
   );
 };

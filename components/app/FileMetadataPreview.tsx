@@ -1,20 +1,10 @@
-import { cn, truncateString } from "@/lib/utils";
-import { ExtendedFile, Generator, PostData } from "@/types";
-import Image from "next/image";
-import React, { useState } from "react";
-import { Button } from "../ui/button";
-import { X, Edit, Save } from "lucide-react";
-import { Input } from "../ui/input";
-import { FormLabel } from "../ui/form";
-import { Textarea } from "../ui/textarea";
 import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
+  DialogTrigger
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -23,7 +13,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn, truncateString } from "@/lib/utils";
+import { ExtendedFile, Generator, PostData } from "@/types";
+import { Edit, Save, X } from "lucide-react";
+import Image from "next/image";
+import React, { useState } from "react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { MultiSelect } from "../ui/multi-select";
+import { Textarea } from "../ui/textarea";
 
 interface FileMetadataProps {
   file: ExtendedFile;
@@ -81,7 +79,7 @@ const FileMetadata = ({
       className="group relative flex flex-col items-start gap-4 rounded-lg bg-gray-50 p-4 shadow-sm transition-all duration-300 hover:shadow-md md:flex-row md:items-center"
     >
       <Image
-        src={file.thumbnail}
+        src={file.url ? file.url : file.thumbnail}
         alt={file.title}
         width={200}
         height={200}
