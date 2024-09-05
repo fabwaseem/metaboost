@@ -92,6 +92,22 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  // transfer credits from balance to escrow
+  await prisma.credits.update({
+    where: { userId: user.id },
+    data: {
+      balance: { decrement: totalRequiredCredits },
+    },
+  });
+
+  await prisma.escrow.create({
+    data: {
+      userId: user.id,
+      taskId: task.id,
+      amount: totalRequiredCredits,
+    },
+  });
+
   // Send a request to the processing server
   try {
     await axios.post(`${process.env.PROCESSING_SERVER_URL}/process`, {

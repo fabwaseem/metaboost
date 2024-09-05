@@ -12,27 +12,31 @@ import {
   CheckCircle,
   FilePenLine,
   FileVideo,
+  ImagePlus,
   LayoutDashboard,
   MessageCircle,
+  PlusCircle,
   Settings,
 } from "lucide-react";
 
 export const sidebarItems = [
   {
-    title: "Dashboard",
-    icon: LayoutDashboard,
-    href: "/dashboard",
-  },
-  {
     title: "Create CSV",
     icon: FilePenLine,
-    href: "/dashboard/create",
+    href: "/dashboard",
   },
   {
     title: "Recent Tasks",
     icon: CheckCircle,
     href: "/dashboard/tasks",
   },
+  {
+    title: "Buy Credits",
+    icon: PlusCircle,
+    href: "/dashboard/credits",
+    badge: "Discounts",
+  },
+
   {
     title: "Tutorials",
     icon: FileVideo,
@@ -43,7 +47,6 @@ export const sidebarItems = [
     title: "Settings",
     icon: Settings,
     href: "/dashboard/settings",
-    badge: "New",
   },
 ];
 

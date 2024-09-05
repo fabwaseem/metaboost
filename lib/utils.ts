@@ -1,4 +1,9 @@
-import { CREDIT_VALUE } from "@/config/api";
+import {
+  BASE_DISCOUNT_PERCENTAGE,
+  CREDIT_VALUE,
+  MAX_DISCOUNT_PERCENTAGE,
+  MIN_CREDITS_FOR_DISCOUNT,
+} from "@/config/api";
 import { ExtendedFile, Generator } from "@/types";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
@@ -91,10 +96,68 @@ export const truncateString = (str: string, num: number) => {
   return str.slice(0, num) + "...";
 };
 
-export function calculateCreditPrice(numberOfCredits: number): number {
-  if (numberOfCredits <= 0) return 0;
-  const finalPrice = numberOfCredits * CREDIT_VALUE;
-  return parseFloat(finalPrice.toFixed(2));
+export function calculateCreditPrice(numberOfCredits: number): {
+  price: number;
+  discount: number;
+} {
+  if (numberOfCredits <= 0) return { price: 0, discount: 0 };
+
+  let finalPrice = numberOfCredits * CREDIT_VALUE;
+  const discountAmount = calculateDiscount(numberOfCredits);
+  finalPrice -= discountAmount;
+
+  return {
+    price: parseFloat(finalPrice.toFixed(2)),
+    discount: parseFloat(discountAmount.toFixed(2)),
+  };
+}
+
+export function calculateCreditsFromPrice(price: number): {
+  credits: number;
+  discount: number;
+} {
+  if (price <= 0) return { credits: 0, discount: 0 };
+
+  // Start with an initial estimate
+  let estimatedCredits = Math.floor(price / CREDIT_VALUE);
+  let currentPrice = 0;
+  let discountAmount = 0;
+
+  // Adjust the estimate until we find the correct number of credits
+  while (currentPrice < price) {
+    estimatedCredits++;
+    discountAmount = calculateDiscount(estimatedCredits);
+    currentPrice = estimatedCredits * CREDIT_VALUE - discountAmount;
+  }
+
+  // If we've overshot, reduce by one
+  if (currentPrice > price) {
+    estimatedCredits--;
+    discountAmount = calculateDiscount(estimatedCredits);
+  }
+
+  return {
+    credits: estimatedCredits,
+    discount: parseFloat(discountAmount.toFixed(2)),
+  };
+}
+
+export function calculateDiscount(numberOfCredits: number): number {
+  if (numberOfCredits <= MIN_CREDITS_FOR_DISCOUNT) return 0;
+
+  const basePrice = numberOfCredits * CREDIT_VALUE;
+  let discountPercentage = BASE_DISCOUNT_PERCENTAGE;
+
+  // Increase discount percentage for larger purchases
+  const additionalDiscount =
+    Math.floor((numberOfCredits - MIN_CREDITS_FOR_DISCOUNT) / 15000) * 5;
+  discountPercentage = Math.min(
+    discountPercentage + additionalDiscount,
+    MAX_DISCOUNT_PERCENTAGE,
+  );
+
+  const discountAmount = (basePrice * discountPercentage) / 100;
+  return parseFloat(discountAmount.toFixed(2));
 }
 
 export const handleDownload = async ({

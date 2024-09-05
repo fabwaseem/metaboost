@@ -1,5 +1,5 @@
 "use client";
-import { TASK_FETCH_INTERVAL } from "@/config/api";
+import { MAX_FILES, TASK_FETCH_INTERVAL } from "@/config/api";
 import { generators } from "@/config/app";
 import { apiCall } from "@/lib/api";
 import { handleDownload, uploadMultipleImages } from "@/lib/utils";
@@ -49,8 +49,8 @@ const CreateForm = () => {
       toast.error("Invalid generator");
       return;
     }
-    if (postData.files.length > 500) {
-      toast.error("You can only process 500 files at a time");
+    if (postData.files.length > MAX_FILES) {
+      toast.error(`You can only process ${MAX_FILES} files at a time`);
       return;
     }
     setIsGenerating(true);

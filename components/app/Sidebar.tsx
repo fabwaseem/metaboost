@@ -2,7 +2,7 @@
 import { sidebarItems } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/store/useRedux";
-import { LogOut, Menu } from "lucide-react";
+import { LogOut, Menu, Plus } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -100,11 +100,12 @@ const Sidebar = () => {
 
         <div className="mt-5 rounded-2xl bg-white px-5 py-8 text-center">
           <h1 className="text-2xl font-bold">Buy more credits</h1>
-          <p className="max mt-2 text-muted-foreground">
+          <p className="max mt-2 text-sm text-muted-foreground">
             Running out of credits? Buy more now to keep generating.
           </p>
           <Link href={"/dashboard/credits"}>
             <Button className="mt-3" size={"lg"}>
+              <Plus className="h-6 w-6" />
               Buy Now
             </Button>
           </Link>

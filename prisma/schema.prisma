@@ -1,5 +1,5 @@
 datasource db {
-  provider  = "postgresql"
+  provider = "postgresql"
   // url      = env("DATABASE_URL")
   url       = env("POSTGRES_PRISMA_URL")
   directUrl = env("POSTGRES_URL_NON_POOLING")
@@ -70,6 +70,7 @@ model User {
   Feedback           Feedback[]
   Upvote             Upvote[]
   Comment            Comment[]
+  Escrow             Escrow[]
 
   @@map("users")
 }
@@ -79,10 +80,24 @@ model Credits {
   userId    String   @unique
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   balance   Int      @default(0)
+  spent     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("credits")
+}
+
+model Escrow {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  amount    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("escrows")
 }
 
 enum TransactionType {
@@ -163,6 +178,7 @@ model Task {
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+  Escrow      Escrow[]
 
   @@map("tasks")
 }

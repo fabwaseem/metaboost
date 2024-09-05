@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { getPaypalAccessToken, PAYPAL_API_BASE } from "@/lib/paypal";
 import prisma from "@/lib/prisma";
+import { calculateCreditPrice } from "@/lib/utils";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -12,8 +13,12 @@ export async function POST(req: Request) {
         { status: 401 },
       );
     }
-    const { amount, credits } = await req.json();
+    const { credits } = await req.json();
 
+    const { price, discount } = calculateCreditPrice(credits);
+    console.log(
+      `Creating order for ${credits} credits at $${price} (${discount} discount)`,
+    );
     const accessToken = await getPaypalAccessToken();
 
     const response = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
@@ -28,9 +33,9 @@ export async function POST(req: Request) {
           {
             amount: {
               currency_code: "USD",
-              value: amount.toString(),
+              value: price.toString(),
             },
-            description: `${credits} credits`,
+            description: `${credits} credits for $${price} (${discount} discount)`,
           },
         ],
         payment_source: {
@@ -50,15 +55,14 @@ export async function POST(req: Request) {
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("PayPal API error:", errorData);
+      console.log("PayPal API error:", errorData);
       throw new Error("Failed to create PayPal order");
     }
     const order = await response.json();
-    console.log(amount);
     const transaction = await prisma.transaction.create({
       data: {
         userId: session.user.id,
-        amount: parseFloat(amount),
+        amount: price,
         currency: "USD",
         status: "PENDING",
         paymentMethod: "PAYPAL",

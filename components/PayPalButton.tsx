@@ -1,23 +1,21 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { updateUserData } from "@/store/slices/userSlice";
 import { useAppDispatch } from "@/store/useRedux";
 import { apiCall } from "@/lib/api";
 
 interface PayPalButtonProps {
-  amount: string;
   credits: number;
 }
 
-const PayPalButton: React.FC<PayPalButtonProps> = ({ amount, credits }) => {
+const PayPalButton: React.FC<PayPalButtonProps> = ({  credits }) => {
   const transactionIdRef = useRef<string | null>(null);
   const dispatch = useAppDispatch();
 
   const createOrder = async () => {
     try {
       const response = await apiCall("POST", "/api/paypal/create-order", {
-        amount,
         credits,
       });
       if (response.success) {
@@ -53,7 +51,7 @@ const PayPalButton: React.FC<PayPalButtonProps> = ({ amount, credits }) => {
       }}
     >
       <PayPalButtons
-        
+
         createOrder={createOrder} onApprove={onApprove} />
     </PayPalScriptProvider>
   );

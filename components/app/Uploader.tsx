@@ -8,6 +8,7 @@ import { Upload } from "lucide-react";
 import { Button } from "../ui/button";
 import FilesPreview from "./FilesPreview";
 import imageCompression from "browser-image-compression";
+import { MAX_FILES } from "@/config/api";
 
 interface UploaderProps {
   postData: PostData;
@@ -106,7 +107,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
       <div
         {...getRootProps()}
         className={cn(
-          "mt-8 cursor-pointer rounded-xl border-2 border-dashed text-center transition-all duration-300",
+          "mt-8 cursor-pointer rounded-xl border-2 border-dashed text-center transition-all duration-300 max-w-3xl mx-auto",
           isDragActive
             ? "border-primary bg-primary/10"
             : "border-gray-300 hover:border-primary/50 hover:bg-gray-50",
@@ -135,7 +136,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
               {isDragActive
                 ? "Drop the files here"
                 : "Drag and Drop Files Here"}{" "}
-              (max 500)
+              (max {MAX_FILES})
             </h3>
             <p className="mt-2 text-sm text-black/20">
               or click to select files
