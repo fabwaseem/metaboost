@@ -247,11 +247,20 @@ interface CustomPackageProps {
 const CustomPackage: React.FC<CustomPackageProps> = ({ onSelect, section }) => {
   const [inputValue, setInputValue] = useState("");
   const [data, setData] = useState({ price: 0, discount: 0 });
+  const [value, setValue] = useState(0);
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     if (/^\d*$/.test(value)) {
       setInputValue(value);
       setData(calculateCreditPrice(Number(value)));
+      setValue(
+        Math.floor(
+          Number(value) /
+            (section === "our"
+              ? CREDITS_PER_FILE_WITH_OUR_API
+              : CREDITS_PER_FILE_WITH_USER_API),
+        ),
+      );
     }
   };
 
@@ -294,6 +303,10 @@ const CustomPackage: React.FC<CustomPackageProps> = ({ onSelect, section }) => {
           </p>
         </div>
         <div className="mt-9 flex items-center gap-2">
+          <CheckCheck size={18} className="text-green-500" />
+          <span className="block text-lg">~{value} images</span>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
           <CheckCheck size={18} className="text-green-500" />
           <span className="block text-lg">Customizable amount</span>
         </div>
