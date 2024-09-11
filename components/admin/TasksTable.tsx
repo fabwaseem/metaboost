@@ -172,13 +172,15 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
               >
                 <DownloadCloud size={16} />
               </Button>
-              <Button
-                size={"icon"}
-                variant={"destructive"}
-                onClick={() => handleDelete(row.original.id)}
-              >
-                <Trash size={16} />
-              </Button>
+              {isAdmin && (
+                <Button
+                  size={"icon"}
+                  variant={"destructive"}
+                  onClick={() => handleDelete(row.original.id)}
+                >
+                  <Trash size={16} />
+                </Button>
+              )}
             </div>
           );
         },

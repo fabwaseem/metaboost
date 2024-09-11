@@ -6,9 +6,9 @@ export async function DELETE(
   request: Request,
   { params }: { params: { id: string } },
 ) {
-  const taskId = params.id;
+  const transactionId = params.id;
 
-  if (!taskId) {
+  if (!transactionId) {
     return NextResponse.json({ error: "Task ID is required" }, { status: 400 });
   }
 
@@ -26,21 +26,7 @@ export async function DELETE(
     return NextResponse.json({ error: "User not found" }, { status: 403 });
   }
 
-  let allowDelete = false;
-
-  if (user.role !== "USER") {
-    allowDelete = true;
-  } else {
-    const task = await prisma.task.findUnique({
-      where: { id: taskId },
-    });
-
-    if (task && task.userId === user.id) {
-      allowDelete = true;
-    }
-  }
-
-  if (!allowDelete) {
+  if (user.role === "USER") {
     return NextResponse.json(
       { error: "You are not authorized to delete this task" },
       { status: 403 },
@@ -48,14 +34,14 @@ export async function DELETE(
   }
 
   try {
-    await prisma.task.delete({
-      where: { id: taskId },
+    await prisma.transaction.delete({
+      where: { id: transactionId },
     });
 
-    return NextResponse.json({ message: "Task deleted successfully" });
+    return NextResponse.json({ message: "Transaction deleted successfully" });
   } catch (error) {
     return NextResponse.json(
-      { error: "Failed to delete task" },
+      { error: "Failed to delete transaction" },
       { status: 500 },
     );
   }

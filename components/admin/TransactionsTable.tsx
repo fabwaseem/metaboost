@@ -9,10 +9,23 @@ import {
 } from "@tanstack/react-table";
 import { Transaction, User } from "@prisma/client";
 import { Button } from "@/components/ui/button";
+import { Trash } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import toast from "react-hot-toast";
 
 type TransactionWithUser = Transaction & { user: User };
 
 export default function TransactionsTable() {
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
@@ -35,6 +48,31 @@ export default function TransactionsTable() {
     }),
     [pageIndex, pageSize],
   );
+
+  const handleDelete = useCallback((id: string) => {
+    setDeletingId(id);
+  }, []);
+
+  const confirmDelete = useCallback(async () => {
+    if (!deletingId) return;
+
+    try {
+      const response = await fetch(`/api/transactions/${deletingId}`, {
+        method: "DELETE",
+      });
+
+      if (response.ok) {
+        toast.success("Transaction deleted successfully");
+        refetch();
+      } else {
+        throw new Error("Failed to delete transaction");
+      }
+    } catch (error) {
+      toast.error("Failed to delete transaction. Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  }, [deletingId, refetch]);
 
   const columns = useMemo<ColumnDef<TransactionWithUser>[]>(
     () => [
@@ -64,8 +102,21 @@ export default function TransactionsTable() {
         header: "Created At",
         cell: ({ row }) => new Date(row.original.createdAt).toLocaleString(),
       },
+      {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => (
+          <Button
+            size="icon"
+            variant="destructive"
+            onClick={() => handleDelete(row.original.id)}
+          >
+            <Trash size={16} />
+          </Button>
+        ),
+      },
     ],
-    [],
+    [handleDelete],
   );
 
   const table = useReactTable({
@@ -143,6 +194,24 @@ export default function TransactionsTable() {
           Next
         </Button>
       </div>
+
+      <AlertDialog open={!!deletingId} onOpenChange={() => setDeletingId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the
+              transaction.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -11,3 +11,4 @@ export const BASE_DISCOUNT_PERCENTAGE = 5;
 export const MAX_DISCOUNT_PERCENTAGE = 10;
 
 export const ADMIN_ROLES = ["ADMIN", "SUPERADMIN"];
+
