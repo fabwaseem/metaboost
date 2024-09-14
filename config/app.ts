@@ -225,6 +225,26 @@ export const generators: Generator[] = [
     },
     comingSoon: true,
   },
+  // {
+  //   id: 8,
+  //   title: "MiriCanvas",
+  //   color: "#DD4FC3",
+  //   icon: Dreamstime,
+  //   csvRequirements: {
+  //     structure: [
+  //       "Filename",
+  //       "Image Name",
+  //       "Description",
+  //       "Category 1",
+  //       "Category 2",
+  //       "Category 3",
+  //       "Keywords",
+  //     ],
+  //     generate: ["Image Name", "Description", "keywords"],
+  //     delimiter: ",",
+  //   },
+  //   comingSoon: true,
+  // },
 ];
 
 export const allowedFileTypes = [
