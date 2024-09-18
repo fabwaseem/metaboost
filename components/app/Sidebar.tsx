@@ -23,7 +23,7 @@ const Sidebar = () => {
     <>
       <div
         className={cn(
-          "fixed left-0 top-0 z-10 h-full w-full bg-black bg-opacity-50",
+          "fixed left-0 top-0 z-10 h-full w-full bg-black/50",
           isOpen ? "block" : "hidden",
         )}
         onClick={() => setIsOpen(false)}
@@ -56,7 +56,7 @@ const Sidebar = () => {
           />
           <div>
             <h1 className="text-lg font-bold">{user.data?.name}</h1>
-            <p className="font-bold text-muted-foreground text-sm">
+            <p className="text-sm font-bold text-muted-foreground">
               <span className="font-normal">Balance:</span>{" "}
               {user.data?.credits.balance} credits
             </p>
@@ -70,7 +70,7 @@ const Sidebar = () => {
               className={cn(
                 "group flex items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all",
                 pathname === item.href
-                  ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                  ? "bg-gradient-to-r from-primary to-secondary text-white"
                   : "hover:bg-muted hover:text-black",
               )}
             >

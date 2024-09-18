@@ -1,3 +1,4 @@
+import { CREDITS_PER_FILE_WITH_USER_VISION_API } from "@/config/api";
 import { NextRequest, NextResponse } from "next/server";
 import { generators } from "@/config/app";
 import prisma from "@/lib/prisma";
@@ -54,7 +55,9 @@ export async function POST(req: NextRequest) {
     ? user.useAiVision
       ? CREDITS_PER_FILE_WITH_VISION_API
       : CREDITS_PER_FILE_WITH_OUR_API
-    : CREDITS_PER_FILE_WITH_USER_API;
+    : user.useAiVision
+      ? CREDITS_PER_FILE_WITH_USER_VISION_API
+      : CREDITS_PER_FILE_WITH_USER_API;
   const totalRequiredCredits = files.length * creditsPerFile;
 
   if (!user.credits || user.credits.balance < totalRequiredCredits) {

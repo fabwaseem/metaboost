@@ -38,7 +38,7 @@ const UserDetailsUI = ({ user }: { user: UserState }) => {
       </h2>
       <div className="space-y-4">
         <div className="flex items-center space-x-3">
-          <Shield className="h-6 w-6 text-blue-500" />
+          <Shield className="h-6 w-6 text-primary" />
           <p className="text-lg text-gray-700 dark:text-gray-300">
             <span className="font-medium">Own API:</span> {getApiStatus()}
           </p>
@@ -51,7 +51,7 @@ const UserDetailsUI = ({ user }: { user: UserState }) => {
           </p>
         </div>
         <div className="flex items-center space-x-3">
-          <CreditCard className="h-6 w-6 text-purple-500" />
+          <CreditCard className="h-6 w-6 text-secondary" />
           <p className="text-lg text-gray-700 dark:text-gray-300">
             <span className="font-medium">Credits:</span> {getCredits()}/image
           </p>

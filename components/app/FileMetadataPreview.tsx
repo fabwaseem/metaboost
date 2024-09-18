@@ -113,7 +113,7 @@ const FileMetadata = ({
                 {file.metadata?.Keywords.map((keyword) => (
                   <span
                     key={keyword}
-                    className="rounded-full bg-purple-500 px-2 py-0.5 text-white"
+                    className="rounded-full bg-secondary px-2 py-0.5 text-white"
                   >
                     {keyword}
                   </span>
@@ -137,7 +137,7 @@ const FileMetadata = ({
                 {file.metadata?.Categories.map((cat) => (
                   <span
                     key={cat}
-                    className="rounded-full bg-purple-500 px-2 py-0.5 text-white"
+                    className="rounded-full bg-secondary px-2 py-0.5 text-white"
                   >
                     {generator.categories?.find((c) => c.id === cat)?.name}
                   </span>

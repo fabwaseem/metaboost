@@ -95,7 +95,7 @@ const Feedback = () => {
   }
   return (
     <Drawer direction="right">
-      <DrawerTrigger className="group fixed bottom-5 right-5 flex h-12 items-center rounded-full bg-gradient-to-r from-blue-500 to-purple-500 px-3 text-white">
+      <DrawerTrigger className="group fixed bottom-5 right-5 flex h-12 items-center rounded-full bg-gradient-to-r from-primary to-secondary px-3 text-white">
         <MessageCircle className="h-6 w-6" />
         <span className="max-w-0 overflow-hidden transition-all duration-500 ease-linear group-hover:max-w-xs">
           <span className="pl-2"></span>

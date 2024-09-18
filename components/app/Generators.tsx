@@ -34,7 +34,7 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
               "relative flex cursor-pointer flex-col items-center justify-center gap-5 rounded-2xl bg-muted p-5",
               postData.generatorId === generator.id &&
                 !generator.comingSoon &&
-                "bg-gradient-to-r from-blue-500 to-purple-500 text-white",
+                "bg-gradient-to-r from-primary to-secondary text-white",
               generator.comingSoon && "cursor-not-allowed opacity-70",
             )}
             onClick={() =>

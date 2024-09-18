@@ -92,7 +92,7 @@ export default function UserTable() {
     Partial<Transaction & { creditAmount: number }>
   >({});
   const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
+  const [debouncedSearchTerm] = useDebounce(searchTerm, 600);
   const [editingRole, setEditingRole] = useState<{
     userId: string;
     role: Role;
