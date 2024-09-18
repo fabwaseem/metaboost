@@ -1,7 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import PayPalButton from "@/components/PayPalButton";
+import TabSwitch from "@/components/TabSwitch";
+import { Paypal } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Card,
   CardContent,
@@ -10,29 +11,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
-  CREDIT_VALUE,
   CREDITS_PER_FILE_WITH_OUR_API,
   CREDITS_PER_FILE_WITH_USER_API,
+  CREDITS_PER_FILE_WITH_USER_VISION_API,
+  CREDITS_PER_FILE_WITH_VISION_API,
+  MIN_CREDIT_ALLOWED_TO_PURCHASE,
+  paymentDetails,
 } from "@/config/api";
 import {
   calculateCreditPrice,
-  calculateCreditsFromPrice,
+  calculateCustomPackageData,
   cn,
 } from "@/lib/utils";
-import toast from "react-hot-toast";
 import {
   ArrowUpRight,
   CheckCheck,
   Copy,
   CopyCheck,
   InfoIcon,
-  Phone,
 } from "lucide-react";
 import Link from "next/link";
-import PayPalButton from "@/components/PayPalButton";
-import { Paypal } from "@/components/icons";
-import { Switch } from "@/components/ui/switch";
+import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 type CreditPackage = {
   credits: number;
@@ -40,13 +42,6 @@ type CreditPackage = {
 };
 
 type SelectedPackage = CreditPackage | null;
-
-interface BankDetailsProps {
-  bankName: string;
-  accountNumber: string;
-  iban: string;
-  whatsappNumber: string;
-}
 
 const CopyButton: React.FC<{ text: string }> = ({ text }) => {
   const [copied, setCopied] = useState(false);
@@ -56,8 +51,10 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      toast.success("Copied to clipboard");
     } catch (err) {
       console.error("Failed to copy text: ", err);
+      toast.error("Failed to copy text");
     }
   };
 
@@ -68,23 +65,22 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-const BankDetails: React.FC<BankDetailsProps> = ({
-  bankName,
-  accountNumber,
-  iban,
-  whatsappNumber,
-}) => (
+const BankDetails = () => (
   <div className="mx-auto mt-4 max-w-2xl rounded-lg bg-muted p-6 shadow-md">
     <h2 className="mb-4 text-2xl font-bold text-primary">Payment Details</h2>
 
     <div className="mb-6">
-      <h3 className="mb-3 text-lg font-semibold">Bank Transfer</h3>
+      <h3 className="mb-3 text-lg font-semibold">JazzCash</h3>
       <div className="space-y-2">
         {[
-          { label: "Bank Name", value: bankName },
-          { label: "Account Title", value: "Muhammad" },
-          { label: "Account Number", value: accountNumber },
-          { label: "IBAN Code", value: iban },
+          {
+            label: "Name",
+            value: paymentDetails.jazzCash.accountTitle,
+          },
+          {
+            label: "Number",
+            value: paymentDetails.jazzCash.number,
+          },
         ].map(({ label, value }) => (
           <div key={label} className="flex items-center justify-between">
             <span className="font-medium">{label}:</span>
@@ -96,18 +92,13 @@ const BankDetails: React.FC<BankDetailsProps> = ({
         ))}
       </div>
     </div>
-
     <div className="mb-6">
-      <h3 className="mb-3 text-lg font-semibold">JazzCash</h3>
+      <h3 className="mb-3 text-lg font-semibold">Crypto</h3>
       <div className="space-y-2">
         {[
           {
-            label: "Name",
-            value: "Waseem Anjum",
-          },
-          {
-            label: "Number",
-            value: "03019222435",
+            label: "Binance Id",
+            value: paymentDetails.binanceId,
           },
         ].map(({ label, value }) => (
           <div key={label} className="flex items-center justify-between">
@@ -157,7 +148,7 @@ const BankDetails: React.FC<BankDetailsProps> = ({
               target="_blank"
               className="flex items-center font-bold"
             >
-              {whatsappNumber} <ArrowUpRight size={16} />
+              {paymentDetails.whatsappNumber} <ArrowUpRight size={16} />
             </Link>
           </div>
         </div>
@@ -186,6 +177,12 @@ const CreditPackage: React.FC<CreditPackageProps> = ({
         ? CREDITS_PER_FILE_WITH_OUR_API
         : CREDITS_PER_FILE_WITH_USER_API),
   );
+  const valueWithVision = Math.floor(
+    credits /
+      (section === "our"
+        ? CREDITS_PER_FILE_WITH_VISION_API
+        : CREDITS_PER_FILE_WITH_USER_VISION_API),
+  );
   return (
     <Card className="flex w-full flex-col rounded-3xl lg:h-[600px]">
       <CardHeader>
@@ -194,7 +191,7 @@ const CreditPackage: React.FC<CreditPackageProps> = ({
       </CardHeader>
       <CardContent>
         <p className="mt-5 text-5xl font-semibold">
-          ${price}
+          ${price.toFixed(2)}
           {discount > 0 && (
             <span className="ml-2 text-2xl text-gray-500 line-through">
               ${price + discount}
@@ -205,6 +202,14 @@ const CreditPackage: React.FC<CreditPackageProps> = ({
           <CheckCheck size={18} className="text-green-500" />
           <span className="block text-lg">~{value} images</span>
         </div>
+
+        <div className="mt-2 flex items-center gap-2">
+          <CheckCheck size={18} className="text-green-500" />
+          <span className="block text-lg">
+            ~{valueWithVision} images with Vision API
+          </span>
+        </div>
+
         <div className="mt-2 flex items-center gap-2">
           <CheckCheck size={18} className="text-green-500" />
           <span className="block text-lg">
@@ -223,7 +228,7 @@ const CreditPackage: React.FC<CreditPackageProps> = ({
         </div>
         <div className="mt-2 flex items-center gap-2">
           <CheckCheck size={18} className="text-green-500" />
-          <span className="block text-lg">AI Vision Included</span>
+          <span className="block text-lg">AI Vision</span>
         </div>
       </CardContent>
       <CardFooter className="mt-auto">
@@ -246,36 +251,93 @@ interface CustomPackageProps {
 
 const CustomPackage: React.FC<CustomPackageProps> = ({ onSelect, section }) => {
   const [inputValue, setInputValue] = useState("");
-  const [data, setData] = useState({ price: 0, discount: 0 });
-  const [value, setValue] = useState(0);
+
+  const [data, setData] = useState({
+    price: 0,
+    discount: 0,
+    credits: 0,
+    images: 0,
+    visionImages: 0,
+  });
+  const [selectedTab, setSelectedTab] = useState<
+    "credits" | "price" | "images"
+  >("credits");
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     if (/^\d*$/.test(value)) {
       setInputValue(value);
-      setData(calculateCreditPrice(Number(value)));
-      setValue(
-        Math.floor(
-          Number(value) /
-            (section === "our"
-              ? CREDITS_PER_FILE_WITH_OUR_API
-              : CREDITS_PER_FILE_WITH_USER_API),
-        ),
+      const data = calculateCustomPackageData(
+        Number(value),
+        selectedTab,
+        section === "our",
       );
+      console.log(data);
+      setData(data);
     }
   };
 
   const handleSubmit = () => {
+    // min check for all tabs
     const numberValue = Number(inputValue);
-    if (numberValue < 20000) {
-      toast.error("Minimum amount is 20000 credits");
-      return;
-    }
     if (numberValue <= 0) {
-      toast.error("Please enter a valid amount");
-      return;
+      return toast.error("Please enter a valid amount");
     }
-    onSelect(numberValue, data.price);
+
+    if (selectedTab === "credits") {
+      if (numberValue < MIN_CREDIT_ALLOWED_TO_PURCHASE) {
+        return toast.error(
+          `Minimum credits allowed to purchase is ${MIN_CREDIT_ALLOWED_TO_PURCHASE}`,
+        );
+      }
+    } else if (selectedTab === "price") {
+      if (
+        numberValue <
+        calculateCreditPrice(MIN_CREDIT_ALLOWED_TO_PURCHASE).price +
+          calculateCreditPrice(MIN_CREDIT_ALLOWED_TO_PURCHASE).discount
+      ) {
+        return toast.error(
+          `Minimum price allowed to purchase is $${calculateCreditPrice(MIN_CREDIT_ALLOWED_TO_PURCHASE).price + calculateCreditPrice(MIN_CREDIT_ALLOWED_TO_PURCHASE).discount}`,
+        );
+      }
+    } else if (selectedTab === "images") {
+      if (
+        numberValue <
+        Math.ceil(
+          MIN_CREDIT_ALLOWED_TO_PURCHASE /
+            (section === "our"
+              ? CREDITS_PER_FILE_WITH_OUR_API
+              : CREDITS_PER_FILE_WITH_USER_API),
+        )
+      ) {
+        return toast.error(
+          `Minimum images allowed to purchase is ${Math.ceil(MIN_CREDIT_ALLOWED_TO_PURCHASE / (section === "our" ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API))}`,
+        );
+      }
+    }
+    onSelect(data.credits, data.price);
   };
+
+  const getPlaceholder = () => {
+    switch (selectedTab) {
+      case "credits":
+        return `Enter credits amount (min ${MIN_CREDIT_ALLOWED_TO_PURCHASE})`;
+      case "price":
+        return `Enter price amount (min $${calculateCreditPrice(MIN_CREDIT_ALLOWED_TO_PURCHASE).price + calculateCreditPrice(MIN_CREDIT_ALLOWED_TO_PURCHASE).discount})`;
+      case "images":
+        return `Enter number of images (min ${Math.ceil(MIN_CREDIT_ALLOWED_TO_PURCHASE / (section === "our" ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API))})`;
+    }
+  };
+
+  useEffect(() => {
+    const data = calculateCustomPackageData(
+      Number(inputValue),
+      selectedTab,
+      section === "our",
+    );
+    console.log(data);
+    setData(data);
+  }, [section]);
 
   return (
     <Card className="flex w-full flex-col rounded-3xl lg:h-[600px]">
@@ -284,40 +346,71 @@ const CustomPackage: React.FC<CustomPackageProps> = ({ onSelect, section }) => {
         <CardDescription>Choose your own amount</CardDescription>
       </CardHeader>
       <CardContent>
+        <TabSwitch
+          options={[
+            { label: "Credits", value: "credits" },
+            { label: "Price", value: "price" },
+            { label: "Images", value: "images" },
+          ]}
+          onChange={(value) => {
+            setInputValue("");
+            setData({
+              price: 0,
+              discount: 0,
+              credits: 0,
+              images: 0,
+              visionImages: 0,
+            });
+            setSelectedTab(value as "credits" | "price" | "images");
+          }}
+          defaultValue={selectedTab}
+        />
         <Input
           type="text"
           value={inputValue}
           onChange={handleInputChange}
-          placeholder={"Enter credits amount (min 20000)"}
+          placeholder={getPlaceholder()}
+          className="mt-4 text-lg"
         />
         <div className="mt-4">
-          <p>
-            Estimated price: ${calculateCreditPrice(Number(inputValue)).price}
-          </p>
-          <p>
+          <p className="mt-5 text-5xl font-semibold">
+            ${data.price}
             {data.discount > 0 && (
-              <span className="text-sm text-gray-500 line-through">
-                Discount: ${data.price + data.discount}
+              <span className="ml-2 text-2xl text-gray-500 line-through">
+                ${(data.price + data.discount).toFixed(2)}
               </span>
             )}
           </p>
         </div>
-        <div className="mt-9 flex items-center gap-2">
-          <CheckCheck size={18} className="text-green-500" />
-          <span className="block text-lg">~{value} images</span>
-        </div>
-        <div className="mt-2 flex items-center gap-2">
-          <CheckCheck size={18} className="text-green-500" />
-          <span className="block text-lg">Customizable amount</span>
-        </div>
-        <div className="mt-2 flex items-center gap-2">
-          <CheckCheck size={18} className="text-green-500" />
-          <span className="block text-lg">
-            {section === "our"
-              ? "Don't Need an API Key"
-              : "Your OpenAI/Gemini API Key"}
-          </span>
-        </div>
+        <ul className="mt-9 space-y-2">
+          {selectedTab === "price" || selectedTab === "images" ? (
+            <li className="flex items-center gap-2">
+              <CheckCheck size={18} className="text-green-500" />
+              <span className="block text-lg">~{data.credits} credits</span>
+            </li>
+          ) : null}
+          {selectedTab !== "images" ? (
+            <li className="flex items-center gap-2">
+              <CheckCheck size={18} className="text-green-500" />
+              <span className="block text-lg">~{data.images} images</span>
+            </li>
+          ) : null}
+
+          <li className="flex items-center gap-2">
+            <CheckCheck size={18} className="text-green-500" />
+            <span className="block text-lg">
+              ~{data.visionImages} images with Vision API
+            </span>
+          </li>
+          <li className="flex items-center gap-2">
+            <CheckCheck size={18} className="text-green-500" />
+            <span className="block text-lg">Customizable amount</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <CheckCheck size={18} className="text-green-500" />
+            <span className="block text-lg">All Starter Features</span>
+          </li>
+        </ul>
       </CardContent>
       <CardFooter className="mt-auto">
         <Button onClick={handleSubmit} size="lg" className="w-full">
@@ -339,56 +432,32 @@ const BuyCreditsPage: React.FC = () => {
     setSelectedPackage({ credits, price });
   };
 
-  const bankDetails: BankDetailsProps = {
-    bankName: "Habib Bank Limited",
-    accountNumber: "25747000060599",
-    iban: "PK96HABB0025747000060599",
-    whatsappNumber: "+923019222435",
-  };
-
   return (
     <div className="container mx-auto px-4">
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <h1 className="mb-4 text-5xl font-semibold">Buy Credits</h1>
         {!selectedPackage && (
-          <div
-            className="relative h-14 cursor-pointer grid-cols-2 whitespace-nowrap rounded-full bg-black/10 px-4 text-sm"
-            onClick={() => setSection(section === "our" ? "own" : "our")}
-          >
-            <div className="relative z-10 flex h-full items-center gap-2">
-              <div className="flex h-full w-40 items-center justify-center">
-                I don&apos;t have API Key
-              </div>
-              <div className="flex h-full w-40 items-center justify-center">
-                I have API Key
-              </div>
-            </div>
-            <div
-              className={cn(
-                "pointer-events-none absolute top-1/2 h-[calc(100%-8px)] w-[calc(50%+4px)] -translate-y-1/2 rounded-full bg-white",
-                section === "our" ? "left-1" : "right-1",
-              )}
-            ></div>
-          </div>
+          <TabSwitch
+            options={[
+              { label: "I don't have API Key", value: "our" },
+              { label: "I'll use my API key", value: "own" },
+            ]}
+            onChange={(value) => setSection(value as "our" | "own")}
+            defaultValue={section}
+          />
         )}
       </div>
 
       {!selectedPackage ? (
         <div className="mx-auto mt-20 grid grid-cols-[repeat(auto-fit,minmax(350px,1fr))] gap-5">
           <CreditPackage
-            credits={10000}
+            credits={20000}
             onSelect={handlePackageSelect}
             section={section}
             description="Starter: Great for beginners."
           />
-          {/* <CreditPackage
-            credits={50000}
-            onSelect={handlePackageSelect}
-            section={section}
-            description="Pro: Ideal for growing users. More power."
-          /> */}
           <CreditPackage
-            credits={100000}
+            credits={50000}
             onSelect={handlePackageSelect}
             section={section}
             description="Pro: Best value for high-volume users."
@@ -422,7 +491,7 @@ const BuyCreditsPage: React.FC = () => {
               <PayPalButton credits={selectedPackage.credits} />
             </div>
           ) : (
-            <BankDetails {...bankDetails} />
+            <BankDetails />
           )}
           <Button
             onClick={() => {

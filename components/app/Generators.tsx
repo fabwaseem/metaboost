@@ -1,6 +1,7 @@
 import {
   CREDITS_PER_FILE_WITH_OUR_API,
   CREDITS_PER_FILE_WITH_USER_API,
+  CREDITS_PER_FILE_WITH_USER_VISION_API,
   CREDITS_PER_FILE_WITH_VISION_API,
 } from "@/config/api";
 import { generators } from "@/config/app";
@@ -10,6 +11,7 @@ import { PostData } from "@/types";
 import React from "react";
 import { File } from "../icons";
 import { Input } from "../ui/input";
+import UserDetailsUI from "../UserDetails";
 
 interface GeneratorProps {
   postData: PostData;
@@ -24,7 +26,7 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
       <div className="relative flex justify-between text-lg font-medium text-muted-foreground">
         <p>Choose a generator to get started</p>
       </div>
-      <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
+      <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-5">
         {generators.map((generator, index) => (
           <div
             key={index}
@@ -61,56 +63,67 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
         ))}
       </div>
 
-      {generators
-        .find((generator) => generator.id === postData.generatorId)
-        ?.csvRequirements.structure.includes("Keywords") && (
-        <div className="mt-5">
-          <label
-            htmlFor="numKeywords"
-            className="text-sm text-muted-foreground"
-          >
-            Number of keywords: (max 50)
-          </label>
-          <Input
-            type="number"
-            id="numKeywords"
-            min={1}
-            max={50}
-            value={postData.numKeywords}
-            onChange={(e) =>
-              setPostData({
-                ...postData,
-                numKeywords:
-                  parseInt(e.target.value) > 50 ? 50 : parseInt(e.target.value),
-              })
-            }
-            className="mt-1"
-          />
-        </div>
-      )}
-
-      <div className="mt-5 flex flex-col justify-between rounded-xl  text-lg text-muted-foreground">
-        <p>
-          Own Api:{" "}
-          {user.data?.geminiApiKey && user.data.openAiApiKey
-            ? user.data.preferredApi
-            : user?.data?.geminiApiKey
-              ? "Yes (Gemini)"
-              : user.data?.openAiApiKey
-                ? "Yes (OpenAI)"
-                : "No"}
-        </p>
-        <p>Vision: {user.data?.useAiVision ? "Enabled" : "Disabled"}</p>
-        <p>
-          Credits:{" "}
-          {user.data?.geminiApiKey || user?.data?.openAiApiKey
-            ? CREDITS_PER_FILE_WITH_USER_API
-            : user.data?.useAiVision
-              ? CREDITS_PER_FILE_WITH_VISION_API
-              : CREDITS_PER_FILE_WITH_OUR_API}
-          /image
-        </p>
+      <div className="mt-5 flex gap-5">
+        {generators
+          .find((generator) => generator.id === postData.generatorId)
+          ?.csvRequirements.structure.includes("Title") && (
+          <div className="flex-1">
+            <label
+              htmlFor="titleChars"
+              className="text-sm text-muted-foreground"
+            >
+              Max Number of characters in title: (max 200)
+            </label>
+            <Input
+              type="number"
+              id="titleChars"
+              min={1}
+              max={50}
+              value={postData.titleChars}
+              onChange={(e) =>
+                setPostData({
+                  ...postData,
+                  titleChars:
+                    parseInt(e.target.value) > 200
+                      ? 200
+                      : parseInt(e.target.value),
+                })
+              }
+              className="mt-1"
+            />
+          </div>
+        )}
+        {generators
+          .find((generator) => generator.id === postData.generatorId)
+          ?.csvRequirements.structure.includes("Keywords") && (
+          <div className="flex-1">
+            <label
+              htmlFor="numKeywords"
+              className="text-sm text-muted-foreground"
+            >
+              Max number of keywords: (max 50)
+            </label>
+            <Input
+              type="number"
+              id="numKeywords"
+              min={1}
+              max={200}
+              value={postData.numKeywords}
+              onChange={(e) =>
+                setPostData({
+                  ...postData,
+                  numKeywords:
+                    parseInt(e.target.value) > 50
+                      ? 50
+                      : parseInt(e.target.value),
+                })
+              }
+              className="mt-1"
+            />
+          </div>
+        )}
       </div>
+      <UserDetailsUI user={user} />
     </>
   );
 };

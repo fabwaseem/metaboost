@@ -52,5 +52,6 @@ export type FileMetadata = {
 export type PostData = {
   generatorId: number;
   numKeywords: number;
+  titleChars: number;
   files: ExtendedFile[];
 };

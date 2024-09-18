@@ -6,7 +6,7 @@ export type UserData = User & {
   credits: Credits;
 };
 
-interface UserState {
+export interface UserState {
   data: UserData | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;

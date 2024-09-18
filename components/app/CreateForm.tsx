@@ -6,11 +6,9 @@ import { handleDownload, uploadMultipleImages } from "@/lib/utils";
 import { updateUserData } from "@/store/slices/userSlice";
 import { useAppDispatch, useAppSelector } from "@/store/useRedux";
 import { ExtendedFile, Generator, PostData } from "@/types";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
-import { Progress } from "../ui/progress";
 import FileMetadata from "./FileMetadataPreview";
 import Generators from "./Generators";
 import Uploader from "./Uploader";
@@ -22,6 +20,7 @@ const CreateForm = () => {
   const [postData, setPostData] = useState<PostData>({
     generatorId: 1,
     numKeywords: 25,
+    titleChars: 100,
     files: [],
   });
   const [isGenerating, setIsGenerating] = useState(false);
@@ -81,6 +80,7 @@ const CreateForm = () => {
     const data = {
       generatorId: postData.generatorId,
       numKeywords: postData.numKeywords,
+      titleChars: postData.titleChars,
       files,
     };
 

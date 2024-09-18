@@ -1,4 +1,3 @@
-import { Create, Dashboard, Star, Tutorial } from "@/components/icons";
 
 import {
   AdobeStock,
@@ -12,11 +11,8 @@ import {
   CheckCircle,
   FilePenLine,
   FileVideo,
-  ImagePlus,
-  LayoutDashboard,
-  MessageCircle,
   PlusCircle,
-  Settings,
+  Settings
 } from "lucide-react";
 
 export const sidebarItems = [

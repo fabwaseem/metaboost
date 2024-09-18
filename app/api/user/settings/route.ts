@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     console.log("openAiCheck", openAiCheck);
     if (!openAiCheck.success) {
       return NextResponse.json(
-        { success: false, msg: openAiCheck.msg },
+        { success: false, msg: `OpenAi key error: ${openAiCheck.msg}` },
         { status: 400 },
       );
     }

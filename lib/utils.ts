@@ -1,6 +1,12 @@
 import {
+  CREDITS_PER_FILE_WITH_USER_API,
+  CREDITS_PER_FILE_WITH_USER_VISION_API,
+} from "./../config/api";
+import {
   BASE_DISCOUNT_PERCENTAGE,
   CREDIT_VALUE,
+  CREDITS_PER_FILE_WITH_OUR_API,
+  CREDITS_PER_FILE_WITH_VISION_API,
   MAX_DISCOUNT_PERCENTAGE,
   MIN_CREDITS_FOR_DISCOUNT,
 } from "@/config/api";
@@ -57,9 +63,6 @@ export async function checkApiKeyValidity(
     return { success: true, msg: "API key is valid" };
   } catch (error: any) {
     console.error("API key validation error:", error);
-    if (error instanceof APICallError) {
-      return { success: false, msg: error.message };
-    }
     return {
       success: false,
       msg: "Failed to validate API key. Please check your key and try again.",
@@ -112,36 +115,6 @@ export function calculateCreditPrice(numberOfCredits: number): {
   };
 }
 
-export function calculateCreditsFromPrice(price: number): {
-  credits: number;
-  discount: number;
-} {
-  if (price <= 0) return { credits: 0, discount: 0 };
-
-  // Start with an initial estimate
-  let estimatedCredits = Math.floor(price / CREDIT_VALUE);
-  let currentPrice = 0;
-  let discountAmount = 0;
-
-  // Adjust the estimate until we find the correct number of credits
-  while (currentPrice < price) {
-    estimatedCredits++;
-    discountAmount = calculateDiscount(estimatedCredits);
-    currentPrice = estimatedCredits * CREDIT_VALUE - discountAmount;
-  }
-
-  // If we've overshot, reduce by one
-  if (currentPrice > price) {
-    estimatedCredits--;
-    discountAmount = calculateDiscount(estimatedCredits);
-  }
-
-  return {
-    credits: estimatedCredits,
-    discount: parseFloat(discountAmount.toFixed(2)),
-  };
-}
-
 export function calculateDiscount(numberOfCredits: number): number {
   if (numberOfCredits <= MIN_CREDITS_FOR_DISCOUNT) return 0;
 
@@ -158,6 +131,66 @@ export function calculateDiscount(numberOfCredits: number): number {
 
   const discountAmount = (basePrice * discountPercentage) / 100;
   return parseFloat(discountAmount.toFixed(2));
+}
+
+export function calculateCustomPackageData(
+  input: number,
+  inputType: "credits" | "price" | "images",
+  ourKey: boolean,
+): {
+  price: number;
+  discount: number;
+  credits: number;
+  images: number;
+  visionImages: number;
+} {
+  let credits = 0;
+  let images = 0;
+  let visionImages = 0;
+
+  if (inputType === "credits") {
+    credits = input;
+  } else if (inputType === "price") {
+    credits = Math.floor(input / CREDIT_VALUE);
+  } else if (inputType === "images") {
+    images = input;
+    credits =
+      images *
+      (ourKey ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API);
+    visionImages = Math.floor(
+      credits /
+        (ourKey
+          ? CREDITS_PER_FILE_WITH_VISION_API
+          : CREDITS_PER_FILE_WITH_USER_VISION_API),
+    );
+  }
+
+  if (credits <= 0) {
+    return { price: 0, discount: 0, credits: 0, images: 0, visionImages: 0 };
+  }
+
+  let finalPrice = credits * CREDIT_VALUE;
+  const discountAmount = calculateDiscount(credits);
+  finalPrice -= discountAmount;
+
+  images = Math.floor(
+    credits /
+      (ourKey ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API),
+  );
+  visionImages = Math.floor(
+    credits /
+      (ourKey
+        ? CREDITS_PER_FILE_WITH_VISION_API
+        : CREDITS_PER_FILE_WITH_USER_VISION_API),
+  );
+
+  return {
+    price: parseFloat(finalPrice.toFixed(2)),
+    discount: parseFloat(discountAmount.toFixed(2)),
+    credits: credits,
+    images: images,
+    visionImages: visionImages,
+  };
 }
 
 export const handleDownload = async ({

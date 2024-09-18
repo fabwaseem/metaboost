@@ -17,7 +17,10 @@ import { useAppDispatch, useAppSelector } from "@/store/useRedux";
 import { Switch } from "@/components/ui/switch";
 import { updateUserData } from "@/store/slices/userSlice";
 import { Info } from "lucide-react";
-import { CREDITS_PER_FILE_WITH_VISION_API } from "@/config/api";
+import {
+  CREDITS_PER_FILE_WITH_USER_VISION_API,
+  CREDITS_PER_FILE_WITH_VISION_API,
+} from "@/config/api";
 
 const SettingsPage = () => {
   const user = useAppSelector((state) => state.user);
@@ -131,8 +134,11 @@ const SettingsPage = () => {
             <div className="mt-2 flex items-center gap-2">
               <Info size={20} />
               <p className="text-muted-foreground">
-                Using AI Vision will cost you {CREDITS_PER_FILE_WITH_VISION_API}{" "}
-                credits per file if not using your own API keys
+                Using AI Vision will cost you{" "}
+                <strong>{CREDITS_PER_FILE_WITH_VISION_API}</strong> credits per
+                file and{" "}
+                <strong>{CREDITS_PER_FILE_WITH_USER_VISION_API}</strong> if you
+                use your own API key.
               </p>
             </div>
           )}

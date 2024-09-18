@@ -12,7 +12,7 @@ import { checkApiKeyValidity } from "@/lib/utils";
 import { AiApi, User } from "@prisma/client";
 
 export async function POST(req: NextRequest) {
-  const { files, generatorId, numKeywords } = await req.json();
+  const { files, generatorId, numKeywords, titleChars } = await req.json();
   const session = await auth();
 
   if (!session) {
@@ -115,6 +115,7 @@ export async function POST(req: NextRequest) {
       files,
       generatorId,
       numKeywords,
+      titleChars,
       userId: user.id,
       apiKey,
       apiType,
