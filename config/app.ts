@@ -30,7 +30,6 @@ export const sidebarItems = [
     title: "Buy Credits",
     icon: PlusCircle,
     href: "/dashboard/credits",
-    badge: "Discounts",
   },
 
   {
