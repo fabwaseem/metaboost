@@ -18,8 +18,12 @@ export default auth((req) => {
     return Response.redirect(new URL("/maintenance", nextUrl));
   }
 
-  // Regular auth flow
+  if (!isMaintenanceMode && isMaintenancePage) {
+    return Response.redirect(new URL("/", nextUrl));
+  }
+
   if (isAuthenticated && isLoginPage)
+    // Regular auth flow
     return Response.redirect(new URL("/dashboard", nextUrl));
 
   if (!isAuthenticated && !isPublicRoute)
