@@ -45,7 +45,7 @@ const MaintenancePage = () => {
     <div className="relative min-h-screen overflow-hidden bg-[#030014]">
       {/* Noise texture */}
       <div className="pointer-events-none absolute inset-0 opacity-30 mix-blend-soft-light">
-        <div className="h-full w-full bg-[url('/noise.png')] bg-repeat" />
+        <div className="h-full w-full bg-[url('/noise.jpg')] bg-repeat" />
       </div>
 
       {/* Interactive Grid Background */}
