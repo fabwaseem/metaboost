@@ -3,12 +3,12 @@ import { cn } from "@/lib/utils";
 import { ExtendedFile, PostData } from "@/types";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { File } from "../icons";
 import { Upload } from "lucide-react";
 import { Button } from "../ui/button";
 import FilesPreview from "./FilesPreview";
 import imageCompression from "browser-image-compression";
 import { MAX_FILES } from "@/config/api";
+import { File } from "../common/icons";
 
 interface UploaderProps {
   postData: PostData;
@@ -107,7 +107,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
       <div
         {...getRootProps()}
         className={cn(
-          "mt-8 cursor-pointer rounded-xl border-2 border-dashed text-center transition-all duration-300 max-w-3xl mx-auto",
+          "mx-auto mt-8 max-w-3xl cursor-pointer rounded-xl border-2 border-dashed text-center transition-all duration-300",
           isDragActive
             ? "border-primary bg-primary/10"
             : "border-gray-300 hover:border-primary/50 hover:bg-gray-50",

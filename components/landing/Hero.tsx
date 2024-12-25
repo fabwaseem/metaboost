@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import GradientButton from "./ui/GradientButton";
+import GradientButton from "../ui/GradientButton";
 
 interface HeroProps {
   isAuthenticated: boolean;
@@ -68,7 +68,7 @@ const Hero = ({ isAuthenticated }: HeroProps) => {
     >
       {/* Noise texture */}
       <div className="pointer-events-none absolute inset-0 opacity-30 mix-blend-soft-light">
-        <div className="h-full w-full bg-[url('/noise.jpg')] bg-repeat" />
+        <div className="h-full w-full bg-[url('/noise.png')] bg-repeat" />
       </div>
 
       {/* Interactive Grid Background */}
@@ -79,7 +79,7 @@ const Hero = ({ isAuthenticated }: HeroProps) => {
             x: gridSpringX,
             y: gridSpringY,
           }}
-          className="absolute inset-0 transition-transform"
+          className="absolute  h-[200vh] w-[200vw] transition-transform"
         >
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff10_1px,transparent_1px),linear-gradient(to_bottom,#ffffff10_1px,transparent_1px)] bg-[size:64px_64px]" />
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:16px_16px]" />
@@ -167,7 +167,7 @@ const Hero = ({ isAuthenticated }: HeroProps) => {
               <div className="relative m-[1px] rounded-full bg-[#030014] px-6 py-2">
                 <div className="flex items-center gap-2">
                   <span className="text-base font-medium text-white">
-                    ✨ AI powered file sharing
+                    🚀 Next-Gen AI Metadata Tool
                   </span>
                 </div>
               </div>
@@ -183,12 +183,12 @@ const Hero = ({ isAuthenticated }: HeroProps) => {
             className="mt-16 text-center"
           >
             <motion.h1
-              className="font-display bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-7xl font-bold tracking-tight text-transparent sm:text-8xl md:text-9xl"
+              className="bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-7xl font-bold tracking-tight text-transparent sm:text-8xl md:text-9xl"
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}
               transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
-              Bulk Metadata
+              Automate Your
               <br />
               <motion.span
                 className="inline-block bg-gradient-to-r from-[#4355ff] to-[#ff3d79] bg-clip-text"
@@ -200,7 +200,7 @@ const Hero = ({ isAuthenticated }: HeroProps) => {
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
-                Like Pro&apos;s
+                Stock Success
               </motion.span>
             </motion.h1>
           </motion.div>
@@ -214,9 +214,9 @@ const Hero = ({ isAuthenticated }: HeroProps) => {
             className="mx-auto mt-12 max-w-3xl"
           >
             <p className="text-center text-xl text-zinc-400 sm:text-2xl">
-              Streamline your microstock workflow with our efficient tool.
-              Select your files and instantly generate a CSV with AI-powered
-              assistance.
+              Turn your content into profit faster with AI-powered metadata.
+              Generate platform-ready keywords and descriptions in seconds, not
+              hours.
             </p>
           </motion.div>
 
@@ -233,7 +233,7 @@ const Hero = ({ isAuthenticated }: HeroProps) => {
               isLink
               href={isAuthenticated ? "/dashboard" : "/login"}
             >
-              {isAuthenticated ? "Go to Dashboard" : "Get Started Free"}
+              {isAuthenticated ? "Go to Dashboard" : "Start Selling More"}
             </GradientButton>
           </motion.div>
         </div>

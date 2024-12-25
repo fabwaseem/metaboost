@@ -7,7 +7,7 @@ import { useRef, useEffect } from "react";
 import { motion, useSpring, useMotionValue, useTransform } from "framer-motion";
 
 const buttonVariants = cva(
-  "group relative inline-flex items-center overflow-hidden rounded-full bg-gradient-to-r from-[#4355ff] to-[#ff3d79] font-semibold text-white transition-all hover:shadow-[0_0_40px_8px_rgba(67,85,255,0.2)]",
+  "group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-gradient-to-r from-[#4355ff] to-[#ff3d79] font-semibold text-white transition-all hover:shadow-[0_0_40px_8px_rgba(67,85,255,0.2)]",
   {
     variants: {
       size: {
@@ -103,14 +103,14 @@ const GradientButton = ({
 
   const content = (
     <span
-      className={`relative flex ${
+      className={`relative flex w-full justify-center ${
         size === "sm" ? "h-5" : size === "md" ? "h-6" : "h-7"
       } overflow-hidden`}
     >
-      <span className="flex items-center transition-transform duration-500 ease-out group-hover:-translate-y-full">
+      <span className="flex items-center justify-center transition-transform duration-500 ease-out group-hover:-translate-y-full">
         {children}
       </span>
-      <span className="absolute flex translate-y-full items-center transition-transform duration-500 ease-out group-hover:translate-y-0">
+      <span className="absolute flex w-full translate-y-full items-center justify-center transition-transform duration-500 ease-out group-hover:translate-y-0">
         {children}
       </span>
     </span>

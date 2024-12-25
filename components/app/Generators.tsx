@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/store/useRedux";
 import { PostData } from "@/types";
 import React from "react";
-import { File } from "../icons";
 import { Input } from "../ui/input";
 import UserDetailsUI from "../UserDetails";
+import { File } from "../common/icons";
 
 interface GeneratorProps {
   postData: PostData;

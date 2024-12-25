@@ -1,18 +1,17 @@
-
 import {
   AdobeStock,
   Dreamstime,
   Freepik,
   Shutterstock,
   Vecteezy,
-} from "@/components/icons";
+} from "@/components/common/icons";
 import { Generator } from "@/types";
 import {
   CheckCircle,
   FilePenLine,
   FileVideo,
   PlusCircle,
-  Settings
+  Settings,
 } from "lucide-react";
 
 export const sidebarItems = [

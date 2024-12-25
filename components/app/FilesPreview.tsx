@@ -82,7 +82,7 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
   return (
     <>
       {postData.files.length > 0 && (
-        <div className="mt-8 rounded-xl border border-gray-100 bg-white py-6 ">
+        <div className="mt-8 rounded-xl border border-gray-100 bg-white py-6">
           <div className="mb-6 flex flex-col items-center justify-between gap-3 px-4 sm:flex-row">
             <div>
               <h4 className="text-2xl font-bold text-gray-800">
@@ -120,7 +120,7 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
             </div>
           </div>
 
-          <div className=" overflow-y-auto px-4">
+          <div className="overflow-y-auto px-4">
             {viewMode === "list" ? (
               <ul className="space-y-3">
                 {postData.files.map((file) => (

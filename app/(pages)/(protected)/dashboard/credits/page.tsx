@@ -1,7 +1,7 @@
 "use client";
+import { Paypal } from "@/components/common/icons";
 import PayPalButton from "@/components/PayPalButton";
 import TabSwitch from "@/components/TabSwitch";
-import { Paypal } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
