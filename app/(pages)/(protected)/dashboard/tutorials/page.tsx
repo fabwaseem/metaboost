@@ -12,8 +12,8 @@ const page = async () => {
   await channel?.videos.next();
   return (
     <>
-      <h1 className="text-5xl font-semibold">Tutorials</h1>
-      <p className="mt-2 pb-4 text-sm text-muted-foreground">
+      <h1 className="text-5xl font-semibold text-white">Tutorials</h1>
+      <p className="mt-2 pb-4 text-sm text-white/80">
         Learn how to use earn money with our tutorials
       </p>
 
@@ -32,8 +32,8 @@ const page = async () => {
                 className="rounded-lg object-cover"
               />
             </div>
-            <h3 className="mt-2 font-semibold">{video.title}</h3>
-            <p className="text-sm text-muted-foreground">{video.description}</p>
+            <h3 className="mt-2 font-semibold text-white">{video.title}</h3>
+            <p className="text-sm text-white/80">{video.description}</p>
           </Link>
         ))}
       </div>

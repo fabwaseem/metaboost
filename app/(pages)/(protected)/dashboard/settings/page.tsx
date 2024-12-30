@@ -51,16 +51,16 @@ const SettingsPage = () => {
   };
   return (
     <>
-      <h1 className="text-5xl font-semibold">Settings</h1>
-      <p className="mt-2 text-muted-foreground">
+      <h1 className="text-5xl font-semibold text-white">Settings</h1>
+      <p className="mt-2 text-white/80">
         Only add the API keys if you want to use your own API keys.
       </p>
       <form onSubmit={handleSubmit} className="mt-8 flex flex-1 flex-col gap-6">
-        <div className="rounded-2xl bg-muted p-5">
-          <h3 className="font-semibold">OpenAI API Key</h3>
+        <div className="rounded-2xl bg-white/10 p-5">
+          <h3 className="font-semibold text-white">OpenAI API Key</h3>
           <div className="flex items-center gap-10">
             <div className="flex-1">
-              <p className="mt-2 text-muted-foreground">
+              <p className="mt-2 text-white/80">
                 Enter your OpenAI API key here
               </p>
               <Input
@@ -75,11 +75,9 @@ const SettingsPage = () => {
             </div>
           </div>
         </div>
-        <div className="rounded-2xl bg-muted p-5">
-          <h3 className="font-semibold">Gemini API Key</h3>
-          <p className="mt-2 text-muted-foreground">
-            Enter your Gemini API key here
-          </p>
+        <div className="rounded-2xl bg-white/10 p-5">
+          <h3 className="font-semibold text-white">Gemini API Key</h3>
+          <p className="mt-2 text-white/80">Enter your Gemini API key here</p>
           <Input
             type="text"
             value={formData.geminiApiKey}
@@ -91,9 +89,9 @@ const SettingsPage = () => {
           />
         </div>
         {formData.openAiApiKey && formData.geminiApiKey && (
-          <div className="rounded-2xl bg-muted p-5">
-            <h3 className="font-semibold">Preferred API</h3>
-            <p className="mt-2 text-muted-foreground">
+          <div className="rounded-2xl bg-white/10 p-5">
+            <h3 className="font-semibold text-white">Preferred API</h3>
+            <p className="mt-2 text-white/80">
               Select your preferred API when both keys are present
             </p>
             <div className="mt-2">
@@ -114,9 +112,9 @@ const SettingsPage = () => {
             </div>
           </div>
         )}
-        <div className="rounded-2xl bg-muted p-5">
-          <h3 className="font-semibold">Use AI Vision (new)</h3>
-          <p className="mt-2 text-muted-foreground">
+        <div className="rounded-2xl bg-white/10 p-5">
+          <h3 className="font-semibold text-white">Use AI Vision (new)</h3>
+          <p className="mt-2 text-white/80">
             Enable AI Vision to get best results
           </p>
           <div className="mt-2">
@@ -133,7 +131,7 @@ const SettingsPage = () => {
           {formData.useAiVision && (
             <div className="mt-2 flex items-center gap-2">
               <Info size={20} />
-              <p className="text-muted-foreground">
+              <p className="text-white/80">
                 Using AI Vision will cost you{" "}
                 <strong>{CREDITS_PER_FILE_WITH_VISION_API}</strong> credits per
                 file and{" "}

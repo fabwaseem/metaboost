@@ -1,17 +1,11 @@
-import {
-  CREDITS_PER_FILE_WITH_OUR_API,
-  CREDITS_PER_FILE_WITH_USER_API,
-  CREDITS_PER_FILE_WITH_USER_VISION_API,
-  CREDITS_PER_FILE_WITH_VISION_API,
-} from "@/config/api";
 import { generators } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/store/useRedux";
 import { PostData } from "@/types";
 import React from "react";
+import { File } from "../common/icons";
 import { Input } from "../ui/input";
 import UserDetailsUI from "../UserDetails";
-import { File } from "../common/icons";
 
 interface GeneratorProps {
   postData: PostData;
@@ -23,7 +17,7 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
 
   return (
     <>
-      <div className="relative flex justify-between text-lg font-medium text-muted-foreground">
+      <div className="relative flex justify-between text-lg font-medium text-white/80">
         <p>Choose a generator to get started</p>
       </div>
       <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-5">
@@ -31,10 +25,10 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
           <div
             key={index}
             className={cn(
-              "relative flex cursor-pointer flex-col items-center justify-center gap-5 rounded-2xl bg-muted p-5",
+              "relative flex cursor-pointer flex-col items-center justify-center gap-5 rounded-2xl border bg-card/50 p-5 transition-colors hover:bg-card/80",
               postData.generatorId === generator.id &&
                 !generator.comingSoon &&
-                "bg-gradient-to-r from-primary to-secondary text-white",
+                "border-primary bg-gradient-to-r from-primary to-secondary text-primary-foreground",
               generator.comingSoon && "cursor-not-allowed opacity-70",
             )}
             onClick={() =>
@@ -53,10 +47,8 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
             </div>
             <p className="font-medium">{generator.title}</p>
             {generator.comingSoon && (
-              <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black bg-opacity-50">
-                <span className="text-lg font-bold text-white">
-                  Coming Soon
-                </span>
+              <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-background/80 backdrop-blur-sm">
+                <span className="text-lg font-bold">Coming Soon</span>
               </div>
             )}
           </div>

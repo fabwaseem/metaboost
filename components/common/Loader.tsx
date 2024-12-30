@@ -77,7 +77,7 @@ const Loader = ({ children }: { children: React.ReactNode }) => {
               transition={{ delay: 0.3 }}
               className="text-base text-white/60"
             >
-              We're preparing everything for you...
+              We&aposre preparing everything for you...
             </motion.p>
           </div>
 

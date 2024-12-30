@@ -82,23 +82,23 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
   return (
     <>
       {postData.files.length > 0 && (
-        <div className="mt-8 rounded-xl border border-gray-100 bg-white py-6">
+        <div className="mt-8 rounded-xl border border-white/10 bg-dark py-6">
           <div className="mb-6 flex flex-col items-center justify-between gap-3 px-4 sm:flex-row">
             <div>
-              <h4 className="text-2xl font-bold text-gray-800">
+              <h4 className="text-2xl font-bold text-white">
                 Selected Files ({postData.files.length})
               </h4>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-white/80">
                 You can update filenames to make them more descriptive.
               </p>
             </div>
-            <div className="flex space-x-2 rounded-lg bg-gray-100 p-1">
+            <div className="flex space-x-2 rounded-lg bg-white/10 p-1">
               <Button
                 size={"sm"}
                 variant={"ghost"}
                 onClick={() => setViewMode("list")}
                 className={cn(
-                  "transition-all duration-300",
+                  "transition-all duration-300 text-white/80",
                   viewMode === "list" && "bg-white text-gray-800 shadow-md",
                 )}
               >
@@ -110,7 +110,7 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
                 variant={"ghost"}
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "transition-all duration-300",
+                  "transition-all duration-300 text-white/80",
                   viewMode === "grid" && "bg-white text-gray-800 shadow-md",
                 )}
               >
@@ -126,7 +126,7 @@ const FilesPreview: React.FC<FilePreviewProps> = ({
                 {postData.files.map((file) => (
                   <li
                     key={file.id}
-                    className="group flex items-center gap-4 rounded-lg bg-gray-50 p-4 shadow-sm transition-all duration-300 hover:shadow-md"
+                    className="group flex items-center gap-4 rounded-lg bg-white/10 p-4 shadow-sm transition-all duration-300 hover:shadow-md"
                   >
                     <Image
                       src={file.url ? file.url : file.thumbnail}

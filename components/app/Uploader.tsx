@@ -110,7 +110,7 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
           "mx-auto mt-8 max-w-3xl cursor-pointer rounded-xl border-2 border-dashed text-center transition-all duration-300",
           isDragActive
             ? "border-primary bg-primary/10"
-            : "border-gray-300 hover:border-primary/50 hover:bg-gray-50",
+            : "hover:bg-dark border-gray-300 hover:border-primary/50",
           postData.files.length > 0 ? "mx-auto max-w-xl p-4" : "p-10",
         )}
       >
@@ -132,20 +132,20 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
                 </div>
               ))}
             </div>
-            <h3 className="text-xl font-medium">
+            <h3 className="text-xl font-medium text-white">
               {isDragActive
                 ? "Drop the files here"
                 : "Drag and Drop Files Here"}{" "}
               (max {MAX_FILES})
             </h3>
-            <p className="mt-2 text-sm text-black/20">
+            <p className="mt-2 text-sm text-white/80">
               or click to select files
             </p>
           </>
         ) : (
           <div className="flex items-center justify-center">
-            <Upload className="mr-2 h-6 w-6 text-gray-400" />
-            <p className="text-sm text-gray-600">
+            <Upload className="mr-2 h-6 w-6 text-white/80" />
+            <p className="text-sm text-white/80">
               {postData.files.length} file(s) selected
             </p>
           </div>

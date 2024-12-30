@@ -31,9 +31,9 @@ const TabSwitch: React.FC<TabSwitch> = ({
   const optionWidth = useMemo(() => 100 / options.length, [options.length]);
 
   return (
-    <div className="relative h-14 cursor-pointer select-none whitespace-nowrap rounded-full bg-black/10 px-1 text-sm">
+    <div className="relative h-14 cursor-pointer select-none whitespace-nowrap rounded-full bg-white/10 px-1 text-sm">
       <div
-        className="relative z-10 grid h-full items-center gap-1 font-medium text-black/60"
+        className="relative z-10 grid h-full items-center gap-1 font-medium text-white/80"
         style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
       >
         {options.map((option) => (

@@ -23,22 +23,22 @@ const Sidebar = () => {
     <>
       <div
         className={cn(
-          "fixed left-0 top-0 z-10 h-full w-full bg-black/50",
+          "fixed left-0 top-0 z-10 h-full w-full bg-black/80 backdrop-blur-sm",
           isOpen ? "block" : "hidden",
         )}
         onClick={() => setIsOpen(false)}
       />
       <div
         className={cn(
-          "left-0 top-0 z-20 mr-0 flex w-[350px] flex-col p-5 max-lg:fixed max-lg:h-screen max-lg:bg-white max-lg:p-4 max-lg:transition-all max-lg:duration-300",
+          "left-0 top-0 z-20 mr-0 flex w-[350px] flex-col border-r border-[#222222] bg-[#0A0A0A] p-5 max-lg:fixed max-lg:h-screen max-lg:transition-all max-lg:duration-300",
           isOpen ? "translate-x-0" : "max-lg:-translate-x-full",
         )}
       >
         <Button
           size={"icon"}
-          variant={"secondary"}
+          variant={"ghost"}
           className={cn(
-            "absolute top-0 bg-background transition-all duration-300 lg:hidden",
+            "absolute top-0 bg-[#111111] text-white transition-all duration-300 hover:bg-[#222222] lg:hidden",
             isOpen ? "left-[85%]" : "left-full",
           )}
           onClick={() => setIsOpen(!isOpen)}
@@ -46,39 +46,43 @@ const Sidebar = () => {
           <Menu />
         </Button>
 
-        <div className="flex items-center gap-3 px-5 pt-5">
+        <div className="flex items-center gap-4 rounded-xl bg-[#111111] p-4">
           <Image
             src={user.data?.image || "/images/avatar.jpg"}
             width={50}
             height={50}
             alt="Logo"
-            className="rounded-full"
+            className="rounded-full ring-2 ring-primary/20"
           />
           <div>
-            <h1 className="text-lg font-bold">{user.data?.name}</h1>
-            <p className="text-sm font-bold text-muted-foreground">
+            <h1 className="text-lg font-bold text-white">{user.data?.name}</h1>
+            <p className="text-sm text-gray-400">
               <span className="font-normal">Balance:</span>{" "}
-              {user.data?.credits.balance} credits
+              <span className="font-bold text-primary">
+                {user.data?.credits.balance}
+              </span>{" "}
+              credits
             </p>
           </div>
         </div>
-        <div className="mt-5 flex-1">
+
+        <div className="mt-8 flex-1 space-y-2">
           {sidebarItems.map((item, index) => (
             <Link
               href={item.href}
               key={index}
               className={cn(
-                "group flex items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all",
+                "group flex items-center gap-4 rounded-lg px-4 py-3 text-gray-400 transition-all hover:bg-[#111111]",
                 pathname === item.href
-                  ? "bg-gradient-to-r from-primary to-secondary text-white"
-                  : "hover:bg-muted hover:text-black",
+                  ? "bg-gradient-to-r from-primary/20 to-secondary/20 text-white"
+                  : "hover:text-white",
               )}
             >
-              <item.icon className="transition-transform group-hover:rotate-12" />
+              <item.icon className="transition-transform group-hover:scale-110" />
               <span>
                 {item.title}
                 {item.badge && (
-                  <span className="ml-3 rounded-full bg-red-500 px-2 py-1.5 text-2xs text-white">
+                  <span className="ml-3 rounded-full bg-red-500/20 px-2 py-1 text-2xs text-red-500">
                     {item.badge}
                   </span>
                 )}
@@ -87,26 +91,29 @@ const Sidebar = () => {
           ))}
           <button
             className={cn(
-              "group flex w-full items-center gap-4 rounded-full px-8 py-6 text-[#5F5F5F] transition-all hover:bg-muted hover:text-black",
+              "group flex w-full items-center gap-4 rounded-lg px-4 py-3 text-gray-400 transition-all hover:bg-[#111111] hover:text-white",
             )}
             onClick={() => {
               signOut({ callbackUrl: "/", redirect: true });
             }}
           >
-            <LogOut className="transition-transform duration-300 group-hover:rotate-12" />
+            <LogOut className="transition-transform group-hover:scale-110" />
             <span>Logout</span>
           </button>
         </div>
 
-        <div className="mt-5 rounded-2xl bg-white px-5 py-8 text-center">
-          <h1 className="text-2xl font-bold">Buy more credits</h1>
-          <p className="max mt-2 text-sm text-muted-foreground">
+        <div className="mt-8 overflow-hidden rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 p-6 text-center">
+          <h1 className="text-xl font-bold text-white">Need More Credits?</h1>
+          <p className="mt-2 text-sm text-gray-400">
             Running out of credits? Buy more now to keep generating.
           </p>
           <Link href={"/dashboard/credits"}>
-            <Button className="mt-3" size={"lg"}>
-              <Plus className="h-6 w-6" />
-              Buy Now
+            <Button
+              className="mt-4 w-full bg-white/10 backdrop-blur-sm hover:bg-white/20"
+              size={"lg"}
+            >
+              <Plus className="mr-2 h-5 w-5" />
+              Buy Credits
             </Button>
           </Link>
         </div>

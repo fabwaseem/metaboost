@@ -32,34 +32,32 @@ const UserDetailsUI = ({ user }: { user: UserState }) => {
   };
 
   return (
-    <div className="mt-5 space-y-4 rounded-xl bg-white p-6 shadow-lg dark:bg-gray-800">
-      <h2 className="mb-4 text-2xl font-semibold text-gray-800 dark:text-white">
-        Usage Details
-      </h2>
+    <div className="mt-5 space-y-4 rounded-xl bg-card/50 p-6 shadow-lg">
+      <h2 className="mb-4 text-2xl font-semibold text-white">Usage Details</h2>
       <div className="space-y-4">
         <div className="flex items-center space-x-3">
           <Shield className="h-6 w-6 text-primary" />
-          <p className="text-lg text-gray-700 dark:text-gray-300">
+          <p className="text-lg text-gray-300">
             <span className="font-medium">Own API:</span> {getApiStatus()}
           </p>
         </div>
         <div className="flex items-center space-x-3">
           <Eye className="h-6 w-6 text-green-500" />
-          <p className="text-lg text-gray-700 dark:text-gray-300">
+          <p className="text-lg text-gray-300">
             <span className="font-medium">Vision:</span>{" "}
             {user.data?.useAiVision ? "Enabled" : "Disabled"}
           </p>
         </div>
         <div className="flex items-center space-x-3">
           <CreditCard className="h-6 w-6 text-secondary" />
-          <p className="text-lg text-gray-700 dark:text-gray-300">
+          <p className="text-lg text-gray-300">
             <span className="font-medium">Credits:</span> {getCredits()}/image
           </p>
         </div>
         {!user.data?.useAiVision && (
           <div className="flex items-center space-x-3">
             <Info className="h-4 w-4 text-gray-500" />
-            <p className="text-sm text-gray-700 dark:text-gray-300">
+            <p className="text-sm text-gray-300">
               Without vision, filename will be used to generate metadata.
             </p>
           </div>

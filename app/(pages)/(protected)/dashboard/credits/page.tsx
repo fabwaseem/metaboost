@@ -184,21 +184,21 @@ const CreditPackage: React.FC<CreditPackageProps> = ({
         : CREDITS_PER_FILE_WITH_USER_VISION_API),
   );
   return (
-    <Card className="flex w-full flex-col rounded-3xl lg:h-[600px]">
+    <Card className="flex w-full flex-col rounded-3xl bg-white/10 lg:h-[600px]">
       <CardHeader>
-        <CardTitle>{credits.toLocaleString()} Credits</CardTitle>
+        <CardTitle className="text-white">{credits.toLocaleString()} Credits</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <p className="mt-5 text-5xl font-semibold">
+      <CardContent className="text-white">
+        <p className="mt-5 text-5xl font-semibold text-white">
           ${price.toFixed(2)}
           {discount > 0 && (
-            <span className="ml-2 text-2xl text-gray-500 line-through">
+            <span className="ml-2 text-2xl text-white/80 line-through">
               ${price + discount}
             </span>
           )}
         </p>
-        <div className="mt-9 flex items-center gap-2">
+        <div className="mt-9 flex items-center gap-2 ">
           <CheckCheck size={18} className="text-green-500" />
           <span className="block text-lg">~{value} images</span>
         </div>
@@ -340,12 +340,14 @@ const CustomPackage: React.FC<CustomPackageProps> = ({ onSelect, section }) => {
   }, [section]);
 
   return (
-    <Card className="flex w-full flex-col rounded-3xl lg:h-[600px]">
+    <Card className="flex w-full flex-col rounded-3xl bg-white/10 lg:h-[600px]">
       <CardHeader>
-        <CardTitle>Custom Package</CardTitle>
-        <CardDescription>Choose your own amount</CardDescription>
+        <CardTitle className="text-white">Custom Package</CardTitle>
+        <CardDescription className="text-white/80">
+          Choose your own amount
+        </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="text-white">
         <TabSwitch
           options={[
             { label: "Credits", value: "credits" },
@@ -435,7 +437,7 @@ const BuyCreditsPage: React.FC = () => {
   return (
     <div className="container mx-auto px-4">
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="mb-4 text-5xl font-semibold">Buy Credits</h1>
+        <h1 className="mb-4 text-5xl font-semibold text-white">Buy Credits</h1>
         {!selectedPackage && (
           <TabSwitch
             options={[
@@ -466,13 +468,13 @@ const BuyCreditsPage: React.FC = () => {
         </div>
       ) : (
         <div className="mx-auto max-w-2xl">
-          <h2 className="mb-4 text-2xl font-semibold">
+          <h2 className="mb-4 text-2xl font-semibold text-white">
             Selected Package: {selectedPackage.credits.toLocaleString()} Credits
             for ${selectedPackage.price}
           </h2>
           {!paymentMethod ? (
             <div className="mx-auto mt-20 flex min-h-96 flex-col justify-center gap-3">
-              <h3 className="mb-5 text-4xl">Select Payment Method</h3>
+              <h3 className="mb-5 text-4xl text-white">Select Payment Method</h3>
               <Button
                 onClick={() => setPaymentMethod("paypal")}
                 size="lg"
