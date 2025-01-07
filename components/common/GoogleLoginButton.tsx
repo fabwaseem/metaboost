@@ -28,7 +28,9 @@ const GoogleLoginButton = () => {
                 className="transition-transform duration-300 group-hover:scale-110"
               />
             </motion.div>
-            <span className="text-sm font-medium">Continue with Google</span>
+            <span className="text-sm font-medium text-white">
+              Continue with Google
+            </span>
           </div>
 
           {/* Animated gradient background */}

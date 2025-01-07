@@ -6,11 +6,15 @@ import GradientButton from "../ui/GradientButton";
 const plans = [
   {
     name: "Starter",
-    price: "Free",
-    description: "Perfect for trying out MetaBoost",
+    price: "20,000",
+    unit: "credits",
+    cost: "$" + (20000 * 0.0002).toFixed(2),
+    description: "Perfect for getting started with MetaBoost",
     features: [
-      "Process up to 50 images/month",
-      "Basic AI metadata generation",
+      "~2,000 images with our API",
+      "~400 images with Vision API",
+      "No API key needed",
+      "Fast Processing",
       "CSV export format",
       "Standard support",
     ],
@@ -20,14 +24,16 @@ const plans = [
   },
   {
     name: "Pro",
-    price: "$19",
-    period: "/month",
+    price: "50,000",
+    unit: "credits",
+    cost: "$" + (50000 * 0.0002).toFixed(2),
     description: "Best for professional creators",
     features: [
-      "Process up to 1000 images/month",
-      "Advanced AI with market trends",
+      "~5,000 images with our API",
+      "~1,000 images with Vision API",
+      "No API key needed",
+      "Fast Processing",
       "All export formats",
-      "Custom templates",
       "Priority support",
       "Bulk processing",
     ],
@@ -36,18 +42,17 @@ const plans = [
     popular: true,
   },
   {
-    name: "Enterprise",
-    price: "$49",
-    period: "/month",
+    name: "Custom",
+    price: "Custom",
     description: "For high-volume creators & teams",
     features: [
-      "Unlimited image processing",
-      "Advanced AI with market trends",
-      "Custom export formats",
-      "Team collaboration",
-      "API access",
-      "Dedicated support",
-      "Custom integrations",
+      "Custom credit amount",
+      "Use your own API key option",
+      "~3x more images with own API",
+      "Vision API support",
+      "All export formats",
+      "Priority support",
+      "Bulk processing",
     ],
     gradient: "from-purple-500/20 to-pink-500/20",
     buttonGradient: "from-purple-500 to-pink-500",
@@ -118,7 +123,7 @@ const Pricing = () => {
             viewport={{ once: true }}
             className="bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl"
           >
-            Simple, transparent pricing
+            Simple, credit-based pricing
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -127,8 +132,8 @@ const Pricing = () => {
             viewport={{ once: true }}
             className="mt-6 text-lg leading-8 text-zinc-400"
           >
-            Choose the perfect plan for your content creation needs. No hidden
-            fees, cancel anytime.
+            Purchase credits once and use them anytime. No subscriptions, no
+            hidden fees.
           </motion.p>
         </div>
 
@@ -169,16 +174,17 @@ const Pricing = () => {
                 <h3 className="text-xl font-semibold text-white">
                   {plan.name}
                 </h3>
-                <div className="mt-6 flex items-baseline">
+                <div className="mt-6 flex items-baseline gap-2">
                   <span className="text-4xl font-bold text-white">
                     {plan.price}
                   </span>
-                  {plan.period && (
-                    <span className="ml-1 text-sm text-zinc-400">
-                      {plan.period}
-                    </span>
+                  {plan.unit && (
+                    <span className="text-lg text-zinc-400">{plan.unit}</span>
                   )}
                 </div>
+                {plan.cost && (
+                  <div className="mt-1 text-zinc-400">{plan.cost}</div>
+                )}
                 <p className="mt-4 text-zinc-400">{plan.description}</p>
 
                 {/* Features */}
@@ -208,10 +214,10 @@ const Pricing = () => {
                   <GradientButton
                     size="lg"
                     isLink
-                    href="/login"
+                    href="/dashboard/credits"
                     className="w-full"
                   >
-                    Get Started
+                    Get Credits
                   </GradientButton>
                 </div>
 

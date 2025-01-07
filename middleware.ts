@@ -1,7 +1,15 @@
 import { auth } from "@/auth";
 
 export const LOGIN = "/login";
-export const PUBLIC_ROUTES = ["/", "/login", "/maintenance"];
+export const PUBLIC_ROUTES = [
+  "/",
+  "/login",
+  "/maintenance",
+  "/privacy",
+  "/terms",
+  "/cookies",
+  "/about",
+];
 
 export default auth((req) => {
   const { nextUrl } = req;

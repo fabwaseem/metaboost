@@ -7,32 +7,38 @@ const faqs = [
   {
     question: "How does MetaBoost's AI tagging work?",
     answer:
-      "MetaBoost uses advanced AI algorithms to analyze your images and generate relevant tags. Our system learns from millions of successful stock photos to suggest metadata that increases visibility and sales potential. It considers visual elements, market trends, and buyer behavior to optimize your content's discoverability.",
+      "MetaBoost uses advanced AI algorithms, including Vision API, to analyze your images and generate relevant tags. Our system learns from millions of successful stock photos to suggest metadata that increases visibility and sales potential. You can choose between using our API for faster processing or your own API key for more cost-effective processing.",
   },
   {
-    question: "Can I process multiple images at once?",
+    question: "How do credits work?",
     answer:
-      "Yes! Our batch processing feature allows you to handle multiple images simultaneously. Pro users can process up to 1000 images per month, while Enterprise users get unlimited processing. The system maintains consistent quality across all images while saving you hours of manual work.",
+      "Credits are our payment system - you purchase them once and use them anytime. With our API, each image costs 10 credits for standard processing and 50 credits for Vision API processing. If you use your own API key, the costs are reduced to 3 credits for standard processing and 5 credits for Vision API, allowing you to process approximately 3 times more images.",
   },
   {
     question: "What file formats are supported?",
     answer:
-      "MetaBoost supports all major image formats including JPEG, PNG, TIFF, and RAW files. Pro and Enterprise plans also support additional formats and allow you to export metadata in various formats compatible with major stock photo platforms.",
+      "MetaBoost supports all major image formats including JPEG, PNG, TIFF, and RAW files. You can export metadata in various formats, with CSV being the standard format for all users. Additional export formats are available in Pro and Custom packages.",
   },
   {
     question: "How accurate is the AI metadata generation?",
     answer:
-      "Our AI system maintains a 95%+ accuracy rate for metadata generation. It's continuously trained on successful stock photos and market data to ensure high-quality, relevant tags that improve your content's visibility and sales potential.",
+      "Our AI system maintains high accuracy by using state-of-the-art models including Vision API for enhanced image understanding. The system is optimized for stock photography metadata, ensuring relevant tags that improve your content's visibility and sales potential.",
   },
   {
     question: "Can I customize the generated metadata?",
     answer:
-      "Absolutely! While our AI provides optimized suggestions, you maintain full control. You can edit, add, or remove any tags, and create custom templates for consistent branding across your portfolio. Pro and Enterprise users can also save custom presets for different types of content.",
+      "Yes! While our AI provides optimized suggestions, you maintain full control. You can edit, add, or remove any tags before finalizing. The system works with both our API and your own API key, giving you flexibility in how you process your images.",
   },
   {
-    question: "Is there a limit to how many images I can process?",
+    question:
+      "What's the difference between standard and Vision API processing?",
     answer:
-      "Free accounts can process up to 50 images per month. Pro accounts get 1000 images per month, and Enterprise accounts have unlimited processing. All plans include our full AI capabilities, with higher tiers offering additional features and priority processing.",
+      "Standard processing uses base AI models for metadata generation, while Vision API processing utilizes advanced computer vision capabilities for more detailed and accurate analysis. Vision API costs more credits but provides enhanced recognition of objects, scenes, and contexts in your images.",
+  },
+  {
+    question: "Can I process multiple images at once?",
+    answer:
+      "Yes! Our bulk processing feature allows you to handle multiple images simultaneously. The number of images you can process depends on your available credits. For example, with 20,000 credits, you can process around 2,000 images with standard processing or 400 images with Vision API.",
   },
 ];
 
@@ -101,8 +107,8 @@ const FAQs = () => {
             viewport={{ once: true }}
             className="mt-6 text-lg leading-8 text-zinc-400"
           >
-            Find answers to common questions about MetaBoost and how it can help
-            optimize your content
+            Learn more about our credit-based system and how MetaBoost can
+            enhance your content
           </motion.p>
         </div>
 

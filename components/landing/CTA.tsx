@@ -3,32 +3,70 @@
 import { motion, useInView } from "framer-motion";
 import Link from "next/link";
 import GradientButton from "@/components/ui/GradientButton";
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
+
+interface Stats {
+  activeUsers: number;
+  filesProcessed: number;
+  supportedPlatforms: number;
+}
 
 const CTA = () => {
   const statsRef = useRef(null);
   const isInView = useInView(statsRef, { once: true });
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const stats = [
-    {
-      value: "10K+",
-      label: "Active Users",
-      gradient: "from-[#4355ff] to-[#ff3d79]",
-      delay: 0,
-    },
-    {
-      value: "1M+",
-      label: "Files Processed",
-      gradient: "from-[#ff3d79] to-[#4355ff]",
-      delay: 0.1,
-    },
-    {
-      value: "6",
-      label: "Supported Platforms",
-      gradient: "from-[#4355ff] to-[#ff3d79]",
-      delay: 0.2,
-    },
-  ];
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch("/api/stats");
+        const data = await response.json();
+        if (data.success) {
+          setStats(data.stats);
+        }
+      } catch (error) {
+        console.error("Error fetching stats:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  const formatNumber = (num: number) => {
+    if (num >= 1000000) {
+      return (num / 1000000).toFixed(1) + "M+";
+    }
+    if (num >= 1000) {
+      return (num / 1000).toFixed(1) + "K+";
+    }
+    return num + "+";
+  };
+
+  const statItems = stats
+    ? [
+        {
+          value: formatNumber(stats.activeUsers),
+          label: "Active Users",
+          gradient: "from-[#4355ff] to-[#ff3d79]",
+          delay: 0,
+        },
+        {
+          value: formatNumber(stats.filesProcessed),
+          label: "Files Processed",
+          gradient: "from-[#ff3d79] to-[#4355ff]",
+          delay: 0.1,
+        },
+        {
+          value: stats.supportedPlatforms.toString(),
+          label: "Supported Platforms",
+          gradient: "from-[#4355ff] to-[#ff3d79]",
+          delay: 0.2,
+        },
+      ]
+    : [];
 
   return (
     <section className="relative overflow-hidden bg-[#030014] py-24 sm:py-32">
@@ -99,10 +137,10 @@ const CTA = () => {
             transition={{ duration: 0.5 }}
             className="bg-gradient-to-r from-white to-zinc-300 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl"
           >
-            Ready to transform your{" "}
+            Transform your{" "}
             <span className="relative">
               <span className="bg-gradient-to-r from-[#4355ff] to-[#ff3d79] bg-clip-text">
-                content workflow
+                metadata workflow
               </span>
               <motion.span
                 className="absolute -bottom-2 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-[#4355ff] to-[#ff3d79]"
@@ -112,7 +150,6 @@ const CTA = () => {
                 transition={{ duration: 0.8, delay: 0.2 }}
               />
             </span>
-            ?
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -122,8 +159,8 @@ const CTA = () => {
             className="mt-6 text-lg leading-8 text-zinc-400"
           >
             Join thousands of content creators who are maximizing their earnings
-            with our powerful AI-driven metadata tools. Start your journey
-            today.
+            with our powerful AI-driven metadata tools. Start with{" "}
+            <span className="text-white">20,000 credits</span> today.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -138,7 +175,7 @@ const CTA = () => {
               href="/auth/register"
               className="group relative overflow-hidden"
             >
-              <span className="relative z-10">Get Started Free</span>
+              <span className="relative z-10">Get Started Now</span>
               <motion.div
                 className="absolute inset-0 -z-10 bg-gradient-to-r from-[#4355ff] to-[#ff3d79] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                 initial={false}
@@ -177,47 +214,48 @@ const CTA = () => {
           transition={{ duration: 0.5, delay: 0.3 }}
           className="mx-auto mt-16 grid max-w-lg grid-cols-1 gap-8 sm:max-w-xl sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-3"
         >
-          {stats.map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : {}}
-              transition={{
-                duration: 0.5,
-                delay: stat.delay + 0.3,
-                ease: "easeOut",
-              }}
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:shadow-lg"
-            >
-              <motion.dt
-                initial={{ opacity: 0, y: 10 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: stat.delay + 0.4 }}
-                className="text-base leading-7 text-zinc-400"
-              >
-                {stat.label}
-              </motion.dt>
-              <motion.dd
-                initial={{ opacity: 0, y: -10 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: stat.delay + 0.5 }}
-                className={`bg-gradient-to-r ${stat.gradient} bg-clip-text text-3xl font-bold tracking-tight text-transparent`}
-              >
-                {stat.value}
-              </motion.dd>
-              {/* Enhanced hover gradient effect */}
+          {!loading &&
+            statItems.map((stat, index) => (
               <motion.div
-                initial={false}
-                animate={{ opacity: [0, 0.15, 0] }}
+                key={stat.label}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={isInView ? { opacity: 1, scale: 1 } : {}}
                 transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
+                  duration: 0.5,
+                  delay: stat.delay + 0.3,
+                  ease: "easeOut",
                 }}
-                className="absolute inset-0 -z-10 bg-gradient-to-br from-[#4355ff]/20 via-transparent to-[#ff3d79]/20 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-              />
-            </motion.div>
-          ))}
+                className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:shadow-lg"
+              >
+                <motion.dt
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.5, delay: stat.delay + 0.4 }}
+                  className="text-base leading-7 text-zinc-400"
+                >
+                  {stat.label}
+                </motion.dt>
+                <motion.dd
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.5, delay: stat.delay + 0.5 }}
+                  className={`bg-gradient-to-r ${stat.gradient} bg-clip-text text-3xl font-bold tracking-tight text-transparent`}
+                >
+                  {stat.value}
+                </motion.dd>
+                {/* Enhanced hover gradient effect */}
+                <motion.div
+                  initial={false}
+                  animate={{ opacity: [0, 0.15, 0] }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="absolute inset-0 -z-10 bg-gradient-to-br from-[#4355ff]/20 via-transparent to-[#ff3d79]/20 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                />
+              </motion.div>
+            ))}
         </motion.div>
       </div>
     </section>

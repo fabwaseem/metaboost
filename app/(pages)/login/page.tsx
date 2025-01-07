@@ -127,7 +127,7 @@ const LoginPage = () => {
           >
             By signing in, you agree to our{" "}
             <Link
-              href="#"
+              href="/terms"
               className="relative inline-block text-white transition-colors hover:text-[#4355ff]"
             >
               <span className="relative">
@@ -137,7 +137,7 @@ const LoginPage = () => {
             </Link>{" "}
             and{" "}
             <Link
-              href="#"
+              href="/privacy"
               className="relative inline-block text-white transition-colors hover:text-[#4355ff]"
             >
               <span className="relative">
