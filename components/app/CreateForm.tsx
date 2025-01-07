@@ -12,6 +12,9 @@ import { Button } from "../ui/button";
 import FileMetadata from "./FileMetadataPreview";
 import Generators from "./Generators";
 import Uploader from "./Uploader";
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Download, Loader2, Plus } from "lucide-react";
+import { Progress } from "../ui/progress";
 
 const CreateForm = () => {
   const dispatch = useAppDispatch();
@@ -145,64 +148,94 @@ const CreateForm = () => {
   };
 
   return (
-    <div className="mt-5 flex flex-1 flex-col">
+    <div className="relative flex min-h-[calc(100vh-200px)] flex-col">
       <div className="flex-1">
         {currentStep === 1 && (
-          <Generators postData={postData} setPostData={setPostData} />
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+          >
+            <Generators postData={postData} setPostData={setPostData} />
+          </motion.div>
         )}
 
         {currentStep === 2 && (
-          <Uploader postData={postData} setPostData={setPostData} />
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+          >
+            <Uploader postData={postData} setPostData={setPostData} />
+          </motion.div>
         )}
 
         {currentStep === 3 && (
-          <>
-            <p className="text-lg font-medium text-muted-foreground">
-              {completed
-                ? `Processing completed, you can download the files now`
-                : `Processing  ${progress.total} files ...`}
-              <br />
-            </p>
-            <div className="mt-8 space-y-6">
-              {/* <div className="rounded-lg bg-white p-6 shadow">
-                <div className="flex items-center justify-between">
-                  <h3 className="mb-4 text-lg font-semibold">Progress</h3>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-8"
+          >
+            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#4355ff]/10 via-transparent to-[#ff3d79]/10" />
+              <div className="relative">
+                <h2 className="text-xl font-semibold text-white">
+                  {completed
+                    ? "Processing Complete"
+                    : `Processing ${progress.total} Files`}
+                </h2>
+                <p className="mt-2 text-zinc-400">
+                  {completed
+                    ? "Your files are ready to download"
+                    : "Please wait while we process your files..."}
+                </p>
 
-                  <div className="mb-2 flex justify-between text-sm">
-                    {progress.processed > 0
-                      ? Math.floor((progress.processed / progress.total) * 100)
-                      : 0}
-                    %
+                <div className="mt-6 space-y-4">
+                  <div className="flex items-center justify-between text-sm text-zinc-400">
+                    <span>Progress</span>
+                    <span>
+                      {progress.processed > 0
+                        ? Math.floor(
+                            (progress.processed / progress.total) * 100,
+                          )
+                        : 0}
+                      %
+                    </span>
+                  </div>
+                  <Progress
+                    value={(progress.processed / progress.total) * 100}
+                    className="h-2 bg-white/10"
+                  />
+                  <div className="flex justify-between text-sm">
+                    <span className="text-zinc-400">
+                      Processed: {progress.processed}/{progress.total}
+                    </span>
+                    <span className="text-[#4355ff]">
+                      Success:{" "}
+                      {
+                        postData.files.filter(
+                          (f) => f.metadata?.status === true,
+                        ).length
+                      }
+                    </span>
+                    <span className="text-[#ff3d79]">
+                      Error:{" "}
+                      {
+                        postData.files.filter(
+                          (f) => f.metadata?.status === false,
+                        ).length
+                      }
+                    </span>
                   </div>
                 </div>
-                <Progress
-                  value={(progress.processed / progress.total) * 100}
-                  className="mb-2"
-                />
-                <div className="flex justify-between text-sm">
-                  <span>
-                    Processed: {progress.processed}/{progress.total}
-                  </span>
-                  <span className="text-green-500">
-                    Success:{" "}
-                    {
-                      postData.files.filter((f) => f.metadata?.status === true)
-                        .length
-                    }
-                  </span>
-                  <span className="text-red-500">
-                    Error:{" "}
-                    {
-                      postData.files.filter((f) => f.metadata?.status === false)
-                        .length
-                    }
-                  </span>
-                </div>
-              </div> */}
+              </div>
+            </div>
 
-              <div className="max-h-[calc(100vh-410px)] overflow-y-auto rounded-lg bg-white p-6 shadow">
-                <h3 className="mb-4 text-lg font-semibold">Files</h3>
-                <ul className="space-y-3">
+            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#4355ff]/10 via-transparent to-[#ff3d79]/10" />
+              <div className="relative max-h-[calc(100vh-450px)] overflow-y-auto p-6">
+                <h3 className="mb-6 text-xl font-semibold text-white">Files</h3>
+                <div className="space-y-4">
                   {postData.files.map((file, index) => (
                     <FileMetadata
                       key={index}
@@ -212,69 +245,95 @@ const CreateForm = () => {
                       generator={selectedGenerator as Generator}
                     />
                   ))}
-                </ul>
+                </div>
               </div>
             </div>
-          </>
+          </motion.div>
         )}
       </div>
 
-      <div className="fixed bottom-5 right-20 flex items-center justify-end gap-5 rounded-xl bg-gray-500/20 px-10 py-2">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="sticky bottom-5 mt-8 flex items-center justify-end gap-3 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm"
+      >
         {currentStep > 1 && currentStep < 3 && (
           <Button
             onClick={() => setCurrentStep(currentStep - 1)}
-            size={"lg"}
-            variant={"secondary"}
+            size="lg"
+            variant="outline"
+            className="border-white/10 bg-white/5 text-white hover:bg-white/10"
           >
+            <ArrowLeft className="mr-2 h-4 w-4" />
             Back
           </Button>
         )}
 
-        {currentStep < 2 && currentStep < 3 && (
-          <Button onClick={() => setCurrentStep(currentStep + 1)} size={"lg"}>
+        {currentStep < 2 && (
+          <Button
+            onClick={() => setCurrentStep(currentStep + 1)}
+            size="lg"
+            className="bg-gradient-to-r from-[#4355ff] to-[#ff3d79] hover:from-[#4355ff]/90 hover:to-[#ff3d79]/90"
+          >
             Next
+            <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         )}
 
         {currentStep === 2 && (
           <Button
-            size={"lg"}
+            size="lg"
             disabled={postData.files.length === 0}
             onClick={handleGenerate}
+            className="bg-gradient-to-r from-[#4355ff] to-[#ff3d79] hover:from-[#4355ff]/90 hover:to-[#ff3d79]/90"
           >
-            Generate
+            {isGenerating ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                Generate
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </>
+            )}
           </Button>
         )}
+
         {currentStep === 3 && (
           <>
             <Button
               onClick={() => {
                 setCurrentStep(1);
-                setPostData((prev) => {
-                  return {
-                    ...prev,
-                    files: [],
-                  };
-                });
+                setPostData((prev) => ({
+                  ...prev,
+                  files: [],
+                }));
                 setCompleted(false);
               }}
-              size={"lg"}
-              variant={"secondary"}
+              size="lg"
+              variant="outline"
+              className="border-white/10 bg-white/5 text-white hover:bg-white/10"
             >
+              <Plus className="mr-2 h-4 w-4" />
               Generate More
             </Button>
             <Button
-              size={"lg"}
+              size="lg"
               disabled={
                 postData.files.length === 0 || isGenerating || !completed
               }
               onClick={startDownload}
+              className="bg-gradient-to-r from-[#4355ff] to-[#ff3d79] hover:from-[#4355ff]/90 hover:to-[#ff3d79]/90"
             >
+              <Download className="mr-2 h-4 w-4" />
               Download
             </Button>
           </>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 };

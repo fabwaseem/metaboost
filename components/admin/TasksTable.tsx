@@ -11,7 +11,7 @@ import { Task, User } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { apiCall } from "@/lib/api";
-import { DownloadCloud, Trash } from "lucide-react";
+import { DownloadCloud, Trash, Loader2 } from "lucide-react";
 import { handleDownload } from "@/lib/utils";
 import { generators } from "@/config/app";
 import { Generator } from "@/types";
@@ -202,81 +202,128 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
   });
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex min-h-[400px] items-center justify-center rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm">
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative h-12 w-12">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#4355ff] to-[#ff3d79] opacity-20 blur-lg" />
+            <div className="h-12 w-12 animate-spin rounded-full border-2 border-white/20 border-t-white"></div>
+          </div>
+          <p className="text-sm text-white/60">Loading tasks...</p>
+        </div>
+      </div>
+    );
   }
 
   if (isError) {
-    return <div>Error loading tasks</div>;
+    return (
+      <div className="flex min-h-[400px] items-center justify-center rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm">
+        <div className="text-center">
+          <p className="text-lg font-medium text-white">Error loading tasks</p>
+          <p className="mt-2 text-sm text-white/60">Please try again later</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-4">
-      <table className="min-w-full divide-y divide-white/10">
-        <thead className="bg-white/10">
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <th
-                  key={header.id}
-                  className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-white/80"
+    <div className="relative space-y-4 rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#4355ff]/10 via-transparent to-[#ff3d79]/10" />
+
+      <div className="relative">
+        <div className="scrollbar-none overflow-x-auto">
+          <table className="min-w-full divide-y divide-white/10">
+            <thead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <th
+                      key={header.id}
+                      className="whitespace-nowrap px-6 py-4 text-left text-sm font-medium text-white/60"
+                    >
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {table.getRowModel().rows.map((row) => (
+                <tr
+                  key={row.id}
+                  className="group transition-colors hover:bg-white/5"
                 >
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
+                  {row.getVisibleCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      className="whitespace-nowrap px-6 py-4 text-sm text-white"
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
                       )}
-                </th>
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody className="divide-y divide-white/10 bg-white/10">
-          {table.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="whitespace-nowrap px-6 py-4">
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="flex items-center justify-between">
-        <Button
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          Previous
-        </Button>
-        <span className="flex items-center gap-1">
-          <div>Page</div>
-          <strong>
-            {table.getState().pagination.pageIndex + 1} of{" "}
-            {table.getPageCount()}
-          </strong>
-        </span>
-        <Button
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
-        >
-          Next
-        </Button>
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-4">
+          <Button
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+            variant="secondary"
+            className="gap-2 border border-white/10 bg-white/5 text-white hover:bg-white/10"
+          >
+            Previous
+          </Button>
+          <span className="flex items-center gap-1 text-sm text-white/60">
+            <span>Page</span>
+            <span className="font-medium text-white">
+              {table.getState().pagination.pageIndex + 1}
+            </span>
+            <span>of</span>
+            <span className="font-medium text-white">
+              {table.getPageCount()}
+            </span>
+          </span>
+          <Button
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+            variant="secondary"
+            className="gap-2 border border-white/10 bg-white/5 text-white hover:bg-white/10"
+          >
+            Next
+          </Button>
+        </div>
       </div>
 
       <AlertDialog open={!!deletingId} onOpenChange={() => setDeletingId(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="border border-white/10 bg-white/5 backdrop-blur-sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-white">
+              Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-white/60">
               This action cannot be undone. This will permanently delete the
               task.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>
+            <AlertDialogCancel className="border border-white/10 bg-white/5 text-white hover:bg-white/10">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-[#ff3d79] text-white hover:bg-[#ff3d79]/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

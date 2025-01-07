@@ -107,7 +107,9 @@ const TermsOfService = () => {
                 We strive to maintain high availability but:
               </p>
               <ul className="mt-4 list-disc space-y-2 pl-5">
-                <li>Services are provided "as is" without warranties</li>
+                <li>
+                  Services are provided &quot;as is&quot; without warranties
+                </li>
                 <li>We may modify or discontinue features with notice</li>
                 <li>We are not liable for any indirect damages</li>
                 <li>

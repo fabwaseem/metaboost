@@ -4,7 +4,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -76,29 +76,35 @@ const FileMetadata = ({
   return (
     <li
       key={file.id}
-      className="group relative flex flex-col items-start gap-4 rounded-lg bg-gray-50 p-4 shadow-sm transition-all duration-300 hover:shadow-md md:flex-row md:items-center"
+      className="group relative flex flex-col items-start gap-4 rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm transition-all duration-300 hover:bg-white/10 md:flex-row md:items-center"
     >
-      <Image
-        src={file.url ? file.url : file.thumbnail}
-        alt={file.title}
-        width={200}
-        height={200}
-        className={cn(
-          "rounded-lg object-cover shadow-sm",
-          file.metadata.status ? "h-32 w-full md:w-32" : "h-16 w-full md:w-16",
-        )}
-      />
-      <div className="w-full flex-grow space-y-2 2xl:pr-20">
+      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#4355ff]/10 via-transparent to-[#ff3d79]/10" />
+      <div className="relative">
+        <Image
+          src={file.url ? file.url : file.thumbnail}
+          alt={file.title}
+          width={200}
+          height={200}
+          className={cn(
+            "rounded-xl object-cover shadow-sm transition-all duration-300",
+            file.metadata.status
+              ? "h-32 w-full md:w-32"
+              : "h-16 w-full md:w-16",
+          )}
+        />
+      </div>
+      <div className="relative w-full flex-grow space-y-3 2xl:pr-20">
         {file.metadata?.status === null ? (
-          <span className="block text-sm font-medium text-gray-700">
+          <div className="flex items-center gap-2 text-sm text-white/80">
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white/80" />
             Processing...
-          </span>
+          </div>
         ) : file.metadata?.status ? (
           <>
             {(file.metadata?.Title ||
               file.metadata?.["Image Name"] ||
               file.metadata?.Description) && (
-              <span className="line-clamp-1 block text-lg font-semibold text-gray-700">
+              <span className="line-clamp-1 block text-lg font-semibold text-white">
                 {truncateString(
                   file.metadata?.Title ||
                     file.metadata?.["Image Name"] ||
@@ -109,11 +115,11 @@ const FileMetadata = ({
               </span>
             )}
             {file.metadata?.Keywords && (
-              <div className="flex flex-wrap gap-1 text-2xs text-gray-500">
+              <div className="flex flex-wrap gap-2">
                 {file.metadata?.Keywords.map((keyword) => (
                   <span
                     key={keyword}
-                    className="rounded-full bg-secondary px-2 py-0.5 text-white"
+                    className="rounded-full bg-white/10 px-3 py-1 text-xs text-white backdrop-blur-sm"
                   >
                     {keyword}
                   </span>
@@ -122,22 +128,24 @@ const FileMetadata = ({
             )}
 
             {file.metadata?.Category && (
-              <div className="text-xs text-gray-500">
+              <div className="text-sm text-white/60">
                 Category:{" "}
-                {
-                  generator?.categories?.find(
-                    (c) => c.id === file.metadata?.Category,
-                  )?.name
-                }
+                <span className="text-white">
+                  {
+                    generator?.categories?.find(
+                      (c) => c.id === file.metadata?.Category,
+                    )?.name
+                  }
+                </span>
               </div>
             )}
             {file.metadata?.Categories && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium">Categories:</span>
+                <span className="text-sm text-white/60">Categories:</span>
                 {file.metadata?.Categories.map((cat) => (
                   <span
                     key={cat}
-                    className="rounded-full bg-secondary px-2 py-0.5 text-white"
+                    className="rounded-full bg-white/10 px-3 py-1 text-xs text-white backdrop-blur-sm"
                   >
                     {generator.categories?.find((c) => c.id === cat)?.name}
                   </span>
@@ -145,24 +153,26 @@ const FileMetadata = ({
               </div>
             )}
             {file.metadata?.Model && (
-              <div className="text-xs text-gray-500">
-                Model: {file.metadata?.Model}
+              <div className="text-sm text-white/60">
+                Model:{" "}
+                <span className="text-white">{file.metadata?.Model}</span>
               </div>
             )}
           </>
         ) : (
-          <span className="block text-sm font-medium text-red-500">
+          <div className="flex items-center gap-2 text-sm text-[#ff3d79]">
+            <X size={16} />
             Error processing file
-          </span>
+          </div>
         )}
       </div>
-      <div className="absolute right-4 top-4 flex gap-2">
+      <div className="relative flex gap-2">
         <Dialog>
           <DialogTrigger asChild>
             <Button
-              size="icon-sm"
+              size="icon"
               variant="secondary"
-              className="rounded-full"
+              className="rounded-full bg-white/10 hover:bg-white/20"
               aria-label="Edit file"
               onClick={() => {
                 setEditingKeywords(file.metadata.Keywords.join(", "));
@@ -172,21 +182,26 @@ const FileMetadata = ({
               <Edit size={16} />
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="bg-dark/95 max-w-2xl border border-white/10 backdrop-blur-xl">
             <DialogHeader>
-              <DialogTitle>Edit File Details</DialogTitle>
+              <DialogTitle className="text-xl font-bold text-white">
+                Edit File Details
+              </DialogTitle>
             </DialogHeader>
             {(file.metadata?.Title ||
               file.metadata?.["Image Name"] ||
               generator.csvRequirements.structure.includes("Title") ||
               generator.csvRequirements.structure.includes("Image Name")) && (
               <div>
-                <label className="mb-1 text-xs font-bold" htmlFor="title">
-                  Title:
+                <label
+                  className="mb-2 block text-sm font-medium text-white/60"
+                  htmlFor="title"
+                >
+                  Title
                 </label>
                 <Input
                   id="title"
-                  placeholder="Title"
+                  placeholder="Enter title"
                   value={
                     currentEditedFile.metadata?.Title ||
                     currentEditedFile.metadata?.["Image Name"] ||
@@ -203,39 +218,22 @@ const FileMetadata = ({
                       },
                     }));
                   }}
-                  // onChange={(e) => {
-                  //   setPostData((prevState) => ({
-                  //     ...prevState,
-                  //     files: prevState.files.map((f) =>
-                  //       f.id === file.id
-                  //         ? {
-                  //             ...f,
-                  //             metadata: {
-                  //               ...f.metadata,
-                  //               ...(file.metadata?.Title
-                  //                 ? { Title: e.target.value }
-                  //                 : {
-                  //                     "Image Name":
-                  //                       file.metadata?.["Image Name"],
-                  //                   }),
-                  //             },
-                  //           }
-                  //         : f,
-                  //     ),
-                  //   }));
-                  // }}
+                  className="border-white/10 bg-white/5 text-white placeholder:text-white/40"
                 />
               </div>
             )}
             {(file.metadata?.Description ||
               generator.csvRequirements.structure.includes("Description")) && (
               <div>
-                <label className="mb-1 text-xs font-bold" htmlFor="description">
-                  Description:
+                <label
+                  className="mb-2 block text-sm font-medium text-white/60"
+                  htmlFor="description"
+                >
+                  Description
                 </label>
                 <Textarea
                   id="description"
-                  placeholder="Description"
+                  placeholder="Enter description"
                   value={currentEditedFile.metadata?.Description || ""}
                   onChange={(e) => {
                     setCurrentEditedFile((prevState) => ({
@@ -246,34 +244,22 @@ const FileMetadata = ({
                       },
                     }));
                   }}
-                  // onChange={(e) => {
-                  //   setPostData((prevState) => ({
-                  //     ...prevState,
-                  //     files: prevState.files.map((f) =>
-                  //       f.id === file.id
-                  //         ? {
-                  //             ...f,
-                  //             metadata: {
-                  //               ...f.metadata,
-                  //               Description: e.target.value,
-                  //             },
-                  //           }
-                  //         : f,
-                  //     ),
-                  //   }));
-                  // }}
+                  className="border-white/10 bg-white/5 text-white placeholder:text-white/40"
                 />
               </div>
             )}
             {(file.metadata?.Keywords ||
               generator.csvRequirements.structure.includes("Keywords")) && (
               <div>
-                <label className="mb-1 text-xs font-bold" htmlFor="keywords">
-                  Keywords:
+                <label
+                  className="mb-2 block text-sm font-medium text-white/60"
+                  htmlFor="keywords"
+                >
+                  Keywords
                 </label>
                 <Textarea
                   id="keywords"
-                  placeholder="Keywords"
+                  placeholder="Enter keywords separated by commas"
                   value={editingKeywords}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -288,32 +274,18 @@ const FileMetadata = ({
                       },
                     }));
                   }}
-                  // onChange={(e) => {
-                  //   const value = e.target.value;
-                  //   const keywords = value.split(",").map((k) => k.trim());
-                  //   setPostData((prevState) => ({
-                  //     ...prevState,
-                  //     files: prevState.files.map((f) =>
-                  //       f.id === file.id
-                  //         ? {
-                  //             ...f,
-                  //             metadata: {
-                  //               ...f.metadata,
-                  //               Keywords: keywords,
-                  //             },
-                  //           }
-                  //         : f,
-                  //     ),
-                  //   }));
-                  // }}
+                  className="border-white/10 bg-white/5 text-white placeholder:text-white/40"
                 />
               </div>
             )}
             {(file.metadata?.Category ||
               generator.csvRequirements.structure.includes("Category")) && (
               <div>
-                <label className="mb-1 text-xs font-bold" htmlFor="category">
-                  Category:
+                <label
+                  className="mb-2 block text-sm font-medium text-white/60"
+                  htmlFor="category"
+                >
+                  Category
                 </label>
                 <Select
                   defaultValue={
@@ -330,31 +302,16 @@ const FileMetadata = ({
                       },
                     }))
                   }
-                  // onValueChange={(value) => {
-                  //   setPostData((prevState) => ({
-                  //     ...prevState,
-                  //     files: prevState.files.map((f) =>
-                  //       f.id === file.id
-                  //         ? {
-                  //             ...f,
-                  //             metadata: {
-                  //               ...f.metadata,
-                  //               Category: parseInt(value),
-                  //             },
-                  //           }
-                  //         : f,
-                  //     ),
-                  //   }));
-                  // }}
                 >
-                  <SelectTrigger className="">
-                    <SelectValue placeholder="Category" />
+                  <SelectTrigger className="border-white/10 bg-white/5 text-white">
+                    <SelectValue placeholder="Select category" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="border-white/10 bg-black/90 text-white">
                     {generator?.categories?.map((category) => (
                       <SelectItem
                         key={category.id}
                         value={category.id.toString()}
+                        className="focus:bg-white/10 focus:text-white"
                       >
                         {category.name}
                       </SelectItem>
@@ -366,8 +323,11 @@ const FileMetadata = ({
             {(file.metadata?.Categories ||
               generator.csvRequirements.structure.includes("Categories")) && (
               <div>
-                <label className="mb-1 text-xs font-bold" htmlFor="categories">
-                  Categories:
+                <label
+                  className="mb-2 block text-sm font-medium text-white/60"
+                  htmlFor="categories"
+                >
+                  Categories
                 </label>
                 <MultiSelect
                   options={categoriesToOptions()}
@@ -387,32 +347,19 @@ const FileMetadata = ({
                       },
                     }))
                   }
-                  // onValueChange={(value) => {
-                  //   console.log(value);
-                  //   setPostData((prevState) => ({
-                  //     ...prevState,
-                  //     files: prevState.files.map((f) =>
-                  //       f.id === file.id
-                  //         ? {
-                  //             ...f,
-                  //             metadata: {
-                  //               ...f.metadata,
-                  //               Categories: value.map((v) => parseInt(v)),
-                  //             },
-                  //           }
-                  //         : f,
-                  //     ),
-                  //   }));
-                  // }}
                   variant="secondary"
+                  className="border-white/10 bg-white/5"
                 />
               </div>
             )}
             {(file.metadata?.Model ||
               generator.csvRequirements.structure.includes("Model")) && (
               <div>
-                <label className="mb-1 text-xs font-bold" htmlFor="category">
-                  Model:
+                <label
+                  className="mb-2 block text-sm font-medium text-white/60"
+                  htmlFor="model"
+                >
+                  Model
                 </label>
                 <Select
                   defaultValue={
@@ -429,29 +376,17 @@ const FileMetadata = ({
                       },
                     }))
                   }
-                  // onValueChange={(value) => {
-                  //   setPostData((prevState) => ({
-                  //     ...prevState,
-                  //     files: prevState.files.map((f) =>
-                  //       f.id === file.id
-                  //         ? {
-                  //             ...f,
-                  //             metadata: {
-                  //               ...f.metadata,
-                  //               Model: value,
-                  //             },
-                  //           }
-                  //         : f,
-                  //     ),
-                  //   }));
-                  // }}
                 >
-                  <SelectTrigger className="">
-                    <SelectValue placeholder="Model" />
+                  <SelectTrigger className="border-white/10 bg-white/5 text-white">
+                    <SelectValue placeholder="Select model" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="border-white/10 bg-black/90 text-white">
                     {generator?.models?.map((models) => (
-                      <SelectItem key={models} value={models}>
+                      <SelectItem
+                        key={models}
+                        value={models}
+                        className="focus:bg-white/10 focus:text-white"
+                      >
                         {models}
                       </SelectItem>
                     ))}
@@ -460,17 +395,21 @@ const FileMetadata = ({
               </div>
             )}
             <DialogClose asChild>
-              <Button size="lg" className="mt-4" onClick={handleSave}>
-                <Save size={16} />
-                Save
+              <Button
+                size="lg"
+                className="mt-4 w-full bg-gradient-to-r from-[#4355ff] to-[#ff3d79] hover:from-[#4355ff]/90 hover:to-[#ff3d79]/90"
+                onClick={handleSave}
+              >
+                <Save size={16} className="mr-2" />
+                Save Changes
               </Button>
             </DialogClose>
           </DialogContent>
         </Dialog>
         <Button
-          size="icon-sm"
+          size="icon"
           variant="destructive"
-          className="rounded-full"
+          className="rounded-full bg-[#ff3d79]/20 hover:bg-[#ff3d79]/30"
           aria-label="Delete file"
           onClick={() => deleteFile(file.id)}
         >

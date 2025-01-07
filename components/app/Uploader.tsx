@@ -90,73 +90,75 @@ const Uploader = ({ postData, setPostData }: UploaderProps) => {
     <>
       {/* fixed loader when processing */}
       {processing && (
-        <div className="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-white bg-opacity-90">
-          <div className="flex flex-col items-center gap-2">
-            <div className="relative h-10 w-10">
-              <div className="h-10 w-10 animate-spin rounded-full border-2 border-dashed border-primary"></div>
+        <div className="bg-dark/80 fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-4">
+            <div className="relative h-12 w-12">
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#4355ff] to-[#ff3d79] opacity-20 blur-lg" />
+              <div className="h-12 w-12 animate-spin rounded-full border-2 border-white/20 border-t-white"></div>
             </div>
-            <p>
+            <p className="text-white">
               Processing {current} of {total} files, please wait...
             </p>
           </div>
         </div>
       )}
-      <p className="text-lg font-medium text-muted-foreground">
+      <p className="text-lg font-medium text-white/60">
         Select all your files you want to generate
       </p>
       <div
         {...getRootProps()}
         className={cn(
-          "mx-auto mt-8 max-w-3xl cursor-pointer rounded-xl border-2 border-dashed text-center transition-all duration-300",
+          "mx-auto mt-8 max-w-3xl cursor-pointer rounded-xl border-2 border-dashed backdrop-blur-sm transition-all duration-300",
           isDragActive
-            ? "border-primary bg-primary/10"
-            : "hover:bg-dark border-gray-300 hover:border-primary/50",
+            ? "border-[#4355ff] bg-[#4355ff]/10"
+            : "border-white/20 hover:border-white/40 hover:bg-white/5",
           postData.files.length > 0 ? "mx-auto max-w-xl p-4" : "p-10",
         )}
       >
-        <input {...getInputProps()} />
-        {postData.files.length === 0 ? (
-          <>
-            <div className="mb-4 flex flex-wrap items-center justify-center gap-5">
-              {allowedFileTypes.map((fileType, index) => (
-                <div key={index} className="relative text-[#808e9b]">
-                  <File size={60} />
-                  <p
-                    className="absolute -left-3 top-1/2 -translate-y-1/2 rounded-md px-1 py-0.5 text-xs text-white"
-                    style={{
-                      backgroundColor: fileType.color,
-                    }}
-                  >
-                    {fileType.title}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <h3 className="text-xl font-medium text-white">
-              {isDragActive
-                ? "Drop the files here"
-                : "Drag and Drop Files Here"}{" "}
-              (max {MAX_FILES})
-            </h3>
-            <p className="mt-2 text-sm text-white/80">
-              or click to select files
+        <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#4355ff]/10 via-transparent to-[#ff3d79]/10" />
+        <div className="relative flex flex-col items-center justify-center gap-4">
+          <input {...getInputProps()} />
+          <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/10">
+            {isDragActive ? (
+              <Upload className="h-8 w-8 text-[#4355ff]" />
+            ) : (
+              <File className="h-8 w-8 text-white/60" />
+            )}
+          </div>
+          <div className="space-y-2 text-center">
+            <p className="text-sm text-white/60">
+              {isDragActive ? (
+                <span className="font-medium text-[#4355ff]">
+                  Drop your files here
+                </span>
+              ) : (
+                <>
+                  <span className="font-medium text-white">
+                    Drag and drop your files here
+                  </span>{" "}
+                  or click to browse
+                </>
+              )}
             </p>
-          </>
-        ) : (
-          <div className="flex items-center justify-center">
-            <Upload className="mr-2 h-6 w-6 text-white/80" />
-            <p className="text-sm text-white/80">
-              {postData.files.length} file(s) selected
+            <p className="text-xs text-white/40">
+              Supported formats:{" "}
+              {allowedFileTypes.map((type) => type.type).join(", ")}
+            </p>
+            <p className="text-xs text-white/40">
+              Maximum {MAX_FILES} files at a time
             </p>
           </div>
-        )}
-        <Button
-          size={postData.files.length > 0 ? "sm" : "lg"}
-          className={cn("mt-4", postData.files.length > 0 && "text-xs")}
-          onClick={() => {}}
-        >
-          {postData.files.length > 0 ? "Add More Files" : "Browse Files"}
-        </Button>
+          <Button
+            size={postData.files.length > 0 ? "sm" : "lg"}
+            className={cn(
+              "mt-4 bg-gradient-to-r from-[#4355ff] to-[#ff3d79] hover:from-[#4355ff]/90 hover:to-[#ff3d79]/90",
+              postData.files.length > 0 && "text-xs",
+            )}
+            onClick={() => {}}
+          >
+            {postData.files.length > 0 ? "Add More Files" : "Browse Files"}
+          </Button>
+        </div>
       </div>
       <FilesPreview postData={postData} setPostData={setPostData} />
     </>
