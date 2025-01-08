@@ -84,7 +84,7 @@ const Navbar = ({ session }: { session: any }) => {
                 {navigation.map((item) => (
                   <Link
                     key={item}
-                    href={`#${item.toLowerCase()}`}
+                    href={`/#${item.toLowerCase()}`}
                     className="group relative text-sm text-zinc-400"
                   >
                     <span className="relative block overflow-hidden py-1">
