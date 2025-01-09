@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 
 export async function GET(request: Request) {
 
-  
+
 
 
   const { searchParams } = new URL(request.url);
@@ -26,7 +26,6 @@ export async function GET(request: Request) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  console.log("feedbacks");
   try {
     const [feedbacks, total] = await Promise.all([
       prisma.feedback.findMany({
@@ -45,7 +44,6 @@ export async function GET(request: Request) {
       }),
       prisma.feedback.count({ where }),
     ]);
-console.log("feedbacks2");
     const formattedFeedbacks = feedbacks.map((feedback) => ({
       ...feedback,
       hasUserUpvoted: feedback.upvotes.length > 0,

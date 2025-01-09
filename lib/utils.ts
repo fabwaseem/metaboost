@@ -59,7 +59,6 @@ export async function checkApiKeyValidity(
       ),
       prompt: ` Reply with only  "hi"  `,
     });
-    console.log({ text });
     return { success: true, msg: "API key is valid" };
   } catch (error: any) {
     console.error("API key validation error:", error);
@@ -79,7 +78,7 @@ export const saveAs = (blob: Blob, filename: string) => {
 };
 
 export const formUrlQuery = (type: string, value: string | number) => {
-  console.log(`Filter changed: ${type} -> ${value}`);
+
 
   const newParams = new URLSearchParams(window.location.search);
   if (value === "all") {

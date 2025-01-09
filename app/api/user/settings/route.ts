@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   // Validate API keys if provided
   if (openAiApiKey) {
     const openAiCheck = await checkApiKeyValidity("OPENAI", openAiApiKey);
-    console.log("openAiCheck", openAiCheck);
+
     if (!openAiCheck.success) {
       return NextResponse.json(
         { success: false, msg: `OpenAi key error: ${openAiCheck.msg}` },

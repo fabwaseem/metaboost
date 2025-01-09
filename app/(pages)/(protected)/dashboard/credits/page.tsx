@@ -279,7 +279,6 @@ const CustomPackage: React.FC<CustomPackageProps> = ({ onSelect, section }) => {
         selectedTab,
         section === "our",
       );
-      console.log(data);
       setData(data);
     }
   };
@@ -342,7 +341,6 @@ const CustomPackage: React.FC<CustomPackageProps> = ({ onSelect, section }) => {
       selectedTab,
       section === "our",
     );
-    console.log(data);
     setData(data);
   }, [section]);
 

@@ -29,9 +29,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { apiCall } from "@/lib/api";
 import toast from "react-hot-toast";
-import { Trash, Loader2 } from "lucide-react";
+import { Trash, Loader2, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import FeedbackDetailsModal from "@/components/admin/FeedbackDetailsModal";
 
 type FeedbackWithUser = Feedback & { user: { name: string } };
 
@@ -61,6 +62,9 @@ export default function FeedbacksPage() {
 }
 
 function FeedbacksTable() {
+  const [selectedFeedback, setSelectedFeedback] =
+    useState<FeedbackWithUser | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
@@ -83,6 +87,11 @@ function FeedbacksTable() {
     }),
     [pageIndex, pageSize],
   );
+
+  const handleViewDetails = useCallback((feedback: FeedbackWithUser) => {
+    setSelectedFeedback(feedback);
+    setIsModalOpen(true);
+  }, []);
 
   const columns = useMemo<ColumnDef<FeedbackWithUser>[]>(
     () => [
@@ -120,14 +129,24 @@ function FeedbacksTable() {
         id: "actions",
         header: "Actions",
         cell: ({ row }) => (
-          <DeleteFeedbackButton
-            feedbackId={row.original.id}
-            onDelete={handleDelete}
-          />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 hover:bg-gray-700/50"
+              onClick={() => handleViewDetails(row.original)}
+            >
+              <Eye className="h-4 w-4 text-gray-400" />
+            </Button>
+            <DeleteFeedbackButton
+              feedbackId={row.original.id}
+              onDelete={handleDelete}
+            />
+          </div>
         ),
       },
     ],
-    [],
+    [handleViewDetails],
   );
 
   const table = useReactTable({
@@ -282,6 +301,12 @@ function FeedbacksTable() {
           </div>
         </div>
       </div>
+
+      <FeedbackDetailsModal
+        feedback={selectedFeedback}
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
+      />
     </div>
   );
 }

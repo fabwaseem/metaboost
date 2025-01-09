@@ -1,8 +1,8 @@
 datasource db {
   provider = "postgresql"
-  // url = env("DATABASE_URL")
-  url       = env("POSTGRES_PRISMA_URL")
-  directUrl = env("POSTGRES_URL_NON_POOLING")
+  url      = env("DATABASE_URL")
+  // url       = env("POSTGRES_PRISMA_URL")
+  // directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
 generator client {
@@ -244,9 +244,11 @@ model Comment {
 }
 
 model Settings {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(cuid())
+  pkrToUsdRate  Float    @default(0.0036)
+  rateUpdatedAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@map("settings")
 }

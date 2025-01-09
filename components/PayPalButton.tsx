@@ -30,7 +30,6 @@ const PayPalButton: React.FC<PayPalButtonProps> = ({  credits }) => {
 
   const onApprove = async (data: any, actions: any) => {
     try {
-      console.log(data);
       const response = await apiCall("POST", "/api/paypal/capture-order", {
         orderID: data.orderID,
         transactionId: transactionIdRef.current,

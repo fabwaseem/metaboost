@@ -1,6 +1,7 @@
 import React from "react";
 import prisma from "@/lib/prisma";
 import AdminDashboardClient from "@/components/admin/AdminDashboardClient";
+import { getPKRtoUSDRate } from "@/lib/exchange";
 
 async function getData() {
   // Get total users
@@ -9,15 +10,40 @@ async function getData() {
   // Get total tasks
   const taskCount = await prisma.task.count();
 
-  // Get total revenue
-  const totalRevenue = await prisma.transaction.aggregate({
-    _sum: {
-      amount: true,
-    },
+  // Get transactions and handle currency conversion
+  const transactions = await prisma.transaction.findMany({
     where: {
       status: "COMPLETED",
     },
+    select: {
+      amount: true,
+      currency: true,
+    },
   });
+
+  let totalRevenue = 0;
+
+  try {
+    // Get PKR to USD rate (cached if available)
+    const pkrToUsdRate = await getPKRtoUSDRate();
+
+    // Calculate total revenue in USD
+    totalRevenue = transactions.reduce((acc, transaction) => {
+      if (transaction.currency === "PKR") {
+        // Convert PKR to USD
+        return acc + transaction.amount * pkrToUsdRate;
+      }
+      // USD transactions
+      return acc + transaction.amount;
+    }, 0);
+  } catch (error) {
+    console.error("Error calculating revenue:", error);
+    // Fallback: Just sum up all transactions without conversion
+    totalRevenue = transactions.reduce(
+      (acc, transaction) => acc + transaction.amount,
+      0,
+    );
+  }
 
   // Get recent activity
   const [recentTasks, recentUsers, recentPayments] = await Promise.all([
@@ -89,7 +115,7 @@ async function getData() {
     stats: {
       users: userCount,
       tasks: taskCount,
-      revenue: totalRevenue._sum.amount || 0,
+      revenue: Math.round(totalRevenue * 100) / 100, // Round to 2 decimal places
     },
     recentActivity,
     generatorDistribution,

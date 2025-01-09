@@ -140,6 +140,21 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
         header: "Credits",
       },
       {
+        accessorKey: "useVision",
+        header: "Use Vision",
+        cell: ({ row }) => (
+          <Badge
+            variant={
+              row.original.useVision
+                ? "success"
+                : "destructive"
+            }
+          >
+            {row.original.useVision ? "Yes" : "No"}
+          </Badge>
+        ),
+      },
+      {
         accessorKey: "createdAt",
         header: "Created At",
         cell: ({ row }) => new Date(row.original.createdAt).toLocaleString(),
