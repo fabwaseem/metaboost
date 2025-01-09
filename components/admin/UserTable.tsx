@@ -51,14 +51,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { apiCall } from "@/lib/api";
 import { useDebounce } from "use-debounce";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 type UserWithCredits = User & { credits: { balance: number } | null };
 
 const RoleBadge: React.FC<{ role: Role }> = ({ role }) => {
   const colorMap: Record<Role, string> = {
-    USER: "bg-blue-100 text-blue-800",
-    ADMIN: "bg-green-100 text-green-800",
-    SUPERADMIN: "bg-purple-100 text-purple-800",
+    USER: "bg-blue-500/20 text-blue-400",
+    ADMIN: "bg-green-500/20 text-green-400",
+    SUPERADMIN: "bg-purple-500/20 text-purple-400",
   };
 
   return (
@@ -76,6 +77,60 @@ const transactionSchema = z.object({
   creditAmount: z.number().int().positive(),
   paymentMethod: z.string().min(1),
 });
+
+interface UseUserDataOptions {
+  pageIndex: number;
+  pageSize: number;
+  searchTerm: string;
+}
+
+interface UseUserDataResult {
+  data: {
+    users: UserWithCredits[];
+    pageCount: number;
+  } | null;
+  isLoading: boolean;
+  isError: boolean;
+  refetch: () => Promise<void>;
+}
+
+function useUserData({
+  pageIndex,
+  pageSize,
+  searchTerm,
+}: UseUserDataOptions): UseUserDataResult {
+  const [data, setData] = useState<{
+    users: UserWithCredits[];
+    pageCount: number;
+  } | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
+
+  const fetchData = React.useCallback(async () => {
+    setIsLoading(true);
+    setIsError(false);
+    try {
+      const response = await fetch(
+        `/api/users?page=${pageIndex + 1}&limit=${pageSize}&search=${encodeURIComponent(searchTerm)}`,
+      );
+      if (!response.ok) {
+        throw new Error("Failed to fetch users");
+      }
+      const result = await response.json();
+      setData(result);
+    } catch (error) {
+      setIsError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [pageIndex, pageSize, searchTerm]);
+
+  React.useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return { data, isLoading, isError, refetch: fetchData };
+}
 
 export default function UserTable() {
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
@@ -267,19 +322,34 @@ export default function UserTable() {
     {
       accessorKey: "name",
       header: "Name",
+      cell: ({ row }) => (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+          <div className="font-medium text-white">
+            {row.getValue("name") || "Anonymous"}
+          </div>
+          <div className="text-sm text-gray-400 sm:hidden">
+            {row.getValue("email")}
+          </div>
+        </div>
+      ),
     },
     {
       accessorKey: "email",
       header: "Email",
+      cell: ({ row }) => (
+        <div className="hidden text-gray-400 sm:block">
+          {row.getValue("email")}
+        </div>
+      ),
     },
     {
       accessorKey: "role",
       header: "Role",
       cell: ({ row }) => (
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           <RoleBadge role={row.original.role} />
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() =>
               setEditingRole({
@@ -287,8 +357,9 @@ export default function UserTable() {
                 role: row.original.role,
               })
             }
+            className="hidden h-8 w-8 p-0 hover:bg-gray-700/50 sm:flex"
           >
-            <Edit2 className="h-4 w-4" />
+            <Edit2 className="h-4 w-4 text-gray-400" />
           </Button>
         </div>
       ),
@@ -297,43 +368,51 @@ export default function UserTable() {
       accessorKey: "credits.balance",
       header: "Credits",
       cell: ({ row }) => (
-        <div className="flex items-center space-x-2">
-          <span>{row.original.credits?.balance || 0}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleEditCredits(row.original)}
-          >
-            <CreditCard className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleTransaction(row.original.id)}
-          >
-            <CreditCard className="h-4 w-4" />
-          </Button>
+        <div className="flex items-center gap-2">
+          <span className="font-medium text-white">
+            {row.original.credits?.balance || 0}
+          </span>
+          <div className="flex gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleEditCredits(row.original)}
+              className="h-8 w-8 p-0 hover:bg-gray-700/50"
+            >
+              <CreditCard className="h-4 w-4 text-gray-400" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleTransaction(row.original.id)}
+              className="hidden h-8 w-8 p-0 hover:bg-gray-700/50 sm:flex"
+            >
+              <CreditCard className="h-4 w-4 text-gray-400" />
+            </Button>
+          </div>
         </div>
       ),
     },
     {
       id: "actions",
-      header: "Actions",
+      header: "",
       cell: ({ row }) => (
-        <div className="flex space-x-2">
+        <div className="flex items-center justify-end gap-1">
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() => handleEdit(row.original)}
+            className="h-8 w-8 p-0 hover:bg-gray-700/50"
           >
-            <Edit2 className="h-4 w-4" />
+            <Edit2 className="h-4 w-4 text-gray-400" />
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() => handleDelete(row.original.id)}
+            className="h-8 w-8 p-0 hover:bg-gray-700/50"
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-4 w-4 text-red-400" />
           </Button>
         </div>
       ),
@@ -370,53 +449,73 @@ export default function UserTable() {
 
   return (
     <div className="space-y-4">
-      <Input
-        placeholder="Search users..."
-        value={searchTerm}
-        onChange={handleSearch}
-        className="max-w-sm"
-      />
-      <div className="rounded-md border">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500"
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
-            {table.getRowModel().rows.map((row) => (
-              <tr key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="whitespace-nowrap px-6 py-4">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <Input
+          placeholder="Search users..."
+          value={searchTerm}
+          onChange={handleSearch}
+          className="w-full border-gray-700 bg-gray-800/50 text-white placeholder:text-gray-400 sm:max-w-xs"
+        />
       </div>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+
+      <div className="relative rounded-xl border border-white/10 bg-gray-800/50 backdrop-blur-sm">
+        <div className="max-h-[calc(100vh-15rem)] overflow-hidden rounded-xl">
+          <ScrollArea>
+            <table className="w-full divide-y divide-gray-800">
+              <thead className="sticky top-0 z-10 bg-gray-900/50">
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <tr key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <th
+                        key={header.id}
+                        scope="col"
+                        className="px-6 py-4 text-left text-sm font-semibold text-gray-400"
+                        style={{
+                          minWidth: header.id === "actions" ? "100px" : "200px",
+                        }}
+                      >
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                      </th>
+                    ))}
+                  </tr>
+                ))}
+              </thead>
+              <tbody className="divide-y divide-gray-800 bg-transparent">
+                {table.getRowModel().rows.map((row) => (
+                  <tr key={row.id} className="hover:bg-gray-800/50">
+                    {row.getVisibleCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className="whitespace-nowrap px-6 py-4 text-sm text-gray-400"
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ScrollBar orientation="horizontal" className="mt-2" />
+          </ScrollArea>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
+        <div className="flex w-full flex-1 justify-between sm:hidden">
           <Button
             variant="outline"
             size="sm"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
+            className="border-gray-700 bg-gray-800/50 text-gray-300 hover:bg-gray-700 hover:text-white"
           >
             Previous
           </Button>
@@ -425,34 +524,66 @@ export default function UserTable() {
             size="sm"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
+            className="border-gray-700 bg-gray-800/50 text-gray-300 hover:bg-gray-700 hover:text-white"
           >
             Next
           </Button>
         </div>
-        <span className="flex items-center gap-1">
-          <div>Page</div>
-          <strong>
-            {table.getState().pagination.pageIndex + 1} of{" "}
-            {table.getPageCount()}
-          </strong>
-        </span>
+        <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+          <div className="flex items-baseline gap-x-2">
+            <span className="text-sm text-gray-400">
+              Page{" "}
+              <span className="font-medium">
+                {table.getState().pagination.pageIndex + 1}
+              </span>{" "}
+              of <span className="font-medium">{table.getPageCount()}</span>
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+              className="border-gray-700 bg-gray-800/50 text-gray-300 hover:bg-gray-700 hover:text-white"
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+              className="border-gray-700 bg-gray-800/50 text-gray-300 hover:bg-gray-700 hover:text-white"
+            >
+              Next
+            </Button>
+          </div>
+        </div>
       </div>
 
       <AlertDialog
         open={!!deletingUserId}
         onOpenChange={() => setDeletingUserId(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="border border-gray-700 bg-gray-800">
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-white">
+              Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-gray-400">
               This action cannot be undone. This will permanently delete the
               user account.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>
+            <AlertDialogCancel className="bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -460,9 +591,9 @@ export default function UserTable() {
       </AlertDialog>
 
       <Dialog open={!!editingUser} onOpenChange={() => setEditingUser(null)}>
-        <DialogContent>
+        <DialogContent className="border border-gray-700 bg-gray-800">
           <DialogHeader>
-            <DialogTitle>Edit User</DialogTitle>
+            <DialogTitle className="text-white">Edit User</DialogTitle>
           </DialogHeader>
           {editingUser && (
             <form
@@ -473,7 +604,7 @@ export default function UserTable() {
             >
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">
+                  <Label htmlFor="name" className="text-right text-gray-400">
                     Name
                   </Label>
                   <Input
@@ -482,11 +613,11 @@ export default function UserTable() {
                     onChange={(e) =>
                       setEditingUser({ ...editingUser, name: e.target.value })
                     }
-                    className="col-span-3"
+                    className="col-span-3 border-gray-600 bg-gray-700/50 text-white"
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="email" className="text-right">
+                  <Label htmlFor="email" className="text-right text-gray-400">
                     Email
                   </Label>
                   <Input
@@ -495,12 +626,12 @@ export default function UserTable() {
                     onChange={(e) =>
                       setEditingUser({ ...editingUser, email: e.target.value })
                     }
-                    className="col-span-3"
+                    className="col-span-3 border-gray-600 bg-gray-700/50 text-white"
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="openai" className="text-right">
-                    OpenAi Key
+                  <Label htmlFor="openai" className="text-right text-gray-400">
+                    OpenAI Key
                   </Label>
                   <Input
                     id="openai"
@@ -511,11 +642,11 @@ export default function UserTable() {
                         openAiApiKey: e.target.value,
                       })
                     }
-                    className="col-span-3"
+                    className="col-span-3 border-gray-600 bg-gray-700/50 text-white"
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="gemini" className="text-right">
+                  <Label htmlFor="gemini" className="text-right text-gray-400">
                     Gemini Key
                   </Label>
                   <Input
@@ -527,13 +658,17 @@ export default function UserTable() {
                         geminiApiKey: e.target.value,
                       })
                     }
-                    className="col-span-3"
+                    className="col-span-3 border-gray-600 bg-gray-700/50 text-white"
                   />
                 </div>
-                {/* Add more fields as needed */}
               </div>
               <DialogFooter>
-                <Button type="submit">Save changes</Button>
+                <Button
+                  type="submit"
+                  className="bg-[#4355ff] text-white hover:bg-[#4355ff]/90"
+                >
+                  Save changes
+                </Button>
               </DialogFooter>
             </form>
           )}
@@ -544,9 +679,9 @@ export default function UserTable() {
         open={!!editingCredits}
         onOpenChange={() => setEditingCredits(null)}
       >
-        <DialogContent>
+        <DialogContent className="border border-gray-700 bg-gray-800">
           <DialogHeader>
-            <DialogTitle>Edit User Credits</DialogTitle>
+            <DialogTitle className="text-white">Edit User Credits</DialogTitle>
           </DialogHeader>
           {editingCredits && (
             <form
@@ -557,7 +692,7 @@ export default function UserTable() {
             >
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="credits" className="text-right">
+                  <Label htmlFor="credits" className="text-right text-gray-400">
                     Credits
                   </Label>
                   <Input
@@ -570,12 +705,17 @@ export default function UserTable() {
                         balance: parseInt(e.target.value),
                       })
                     }
-                    className="col-span-3"
+                    className="col-span-3 border-gray-600 bg-gray-700/50 text-white"
                   />
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit">Save changes</Button>
+                <Button
+                  type="submit"
+                  className="bg-[#4355ff] text-white hover:bg-[#4355ff]/90"
+                >
+                  Save changes
+                </Button>
               </DialogFooter>
             </form>
           )}
@@ -589,9 +729,9 @@ export default function UserTable() {
           form.reset();
         }}
       >
-        <DialogContent>
+        <DialogContent className="border border-gray-700 bg-gray-800">
           <DialogHeader>
-            <DialogTitle>Create Transaction</DialogTitle>
+            <DialogTitle className="text-white">Create Transaction</DialogTitle>
           </DialogHeader>
           <Form {...form}>
             <form
@@ -603,7 +743,7 @@ export default function UserTable() {
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount</FormLabel>
+                    <FormLabel className="text-gray-400">Amount</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -611,6 +751,7 @@ export default function UserTable() {
                         onChange={(e) =>
                           field.onChange(parseFloat(e.target.value))
                         }
+                        className="border-gray-600 bg-gray-700/50 text-white"
                       />
                     </FormControl>
                     <FormMessage />
@@ -622,17 +763,17 @@ export default function UserTable() {
                 name="currency"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Currency</FormLabel>
+                    <FormLabel className="text-gray-400">Currency</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="border-gray-600 bg-gray-700/50 text-white">
                           <SelectValue placeholder="Select currency" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent>
+                      <SelectContent className="border-gray-700 bg-gray-800">
                         <SelectItem value="PKR">PKR</SelectItem>
                         <SelectItem value="USD">USD</SelectItem>
                       </SelectContent>
@@ -646,7 +787,9 @@ export default function UserTable() {
                 name="creditAmount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Credit Amount</FormLabel>
+                    <FormLabel className="text-gray-400">
+                      Credit Amount
+                    </FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -654,6 +797,7 @@ export default function UserTable() {
                         onChange={(e) =>
                           field.onChange(parseInt(e.target.value))
                         }
+                        className="border-gray-600 bg-gray-700/50 text-white"
                       />
                     </FormControl>
                     <FormMessage />
@@ -665,24 +809,34 @@ export default function UserTable() {
                 name="paymentMethod"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Payment Method</FormLabel>
+                    <FormLabel className="text-gray-400">
+                      Payment Method
+                    </FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input
+                        {...field}
+                        className="border-gray-600 bg-gray-700/50 text-white"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit">Create Transaction</Button>
+              <Button
+                type="submit"
+                className="bg-[#4355ff] text-white hover:bg-[#4355ff]/90"
+              >
+                Create Transaction
+              </Button>
             </form>
           </Form>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editingRole} onOpenChange={() => setEditingRole(null)}>
-        <DialogContent>
+        <DialogContent className="border border-gray-700 bg-gray-800">
           <DialogHeader>
-            <DialogTitle>Edit User Role</DialogTitle>
+            <DialogTitle className="text-white">Edit User Role</DialogTitle>
           </DialogHeader>
           {editingRole && (
             <form
@@ -693,7 +847,7 @@ export default function UserTable() {
             >
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="role" className="text-right">
+                  <Label htmlFor="role" className="text-right text-gray-400">
                     Role
                   </Label>
                   <Select
@@ -702,10 +856,10 @@ export default function UserTable() {
                       setEditingRole({ ...editingRole, role: value })
                     }
                   >
-                    <SelectTrigger className="col-span-3">
+                    <SelectTrigger className="col-span-3 border-gray-600 bg-gray-700/50 text-white">
                       <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="border-gray-700 bg-gray-800">
                       <SelectItem value="USER">User</SelectItem>
                       <SelectItem value="ADMIN">Admin</SelectItem>
                       <SelectItem value="SUPERADMIN">Super Admin</SelectItem>
@@ -714,7 +868,12 @@ export default function UserTable() {
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit">Save changes</Button>
+                <Button
+                  type="submit"
+                  className="bg-[#4355ff] text-white hover:bg-[#4355ff]/90"
+                >
+                  Save changes
+                </Button>
               </DialogFooter>
             </form>
           )}
@@ -722,42 +881,4 @@ export default function UserTable() {
       </Dialog>
     </div>
   );
-}
-
-function useUserData(options: {
-  pageIndex: number;
-  pageSize: number;
-  searchTerm: string;
-}) {
-  const [data, setData] = useState<{
-    users: UserWithCredits[];
-    pageCount: number;
-  } | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-
-  const fetchData = React.useCallback(async () => {
-    setIsLoading(true);
-    setIsError(false);
-    try {
-      const response = await fetch(
-        `/api/users?page=${options.pageIndex + 1}&limit=${options.pageSize}&search=${encodeURIComponent(options.searchTerm)}`,
-      );
-      if (!response.ok) {
-        throw new Error("Failed to fetch users");
-      }
-      const result = await response.json();
-      setData(result);
-    } catch (error) {
-      setIsError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [options.pageIndex, options.pageSize, options.searchTerm]);
-
-  React.useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  return { data, isLoading, isError, refetch: fetchData };
 }

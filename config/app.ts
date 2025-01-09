@@ -20,11 +20,11 @@ export const sidebarItems = [
     icon: FilePenLine,
     href: "/dashboard",
   },
-  {
-    title: "Recent Tasks",
-    icon: CheckCircle,
-    href: "/dashboard/tasks",
-  },
+  // {
+  //   title: "Recent Tasks",
+  //   icon: CheckCircle,
+  //   href: "/dashboard/tasks",
+  // },
   {
     title: "Buy Credits",
     icon: PlusCircle,

@@ -1,57 +1,63 @@
+"use client";
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import prisma from "@/lib/prisma";
+import { motion } from "framer-motion";
+import { FileText, User, DollarSign } from "lucide-react";
 
-async function getRecentActivity() {
-  const recentTasks = await prisma.task.findMany({
-    take: 5,
-    orderBy: { createdAt: "desc" },
-    include: { user: true },
-  });
-
-  const recentTransactions = await prisma.transaction.findMany({
-    take: 5,
-    orderBy: { createdAt: "desc" },
-    include: { user: true },
-  });
-
-  return { recentTasks, recentTransactions };
+interface Activity {
+  id: string;
+  type: "task" | "user" | "payment";
+  title: string;
+  description: string;
+  timestamp: string;
 }
 
-export default async function RecentActivity() {
-  const { recentTasks, recentTransactions } = await getRecentActivity();
+interface RecentActivityProps {
+  data: Activity[];
+}
 
+const getActivityIcon = (type: Activity["type"]) => {
+  switch (type) {
+    case "task":
+      return FileText;
+    case "user":
+      return User;
+    case "payment":
+      return DollarSign;
+  }
+};
+
+export default function RecentActivity({ data }: RecentActivityProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Recent Activity</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-lg font-semibold">Recent Tasks</h3>
-            <ul className="mt-2 space-y-2">
-              {recentTasks.map((task) => (
-                <li key={task.id} className="text-sm">
-                  <span className="font-medium">{task.user.name}</span> created
-                  a {task.generator} task
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold">Recent Transactions</h3>
-            <ul className="mt-2 space-y-2">
-              {recentTransactions.map((transaction) => (
-                <li key={transaction.id} className="text-sm">
-                  <span className="font-medium">{transaction.user.name}</span>{" "}
-                  made a {transaction.currency} {transaction.amount} transaction
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="space-y-4">
+      {data.length === 0 ? (
+        <p className="text-center text-gray-400">No recent activity</p>
+      ) : (
+        data.map((activity, index) => {
+          const Icon = getActivityIcon(activity.type);
+          return (
+            <motion.div
+              key={activity.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="flex items-start space-x-4 rounded-lg border border-white/10 bg-gray-900/50 p-4"
+            >
+              <div className="rounded-full bg-gray-800 p-2">
+                <Icon className="h-4 w-4 text-gray-400" />
+              </div>
+              <div className="flex-1 space-y-1">
+                <p className="text-sm font-medium text-white">
+                  {activity.title}
+                </p>
+                <p className="text-xs text-gray-400">{activity.description}</p>
+              </div>
+              <time className="text-xs text-gray-500">
+                {activity.timestamp}
+              </time>
+            </motion.div>
+          );
+        })
+      )}
+    </div>
   );
 }

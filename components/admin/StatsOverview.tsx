@@ -1,68 +1,76 @@
+"use client";
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, CreditCard, FileText, Zap } from "lucide-react";
-import prisma from "@/lib/prisma";
+import { Users, FileText, DollarSign } from "lucide-react";
+import { motion } from "framer-motion";
 
-async function getStats() {
-  const userCount = await prisma.user.count();
-  const totalProcessed = await prisma.task.aggregate({
-    _sum: { progress: true },
-  });
-  const totalTasks = await prisma.task.count();
-  const completedTasks = await prisma.task.count({
-    where: { status: "COMPLETED" },
-  });
-
-  return {
-    userCount,
-    totalProcessed: totalProcessed._sum.progress || 0,
-    totalTasks,
-    completedTasks,
+interface StatsOverviewProps {
+  data: {
+    users: number;
+    tasks: number;
+    revenue: number;
   };
 }
 
-export default async function StatsOverview() {
-  const stats = await getStats();
+const stats = [
+  {
+    name: "Total Users",
+    value: (data: StatsOverviewProps["data"]) => data.users,
+    icon: Users,
+    change: "+12%",
+    changeType: "positive" as const,
+  },
+  {
+    name: "Total Tasks",
+    value: (data: StatsOverviewProps["data"]) => data.tasks,
+    icon: FileText,
+    change: "+25%",
+    changeType: "positive" as const,
+  },
+  {
+    name: "Total Revenue",
+    value: (data: StatsOverviewProps["data"]) =>
+      `$${data.revenue.toLocaleString()}`,
+    icon: DollarSign,
+    change: "+8%",
+    changeType: "positive" as const,
+  },
+];
 
-  const statCards = [
-    {
-      title: "Total Users",
-      value: stats.userCount,
-      icon: Users,
-      color: "text-blue-600",
-    },
-    {
-      title: "Total Files Processed",
-      value: stats.totalProcessed,
-      icon: CreditCard,
-      color: "text-green-600",
-    },
-    {
-      title: "Total Tasks",
-      value: stats.totalTasks,
-      icon: FileText,
-      color: "text-yellow-600",
-    },
-    {
-      title: "Completed Tasks",
-      value: stats.completedTasks,
-      icon: Zap,
-      color: "text-purple-600",
-    },
-  ];
-
+export default function StatsOverview({ data }: StatsOverviewProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {statCards.map((card, index) => (
-        <Card key={index}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
-            <card.icon className={`h-4 w-4 ${card.color}`} />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{card.value}</div>
-          </CardContent>
-        </Card>
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {stats.map((stat, index) => (
+        <motion.div
+          key={stat.name}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.1 }}
+          className="relative overflow-hidden rounded-xl border border-white/10 bg-gray-800/50 p-6 backdrop-blur-sm"
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-[#4355ff]/10 via-transparent to-[#ff3d79]/10" />
+          <div className="relative">
+            <div className="flex items-center">
+              <div className="rounded-lg bg-gray-900/50 p-2">
+                <stat.icon className="h-5 w-5 text-gray-400" />
+              </div>
+              <div className="ml-auto text-sm font-medium">
+                <span
+                  className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
+                    stat.changeType === "positive"
+                      ? "bg-green-400/10 text-green-400"
+                      : "bg-red-400/10 text-red-400"
+                  }`}
+                >
+                  {stat.change}
+                </span>
+              </div>
+            </div>
+            <h3 className="mt-4 text-2xl font-bold text-white">
+              {stat.value(data)}
+            </h3>
+            <p className="mt-1 text-sm text-gray-400">{stat.name}</p>
+          </div>
+        </motion.div>
       ))}
     </div>
   );
