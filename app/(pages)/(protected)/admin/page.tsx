@@ -6,8 +6,10 @@ import { getPKRtoUSDRate } from "@/lib/exchange";
 export const dynamic = "force-dynamic";
 
 async function getData() {
+  // Use UTC time to avoid timezone issues
   const now = new Date();
-  const thirtyDaysAgo = new Date(now.setDate(now.getDate() - 30));
+  const thirtyDaysAgo = new Date(now);
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
   // Get current total users and tasks
   const [currentUserCount, currentTaskCount] = await Promise.all([
@@ -158,33 +160,31 @@ async function getData() {
   }));
 
   // Format recent activity
+  console.log(recentUsers);
   const recentActivity = [
     ...recentTasks.map((task) => ({
       id: task.id,
       type: "task" as const,
       title: `New Task Created`,
       description: `${task.user.name || "Anonymous"} created a ${task.generator} task`,
-      timestamp: task.createdAt.toLocaleString(),
+      timestamp: task.createdAt
     })),
     ...recentUsers.map((user) => ({
       id: user.id,
       type: "user" as const,
       title: "New User Joined",
       description: `${user.name || "Anonymous"} joined the platform`,
-      timestamp: user.createdAt.toLocaleString(),
+      timestamp: user.createdAt
     })),
     ...recentPayments.map((payment) => ({
       id: payment.id,
       type: "payment" as const,
       title: "New Payment",
       description: `${payment.user.name || "Anonymous"} made a ${payment.currency} ${payment.amount} payment`,
-      timestamp: payment.createdAt.toLocaleString(),
+      timestamp: payment.createdAt
     })),
   ]
-    .sort(
-      (a, b) =>
-        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
-    )
+    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
     .slice(0, 5);
 
   return {

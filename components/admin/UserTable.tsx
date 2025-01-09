@@ -82,6 +82,9 @@ interface UseUserDataOptions {
   pageIndex: number;
   pageSize: number;
   searchTerm: string;
+  role: Role | null;
+  sortBy: string;
+  sortOrder: "asc" | "desc";
 }
 
 interface UseUserDataResult {
@@ -98,6 +101,9 @@ function useUserData({
   pageIndex,
   pageSize,
   searchTerm,
+  role,
+  sortBy,
+  sortOrder,
 }: UseUserDataOptions): UseUserDataResult {
   const [data, setData] = useState<{
     users: UserWithCredits[];
@@ -111,7 +117,7 @@ function useUserData({
     setIsError(false);
     try {
       const response = await fetch(
-        `/api/users?page=${pageIndex + 1}&limit=${pageSize}&search=${encodeURIComponent(searchTerm)}`,
+        `/api/users?page=${pageIndex + 1}&limit=${pageSize}&search=${encodeURIComponent(searchTerm)}&role=${role || ""}&sortBy=${sortBy}&sortOrder=${sortOrder}`,
       );
       if (!response.ok) {
         throw new Error("Failed to fetch users");
@@ -123,7 +129,7 @@ function useUserData({
     } finally {
       setIsLoading(false);
     }
-  }, [pageIndex, pageSize, searchTerm]);
+  }, [pageIndex, pageSize, searchTerm, role, sortBy, sortOrder]);
 
   React.useEffect(() => {
     fetchData();
@@ -152,15 +158,35 @@ export default function UserTable() {
     userId: string;
     role: Role;
   } | null>(null);
+  const [selectedRole, setSelectedRole] = useState<Role | null>(null);
+  const [sortConfig, setSortConfig] = useState({
+    sortBy: "createdAt",
+    sortOrder: "desc" as "asc" | "desc",
+  });
 
   const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
+  }, []);
+
+  const handleRoleFilter = useCallback((role: Role | null) => {
+    setSelectedRole(role);
+  }, []);
+
+  const handleSort = useCallback((field: string) => {
+    setSortConfig((prev) => ({
+      sortBy: field,
+      sortOrder:
+        prev.sortBy === field && prev.sortOrder === "desc" ? "asc" : "desc",
+    }));
   }, []);
 
   const fetchDataOptions = {
     pageIndex,
     pageSize,
     searchTerm: debouncedSearchTerm,
+    role: selectedRole,
+    sortBy: sortConfig.sortBy,
+    sortOrder: sortConfig.sortOrder,
   };
 
   const { data, isLoading, isError, refetch } = useUserData(fetchDataOptions);
@@ -431,82 +457,220 @@ export default function UserTable() {
     manualPagination: true,
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <p className="text-red-500">Error loading users. Please try again.</p>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Input
-          placeholder="Search users..."
-          value={searchTerm}
-          onChange={handleSearch}
-          className="w-full border-gray-700 bg-gray-800/50 text-white placeholder:text-gray-400 sm:max-w-xs"
-        />
-      </div>
+      <div className="rounded-xl border border-white/10 bg-gray-800/50 p-4 backdrop-blur-sm">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative flex-1">
+              <Input
+                placeholder="Search by name or email..."
+                value={searchTerm}
+                onChange={handleSearch}
+                className="w-full border-gray-700 bg-gray-900/50 pl-10 text-white placeholder:text-gray-400"
+              />
+              <svg
+                className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-400">Role:</span>
+                <Select
+                  value={selectedRole || "ALL"}
+                  onValueChange={(value) =>
+                    handleRoleFilter(value === "ALL" ? null : (value as Role))
+                  }
+                >
+                  <SelectTrigger className="w-[140px] border-gray-700 bg-gray-900/50 text-gray-300">
+                    <SelectValue placeholder="All Roles" />
+                  </SelectTrigger>
+                  <SelectContent className="border-gray-700 bg-gray-800">
+                    <SelectItem
+                      value="ALL"
+                      className="text-gray-300 hover:bg-gray-700/50"
+                    >
+                      All Roles
+                    </SelectItem>
+                    {Object.values(Role).map((role) => (
+                      <SelectItem
+                        key={role}
+                        value={role}
+                        className="text-gray-300 hover:bg-gray-700/50"
+                      >
+                        {role}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="h-6 w-px bg-gray-700" />
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-400">Sort by:</span>
+                <Select
+                  value={sortConfig.sortBy}
+                  onValueChange={(value) => {
+                    handleSort(value);
+                  }}
+                >
+                  <SelectTrigger className="w-[140px] border-gray-700 bg-gray-900/50 text-gray-300">
+                    <SelectValue>
+                      {sortConfig.sortBy.charAt(0).toUpperCase() +
+                        sortConfig.sortBy.slice(1)}{" "}
+                      {sortConfig.sortOrder === "asc" ? "↑" : "↓"}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent className="border-gray-700 bg-gray-800">
+                    <SelectItem
+                      value="name"
+                      className="text-gray-300 hover:bg-gray-700/50"
+                    >
+                      Name{" "}
+                      {sortConfig.sortBy === "name" &&
+                        (sortConfig.sortOrder === "asc" ? "↑" : "↓")}
+                    </SelectItem>
+                    <SelectItem
+                      value="email"
+                      className="text-gray-300 hover:bg-gray-700/50"
+                    >
+                      Email{" "}
+                      {sortConfig.sortBy === "email" &&
+                        (sortConfig.sortOrder === "asc" ? "↑" : "↓")}
+                    </SelectItem>
+                    <SelectItem
+                      value="createdAt"
+                      className="text-gray-300 hover:bg-gray-700/50"
+                    >
+                      Created At{" "}
+                      {sortConfig.sortBy === "createdAt" &&
+                        (sortConfig.sortOrder === "asc" ? "↑" : "↓")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
 
-      <div className="relative rounded-xl border border-white/10 bg-gray-800/50 backdrop-blur-sm">
-        <div className="max-h-[calc(100vh-15rem)] overflow-hidden rounded-xl">
-          <ScrollArea>
-            <table className="w-full divide-y divide-gray-800">
-              <thead className="sticky top-0 z-10 bg-gray-900/50">
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <th
-                        key={header.id}
-                        scope="col"
-                        className="px-6 py-4 text-left text-sm font-semibold text-gray-400"
-                        style={{
-                          minWidth: header.id === "actions" ? "100px" : "200px",
-                        }}
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody className="divide-y divide-gray-800 bg-transparent">
-                {table.getRowModel().rows.map((row) => (
-                  <tr key={row.id} className="hover:bg-gray-800/50">
-                    {row.getVisibleCells().map((cell) => (
-                      <td
-                        key={cell.id}
-                        className="whitespace-nowrap px-6 py-4 text-sm text-gray-400"
-                      >
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <ScrollBar orientation="horizontal" className="mt-2" />
-          </ScrollArea>
+          <div className="flex flex-wrap items-center gap-2">
+            {searchTerm && (
+              <div className="flex items-center gap-1 rounded-full bg-gray-700/50 px-3 py-1 text-sm text-gray-300">
+                <span>Search: {searchTerm}</span>
+                <button
+                  onClick={() => setSearchTerm("")}
+                  className="ml-1 rounded-full p-1 hover:bg-gray-600/50"
+                >
+                  ×
+                </button>
+              </div>
+            )}
+            {selectedRole && (
+              <div className="flex items-center gap-1 rounded-full bg-gray-700/50 px-3 py-1 text-sm text-gray-300">
+                <span>Role: {selectedRole}</span>
+                <button
+                  onClick={() => handleRoleFilter(null)}
+                  className="ml-1 rounded-full p-1 hover:bg-gray-600/50"
+                >
+                  ×
+                </button>
+              </div>
+            )}
+            {(searchTerm || selectedRole) && (
+              <button
+                onClick={() => {
+                  setSearchTerm("");
+                  handleRoleFilter(null);
+                }}
+                className="text-sm text-gray-400 hover:text-white"
+              >
+                Clear all filters
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      {isLoading ? (
+        <div className="flex min-h-[400px] items-center justify-center rounded-xl border border-white/10 bg-gray-800/50 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-4">
+            <div className="relative h-12 w-12">
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#4355ff] to-[#ff3d79] opacity-20 blur-lg" />
+              <div className="h-12 w-12 animate-spin rounded-full border-2 border-white/20 border-t-white"></div>
+            </div>
+            <p className="text-sm text-white/60">Loading users...</p>
+          </div>
+        </div>
+      ) : isError ? (
+        <div className="flex min-h-[400px] items-center justify-center rounded-xl border border-white/10 bg-gray-800/50 backdrop-blur-sm">
+          <div className="text-center">
+            <p className="text-lg font-medium text-white">
+              Error loading users
+            </p>
+            <p className="mt-2 text-sm text-white/60">Please try again later</p>
+          </div>
+        </div>
+      ) : (
+        <div className="relative rounded-xl border border-white/10 bg-gray-800/50 backdrop-blur-sm">
+          <div className="max-h-[calc(100vh-15rem)] overflow-hidden rounded-xl">
+            <ScrollArea>
+              <table className="w-full divide-y divide-gray-800">
+                <thead className="sticky top-0 z-10 bg-gray-900/50">
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <tr key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <th
+                          key={header.id}
+                          scope="col"
+                          className="px-6 py-4 text-left text-sm font-semibold text-gray-400"
+                          style={{
+                            minWidth:
+                              header.id === "actions" ? "100px" : "200px",
+                          }}
+                        >
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(
+                                header.column.columnDef.header,
+                                header.getContext(),
+                              )}
+                        </th>
+                      ))}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody className="divide-y divide-gray-800 bg-transparent">
+                  {table.getRowModel().rows.map((row) => (
+                    <tr key={row.id} className="hover:bg-gray-800/50">
+                      {row.getVisibleCells().map((cell) => (
+                        <td
+                          key={cell.id}
+                          className="whitespace-nowrap px-6 py-4 text-sm text-gray-400"
+                        >
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <ScrollBar orientation="horizontal" className="mt-2" />
+            </ScrollArea>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
         <div className="flex w-full flex-1 justify-between sm:hidden">

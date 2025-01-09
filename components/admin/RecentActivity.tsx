@@ -2,13 +2,14 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { FileText, User, DollarSign } from "lucide-react";
+import moment from "moment";
 
 export interface Activity {
   id: string;
   type: "task" | "user" | "payment";
   title: string;
   description: string;
-  timestamp: string;
+  timestamp: Date;
 }
 
 interface RecentActivityProps {
@@ -51,9 +52,9 @@ export default function RecentActivity({ data }: RecentActivityProps) {
                 </p>
                 <p className="text-xs text-gray-400">{activity.description}</p>
               </div>
-              <time className="text-xs text-gray-500">
-                {activity.timestamp}
-              </time>
+              <p className="text-xs text-gray-500">
+                {moment(activity.timestamp).fromNow()}
+              </p>
             </motion.div>
           );
         })

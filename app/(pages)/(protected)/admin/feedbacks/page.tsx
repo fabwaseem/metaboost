@@ -102,11 +102,8 @@ function FeedbacksTable() {
       {
         accessorKey: "title",
         header: "Title",
-      },
-      {
-        accessorKey: "types",
-        header: "Types",
-        cell: ({ row }) => row.original.types.join(", "),
+        // trim to 20 characters
+        cell: ({ row }) => row.original.title.slice(0, 20) + "...",
       },
       {
         accessorKey: "status",
