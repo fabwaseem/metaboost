@@ -5,34 +5,40 @@ import { motion } from "framer-motion";
 
 interface StatsOverviewProps {
   data: {
-    users: number;
-    tasks: number;
-    revenue: number;
+    users: {
+      total: number;
+      change: number;
+    };
+    tasks: {
+      total: number;
+      change: number;
+    };
+    revenue: {
+      total: number;
+      change: number;
+    };
   };
 }
 
 const stats = [
   {
     name: "Total Users",
-    value: (data: StatsOverviewProps["data"]) => data.users,
+    value: (data: StatsOverviewProps["data"]) => data.users.total,
+    change: (data: StatsOverviewProps["data"]) => data.users.change,
     icon: Users,
-    change: "+12%",
-    changeType: "positive" as const,
   },
   {
     name: "Total Tasks",
-    value: (data: StatsOverviewProps["data"]) => data.tasks,
+    value: (data: StatsOverviewProps["data"]) => data.tasks.total,
+    change: (data: StatsOverviewProps["data"]) => data.tasks.change,
     icon: FileText,
-    change: "+25%",
-    changeType: "positive" as const,
   },
   {
     name: "Total Revenue",
     value: (data: StatsOverviewProps["data"]) =>
-      `$${data.revenue.toLocaleString()}`,
+      `$${data.revenue.total.toLocaleString()}`,
+    change: (data: StatsOverviewProps["data"]) => data.revenue.change,
     icon: DollarSign,
-    change: "+8%",
-    changeType: "positive" as const,
   },
 ];
 
@@ -56,12 +62,15 @@ export default function StatsOverview({ data }: StatsOverviewProps) {
               <div className="ml-auto text-sm font-medium">
                 <span
                   className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
-                    stat.changeType === "positive"
+                    stat.change(data) > 0
                       ? "bg-green-400/10 text-green-400"
-                      : "bg-red-400/10 text-red-400"
+                      : stat.change(data) < 0
+                        ? "bg-red-400/10 text-red-400"
+                        : "bg-gray-400/10 text-gray-400"
                   }`}
                 >
-                  {stat.change}
+                  {stat.change(data) > 0 ? "+" : ""}
+                  {stat.change(data)}%
                 </span>
               </div>
             </div>

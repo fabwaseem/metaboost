@@ -3,47 +3,123 @@ import prisma from "@/lib/prisma";
 import AdminDashboardClient from "@/components/admin/AdminDashboardClient";
 import { getPKRtoUSDRate } from "@/lib/exchange";
 
-async function getData() {
-  // Get total users
-  const userCount = await prisma.user.count();
+export const dynamic = "force-dynamic";
 
-  // Get total tasks
-  const taskCount = await prisma.task.count();
+async function getData() {
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now.setDate(now.getDate() - 30));
+
+  // Get current total users and tasks
+  const [currentUserCount, currentTaskCount] = await Promise.all([
+    prisma.user.count(),
+    prisma.task.count(),
+  ]);
+
+  // Get user and task counts from 30 days ago
+  const [previousUserCount, previousTaskCount] = await Promise.all([
+    prisma.user.count({
+      where: {
+        createdAt: {
+          lt: thirtyDaysAgo,
+        },
+      },
+    }),
+    prisma.task.count({
+      where: {
+        createdAt: {
+          lt: thirtyDaysAgo,
+        },
+      },
+    }),
+  ]);
+
+  // Calculate changes
+  const userChange =
+    previousUserCount === 0
+      ? currentUserCount === 0
+        ? 0
+        : 100
+      : Math.round(
+          ((currentUserCount - previousUserCount) / previousUserCount) * 100,
+        );
+
+  const taskChange =
+    previousTaskCount === 0
+      ? currentTaskCount === 0
+        ? 0
+        : 100
+      : Math.round(
+          ((currentTaskCount - previousTaskCount) / previousTaskCount) * 100,
+        );
 
   // Get transactions and handle currency conversion
-  const transactions = await prisma.transaction.findMany({
-    where: {
-      status: "COMPLETED",
-    },
-    select: {
-      amount: true,
-      currency: true,
-    },
-  });
+  const [currentTransactions, previousTransactions] = await Promise.all([
+    prisma.transaction.findMany({
+      where: {
+        status: "COMPLETED",
+      },
+      select: {
+        amount: true,
+        currency: true,
+      },
+    }),
+    prisma.transaction.findMany({
+      where: {
+        status: "COMPLETED",
+        createdAt: {
+          lt: thirtyDaysAgo,
+        },
+      },
+      select: {
+        amount: true,
+        currency: true,
+      },
+    }),
+  ]);
 
-  let totalRevenue = 0;
+  let currentRevenue = 0;
+  let previousRevenue = 0;
 
   try {
     // Get PKR to USD rate (cached if available)
     const pkrToUsdRate = await getPKRtoUSDRate();
 
-    // Calculate total revenue in USD
-    totalRevenue = transactions.reduce((acc, transaction) => {
+    // Calculate current revenue in USD
+    currentRevenue = currentTransactions.reduce((acc, transaction) => {
       if (transaction.currency === "PKR") {
-        // Convert PKR to USD
         return acc + transaction.amount * pkrToUsdRate;
       }
-      // USD transactions
+      return acc + transaction.amount;
+    }, 0);
+
+    // Calculate previous revenue in USD
+    previousRevenue = previousTransactions.reduce((acc, transaction) => {
+      if (transaction.currency === "PKR") {
+        return acc + transaction.amount * pkrToUsdRate;
+      }
       return acc + transaction.amount;
     }, 0);
   } catch (error) {
     console.error("Error calculating revenue:", error);
     // Fallback: Just sum up all transactions without conversion
-    totalRevenue = transactions.reduce(
+    currentRevenue = currentTransactions.reduce(
+      (acc, transaction) => acc + transaction.amount,
+      0,
+    );
+    previousRevenue = previousTransactions.reduce(
       (acc, transaction) => acc + transaction.amount,
       0,
     );
   }
+
+  const revenueChange =
+    previousRevenue === 0
+      ? currentRevenue === 0
+        ? 0
+        : 100
+      : Math.round(
+          ((currentRevenue - previousRevenue) / previousRevenue) * 100,
+        );
 
   // Get recent activity
   const [recentTasks, recentUsers, recentPayments] = await Promise.all([
@@ -54,7 +130,7 @@ async function getData() {
     }),
     prisma.user.findMany({
       take: 5,
-      orderBy: [{ id: "desc" }],
+      orderBy: [{ createdAt: "desc" }],
     }),
     prisma.transaction.findMany({
       take: 5,
@@ -95,7 +171,7 @@ async function getData() {
       type: "user" as const,
       title: "New User Joined",
       description: `${user.name || "Anonymous"} joined the platform`,
-      timestamp: new Date().toLocaleString(), // Use current time since we don't have createdAt
+      timestamp: user.createdAt.toLocaleString(),
     })),
     ...recentPayments.map((payment) => ({
       id: payment.id,
@@ -113,9 +189,18 @@ async function getData() {
 
   return {
     stats: {
-      users: userCount,
-      tasks: taskCount,
-      revenue: Math.round(totalRevenue * 100) / 100, // Round to 2 decimal places
+      users: {
+        total: currentUserCount,
+        change: userChange,
+      },
+      tasks: {
+        total: currentTaskCount,
+        change: taskChange,
+      },
+      revenue: {
+        total: Math.round(currentRevenue * 100) / 100,
+        change: revenueChange,
+      },
     },
     recentActivity,
     generatorDistribution,

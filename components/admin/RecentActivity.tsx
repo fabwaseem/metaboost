@@ -3,7 +3,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { FileText, User, DollarSign } from "lucide-react";
 
-interface Activity {
+export interface Activity {
   id: string;
   type: "task" | "user" | "payment";
   title: string;

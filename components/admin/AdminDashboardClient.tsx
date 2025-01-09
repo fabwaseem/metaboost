@@ -2,17 +2,26 @@
 import React from "react";
 import { motion } from "framer-motion";
 import StatsOverview from "./StatsOverview";
-import RecentActivity from "./RecentActivity";
+import RecentActivity, { Activity } from "./RecentActivity";
 import GeneratorDistribution from "./GeneratorDistribution";
 
 interface AdminDashboardClientProps {
   data: {
     stats: {
-      users: number;
-      tasks: number;
-      revenue: number;
+      users: {
+        total: number;
+        change: number;
+      };
+      tasks: {
+        total: number;
+        change: number;
+      };
+      revenue: {
+        total: number;
+        change: number;
+      };
     };
-    recentActivity: any[];
+    recentActivity: Activity[];
     generatorDistribution: any[];
   };
 }
