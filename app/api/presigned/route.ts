@@ -10,11 +10,22 @@ const s3Client = new S3Client({
   },
 });
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = request.nextUrl;
-  const fileName = searchParams.get("fileName");
-  const contentType = searchParams.get("contentType");
+// Create all PutObjectCommands at once
+const createCommands = (
+  files: { fileName: string; contentType: string }[],
+  bucketName: string,
+) => {
+  return files.map(({ fileName, contentType }) => ({
+    command: new PutObjectCommand({
+      Bucket: bucketName,
+      Key: fileName,
+      ContentType: contentType,
+    }),
+    fileName,
+  }));
+};
 
+export async function POST(request: NextRequest) {
   if (!process.env.AWS_S3_BUCKET_NAME) {
     return NextResponse.json(
       {
@@ -25,32 +36,56 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (!fileName || !contentType) {
-    return NextResponse.json(
-      {
-        success: false,
-        msg: "fileName and contentType are required query parameters",
-      },
-      { status: 400 },
-    );
-  }
-
   try {
-    const command = new PutObjectCommand({
-      Bucket: process.env.AWS_S3_BUCKET_NAME,
-      Key: fileName,
-      ContentType: contentType,
-    });
+    const { files } = await request.json();
 
-    const signedUrl = await getSignedUrl(s3Client, command, {
-      expiresIn: 3600,
-    });
+    if (!Array.isArray(files)) {
+      return NextResponse.json(
+        {
+          success: false,
+          msg: "Files must be an array of { fileName, contentType }",
+        },
+        { status: 400 },
+      );
+    }
 
-    return NextResponse.json({ success: true, signedUrl });
+    // Validate all files first
+    const invalidFile = files.find(
+      ({ fileName, contentType }) => !fileName || !contentType,
+    );
+    if (invalidFile) {
+      return NextResponse.json(
+        {
+          success: false,
+          msg: "fileName and contentType are required for each file",
+        },
+        { status: 400 },
+      );
+    }
+
+    // Create all commands at once
+    const commands = createCommands(files, process.env.AWS_S3_BUCKET_NAME);
+
+    // Generate all signed URLs concurrently
+    const signedUrls = await Promise.all(
+      commands.map(async ({ command, fileName }) => {
+        const signedUrl = await getSignedUrl(s3Client, command, {
+          expiresIn: 3600,
+        });
+
+        return {
+          fileName,
+          signedUrl,
+          url: signedUrl.split("?")[0],
+        };
+      }),
+    );
+
+    return NextResponse.json({ success: true, signedUrls });
   } catch (error) {
-    console.error("Error generating signed URL:", error);
+    console.error("Error generating signed URLs:", error);
     return NextResponse.json(
-      { success: false, msg: "Failed to generate signed URL" },
+      { success: false, msg: "Failed to generate signed URLs" },
       { status: 500 },
     );
   }

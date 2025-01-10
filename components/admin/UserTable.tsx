@@ -556,6 +556,15 @@ export default function UserTable() {
                       {sortConfig.sortBy === "createdAt" &&
                         (sortConfig.sortOrder === "asc" ? "↑" : "↓")}
                     </SelectItem>
+
+                    <SelectItem
+                      value="credits"
+                      className="text-gray-300 hover:bg-gray-700/50"
+                    >
+                      Credits{" "}
+                      {sortConfig.sortBy === "credits" &&
+                        (sortConfig.sortOrder === "asc" ? "↑" : "↓")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>

@@ -78,8 +78,6 @@ export const saveAs = (blob: Blob, filename: string) => {
 };
 
 export const formUrlQuery = (type: string, value: string | number) => {
-
-
   const newParams = new URLSearchParams(window.location.search);
   if (value === "all") {
     newParams.delete(type);
@@ -268,7 +266,7 @@ export const handleDownload = async ({
 async function resizeImage(file: File): Promise<File> {
   const options = {
     maxSizeMB: 1,
-    maxWidthOrHeight: Math.max(1024, 1024),
+    maxWidthOrHeight: Math.max(512, 512),
     useWebWorker: true,
   };
 
@@ -286,45 +284,48 @@ async function resizeImage(file: File): Promise<File> {
 export async function uploadMultipleImages(
   files: ExtendedFile[],
 ): Promise<ExtendedFile[]> {
-  const uploadedFiles: ExtendedFile[] = [];
-
-  for (const file of files) {
-    try {
-      // Get presigned URL
-      const resizedImage = await resizeImage(file.file);
-
-      const presignedUrlResponse = await axios.get("/api/presigned", {
-        params: {
-          fileName: file.filename,
-          contentType: file.file.type,
-        },
-      });
-
-      if (!presignedUrlResponse.data.success) {
-        throw new Error("Failed to get presigned URL");
-      }
-
-      const { signedUrl } = presignedUrlResponse.data;
-
-      // Upload file to S3
-      await axios.put(signedUrl, resizedImage, {
-        headers: {
-          "Content-Type": resizedImage.type,
-        },
-      });
-
-      // Add the S3 URL to the file object
-      const s3Url = signedUrl.split("?")[0];
-
-      uploadedFiles.push({
+  try {
+    // First, resize all images in parallel
+    const resizedFiles = await Promise.all(
+      files.map(async (file) => ({
         ...file,
-        url: s3Url,
-      });
-    } catch (error) {
-      console.error(`Error uploading file ${file.filename}:`, error);
-      // You might want to handle this error differently based on your requirements
-    }
-  }
+        resizedFile: await resizeImage(file.file),
+      })),
+    );
 
-  return uploadedFiles;
+    // Get presigned URLs for all files in a single request
+    const presignedUrlResponse = await axios.post("/api/presigned", {
+      files: resizedFiles.map((file) => ({
+        fileName: file.filename,
+        contentType: file.file.type,
+      })),
+    });
+
+    if (!presignedUrlResponse.data.success) {
+      throw new Error("Failed to get presigned URLs");
+    }
+
+    // Upload all files to S3 in parallel
+    const uploadedFiles = await Promise.all(
+      resizedFiles.map(async (file, index) => {
+        const { signedUrl, url } = presignedUrlResponse.data.signedUrls[index];
+
+        await axios.put(signedUrl, file.resizedFile, {
+          headers: {
+            "Content-Type": file.file.type,
+          },
+        });
+
+        return {
+          ...file,
+          url,
+        };
+      }),
+    );
+
+    return uploadedFiles;
+  } catch (error) {
+    console.error("Error uploading files:", error);
+    throw error;
+  }
 }

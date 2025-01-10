@@ -1,5 +1,5 @@
 export const TASK_FETCH_INTERVAL = 5000;
-export const MAX_FILES = 500;
+export const MAX_FILES = 1000;
 
 export const CREDITS_PER_FILE_WITH_OUR_API = 10;
 export const CREDITS_PER_FILE_WITH_VISION_API = 50;

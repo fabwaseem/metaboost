@@ -30,7 +30,8 @@ export async function GET(request: Request) {
   const searchTerm = searchParams.get("search") || "";
   const role = searchParams.get("role") as Role | null;
   const sortBy = searchParams.get("sortBy") || "createdAt";
-  const sortOrder = searchParams.get("sortOrder") || "desc";
+  const sortOrder = (searchParams.get("sortOrder") ||
+    "desc") as Prisma.SortOrder;
 
   const skip = (page - 1) * limit;
 
@@ -48,9 +49,16 @@ export async function GET(request: Request) {
     ],
   };
 
-  const orderBy: Prisma.UserOrderByWithRelationInput = {
-    [sortBy]: sortOrder,
-  };
+  const orderBy: Prisma.UserOrderByWithRelationInput =
+    sortBy === "credits"
+      ? {
+          credits: {
+            balance: sortOrder,
+          },
+        }
+      : {
+          [sortBy]: sortOrder,
+        };
 
   const users = await prisma.user.findMany({
     where,

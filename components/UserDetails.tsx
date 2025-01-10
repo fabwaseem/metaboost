@@ -44,7 +44,7 @@ const UserDetailsUI = ({ user }: { user: UserState }) => {
         >
           Usage Details
         </motion.h2>
-        <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-4 justify-between">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}

@@ -91,23 +91,23 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
                 htmlFor="titleChars"
                 className="block text-sm font-medium text-white/60"
               >
-                Max Number of Characters in Title
+                Number of Characters in Title
               </label>
               <p className="mt-1 text-xs text-white/40">
-                Maximum allowed: 200 characters
+                Maximum: 400 characters
               </p>
               <Input
                 type="number"
                 id="titleChars"
                 min={1}
-                max={200}
+                max={400}
                 value={postData.titleChars}
                 onChange={(e) =>
                   setPostData({
                     ...postData,
                     titleChars:
-                      parseInt(e.target.value) > 200
-                        ? 200
+                      parseInt(e.target.value) > 400
+                        ? 400
                         : parseInt(e.target.value),
                   })
                 }
@@ -126,10 +126,10 @@ const Generators = ({ postData, setPostData }: GeneratorProps) => {
                 htmlFor="numKeywords"
                 className="block text-sm font-medium text-white/60"
               >
-                Max Number of Keywords
+                Number of Keywords
               </label>
               <p className="mt-1 text-xs text-white/40">
-                Maximum allowed: 50 keywords
+                Maximum: 50 keywords
               </p>
               <Input
                 type="number"
