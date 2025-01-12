@@ -1,8 +1,8 @@
 datasource db {
   provider = "postgresql"
-  // url      = env("DATABASE_URL")
-  url       = env("POSTGRES_PRISMA_URL")
-  directUrl = env("POSTGRES_URL_NON_POOLING")
+  url      = env("DATABASE_URL")
+  // url       = env("POSTGRES_PRISMA_URL")
+  // directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
 generator client {
@@ -176,6 +176,7 @@ model Task {
   result      Json?
   ourKey      Boolean    @default(true)
   useVision   Boolean    @default(false)
+  aiProvider  AiApi      @default(OPENAI)
   userId      String     @map("user_id")
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime   @default(now())
@@ -253,4 +254,15 @@ model Settings {
   updatedAt     DateTime @updatedAt
 
   @@map("settings")
+}
+
+model Stats {
+  id         String @id @default(cuid())
+  totalTasks Int    @default(0)
+  totalFiles Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("stats")
 }

@@ -2,8 +2,29 @@ import React from "react";
 import prisma from "@/lib/prisma";
 import AdminDashboardClient from "@/components/admin/AdminDashboardClient";
 import { getPKRtoUSDRate } from "@/lib/exchange";
+import { OpenAiUsageMetadata, GeminiUsageMetadata } from "@/types";
+import {
+  OPENAI_API_INPUT_TOKENS_COST_PER_1M,
+  OPENAI_API_OUTPUT_TOKENS_COST_PER_1M,
+} from "@/config/api";
+import { AiApi } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
+
+function calculateOpenAICost(metadata: OpenAiUsageMetadata): number {
+  const inputCost =
+    (metadata.prompt_tokens / 1_000_000) * OPENAI_API_INPUT_TOKENS_COST_PER_1M;
+  const outputCost =
+    (metadata.completion_tokens / 1_000_000) *
+    OPENAI_API_OUTPUT_TOKENS_COST_PER_1M;
+  return inputCost + outputCost;
+}
+
+function isOpenAIMetadata(metadata: any): metadata is OpenAiUsageMetadata {
+  return (
+    metadata && "prompt_tokens" in metadata && "completion_tokens" in metadata
+  );
+}
 
 async function getData() {
   // Use UTC time to avoid timezone issues
@@ -79,6 +100,75 @@ async function getData() {
     }),
   ]);
 
+  // Get all tasks with usage metadata
+  const [currentTasks, previousTasks] = await Promise.all([
+    prisma.task.findMany({
+      where: {
+        status: "COMPLETED",
+      },
+      select: {
+        result: true,
+        aiProvider: true,
+        ourKey: true,
+      },
+    }),
+    prisma.task.findMany({
+      where: {
+        status: "COMPLETED",
+        createdAt: {
+          lt: thirtyDaysAgo,
+        },
+      },
+      select: {
+        result: true,
+        aiProvider: true,
+        ourKey: true,
+      },
+    }),
+  ]);
+
+  // Calculate API costs
+  let currentApiCost = 0;
+  let previousApiCost = 0;
+
+  // Process current tasks
+  currentTasks.forEach((task) => {
+    if (task.result && task.aiProvider === "OPENAI" && task.ourKey) {
+      try {
+        const results = task.result as Array<{
+          usageMetadata?: OpenAiUsageMetadata | GeminiUsageMetadata;
+        }>;
+
+        results.forEach((result) => {
+          if (result.usageMetadata && isOpenAIMetadata(result.usageMetadata)) {
+            currentApiCost += calculateOpenAICost(result.usageMetadata);
+          }
+        });
+      } catch (e) {
+        console.error("Error processing task result:", e);
+      }
+    }
+  });
+
+  // Process previous tasks
+  previousTasks.forEach((task) => {
+    if (task.result && task.aiProvider === "OPENAI" && task.ourKey) {
+      try {
+        const results = task.result as Array<{
+          usageMetadata?: OpenAiUsageMetadata | GeminiUsageMetadata;
+        }>;
+
+        results.forEach((result) => {
+          if (result.usageMetadata && isOpenAIMetadata(result.usageMetadata)) {
+            previousApiCost += calculateOpenAICost(result.usageMetadata);
+          }
+        });
+      } catch (e) {
+        console.error("Error processing task result:", e);
+      }
+    }
+  });
+
   let currentRevenue = 0;
   let previousRevenue = 0;
 
@@ -123,6 +213,15 @@ async function getData() {
           ((currentRevenue - previousRevenue) / previousRevenue) * 100,
         );
 
+  const apiCostChange =
+    previousApiCost === 0
+      ? currentApiCost === 0
+        ? 0
+        : 100
+      : Math.round(
+          ((currentApiCost - previousApiCost) / previousApiCost) * 100,
+        );
+
   // Get recent activity
   const [recentTasks, recentUsers, recentPayments] = await Promise.all([
     prisma.task.findMany({
@@ -160,28 +259,27 @@ async function getData() {
   }));
 
   // Format recent activity
-  console.log(recentUsers);
   const recentActivity = [
     ...recentTasks.map((task) => ({
       id: task.id,
       type: "task" as const,
       title: `New Task Created`,
       description: `${task.user.name || "Anonymous"} created a ${task.generator} task`,
-      timestamp: task.createdAt
+      timestamp: task.createdAt,
     })),
     ...recentUsers.map((user) => ({
       id: user.id,
       type: "user" as const,
       title: "New User Joined",
       description: `${user.name || "Anonymous"} joined the platform`,
-      timestamp: user.createdAt
+      timestamp: user.createdAt,
     })),
     ...recentPayments.map((payment) => ({
       id: payment.id,
       type: "payment" as const,
       title: "New Payment",
       description: `${payment.user.name || "Anonymous"} made a ${payment.currency} ${payment.amount} payment`,
-      timestamp: payment.createdAt
+      timestamp: payment.createdAt,
     })),
   ]
     .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
@@ -200,6 +298,10 @@ async function getData() {
       revenue: {
         total: Math.round(currentRevenue * 100) / 100,
         change: revenueChange,
+      },
+      apiCost: {
+        total: Math.round(currentApiCost * 100000) / 100000,
+        change: apiCostChange,
       },
     },
     recentActivity,

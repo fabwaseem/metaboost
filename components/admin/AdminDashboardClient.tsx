@@ -20,6 +20,10 @@ interface AdminDashboardClientProps {
         total: number;
         change: number;
       };
+      apiCost: {
+        total: number;
+        change: number;
+      };
     };
     recentActivity: Activity[];
     generatorDistribution: any[];

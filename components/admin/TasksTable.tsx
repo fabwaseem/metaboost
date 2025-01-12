@@ -14,7 +14,7 @@ import { apiCall } from "@/lib/api";
 import { DownloadCloud, Trash, Loader2 } from "lucide-react";
 import { handleDownload } from "@/lib/utils";
 import { generators } from "@/config/app";
-import { Generator } from "@/types";
+import { Generator, UsageMetadata } from "@/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import toast from "react-hot-toast";
+import { OPENAI_API_INPUT_TOKENS_COST_PER_1M } from "@/config/api";
 
 type TaskWithUser = Task & { user: User };
 
@@ -143,14 +144,30 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
         accessorKey: "useVision",
         header: "Use Vision",
         cell: ({ row }) => (
+          <Badge variant={row.original.useVision ? "success" : "destructive"}>
+            {row.original.useVision ? "Yes" : "No"}
+          </Badge>
+        ),
+      },
+      {
+        accessorKey: "ourKey",
+        header: "Our Key",
+        cell: ({ row }) => (
+          <Badge variant={row.original.ourKey ? "success" : "destructive"}>
+            {row.original.ourKey ? "Yes" : "No"}
+          </Badge>
+        ),
+      },
+      {
+        accessorKey: "aiProvider",
+        header: "Used AI",
+        cell: ({ row }) => (
           <Badge
             variant={
-              row.original.useVision
-                ? "success"
-                : "destructive"
+              row.original.aiProvider === "OPENAI" ? "success" : "destructive"
             }
           >
-            {row.original.useVision ? "Yes" : "No"}
+            {row.original.aiProvider}
           </Badge>
         ),
       },

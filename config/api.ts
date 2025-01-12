@@ -12,6 +12,9 @@ export const MIN_CREDITS_FOR_DISCOUNT = 20000;
 export const BASE_DISCOUNT_PERCENTAGE = 0;
 export const MAX_DISCOUNT_PERCENTAGE = 0;
 
+export const OPENAI_API_INPUT_TOKENS_COST_PER_1M = 0.15;
+export const OPENAI_API_OUTPUT_TOKENS_COST_PER_1M = 0.6;
+
 export const ADMIN_ROLES = ["ADMIN", "SUPERADMIN"];
 
 export const paymentDetails = {

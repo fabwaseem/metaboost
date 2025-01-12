@@ -55,3 +55,21 @@ export type PostData = {
   titleChars: number;
   files: ExtendedFile[];
 };
+
+export interface OpenAiUsageMetadata {
+  completion_tokens: number;
+  prompt_tokens: number;
+  total_tokens: number;
+}
+
+export declare interface GeminiUsageMetadata {
+  promptTokenCount: number;
+  candidatesTokenCount: number;
+  totalTokenCount: number;
+  cachedContentTokenCount?: number;
+}
+
+export type UsageMetadata =
+  | OpenAiUsageMetadata
+  | GeminiUsageMetadata
+  | undefined;

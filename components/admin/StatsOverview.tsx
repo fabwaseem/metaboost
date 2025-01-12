@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Users, FileText, DollarSign } from "lucide-react";
+import { Users, FileText, DollarSign, Cpu } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface StatsOverviewProps {
@@ -14,6 +14,10 @@ interface StatsOverviewProps {
       change: number;
     };
     revenue: {
+      total: number;
+      change: number;
+    };
+    apiCost: {
       total: number;
       change: number;
     };
@@ -40,11 +44,18 @@ const stats = [
     change: (data: StatsOverviewProps["data"]) => data.revenue.change,
     icon: DollarSign,
   },
+  {
+    name: "API Cost",
+    value: (data: StatsOverviewProps["data"]) =>
+      `$${data.apiCost.total < 0.01 ? data.apiCost.total.toFixed(5) : data.apiCost.total.toLocaleString()}`,
+    change: (data: StatsOverviewProps["data"]) => data.apiCost.change,
+    icon: Cpu,
+  },
 ];
 
 export default function StatsOverview({ data }: StatsOverviewProps) {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat, index) => (
         <motion.div
           key={stat.name}

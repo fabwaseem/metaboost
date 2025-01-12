@@ -36,7 +36,6 @@ export default function RootLayout({
           fontDisplay.variable,
         )}
       >
-        <MouseFollower />
         {children}
         <Toaster
           toastOptions={{
@@ -45,7 +44,6 @@ export default function RootLayout({
             },
           }}
         />
-        <GoogleAnalytics />
       </body>
     </html>
   );
