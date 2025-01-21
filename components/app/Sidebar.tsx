@@ -2,7 +2,7 @@
 import { sidebarItems } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/store/useRedux";
-import { LogOut, Menu, Plus, Sparkles } from "lucide-react";
+import { LogOut, Menu, Plus, Sparkles, Download } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -152,7 +152,7 @@ const Sidebar = () => {
           </motion.div>
         </motion.div>
 
-        {/* Credits CTA */}
+        {/* Video Downloader Promo */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -161,20 +161,36 @@ const Sidebar = () => {
         >
           <div className="absolute inset-0 bg-gradient-to-br from-[#4355ff]/20 via-transparent to-[#ff3d79]/20" />
           <div className="relative text-center">
-            <Sparkles className="mx-auto mb-4 h-8 w-8 text-[#4355ff]" />
-            <h1 className="text-xl font-bold text-white">Need More Credits?</h1>
-            <p className="mt-2 text-sm text-zinc-400">
-              Running out of credits? Buy more now to keep generating.
-            </p>
-            <Link href={"/dashboard/credits"}>
+            <Download className="mx-auto mb-4 h-8 w-8 text-[#4355ff] animate-bounce" />
+            <h1 className="text-xl font-bold text-white">Download Any Video</h1>
+            <div className="mt-3 space-y-2">
+              <p className="text-sm text-zinc-400">
+                ✨ YouTube, Instagram, TikTok & more
+              </p>
+              <p className="text-sm text-zinc-400">
+                ⚡ Lightning-fast downloads
+              </p>
+              <p className="text-sm text-zinc-400">
+                🎯 Choose any quality, up to 4K
+              </p>
+              <p className="text-sm text-zinc-400">
+                🎁 100% Free, No signup needed
+              </p>
+            </div>
+            <a
+              href="https://vidyoza.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 block"
+            >
               <Button
-                className="mt-4 w-full border border-white/10 bg-white/10 backdrop-blur-sm transition-colors hover:bg-white/20"
+                className="w-full border border-white/10 bg-gradient-to-r from-[#4355ff] to-[#ff3d79] text-white shadow-lg transition-all hover:scale-[1.02] hover:shadow-xl"
                 size={"lg"}
               >
-                <Plus className="mr-2 h-5 w-5" />
-                Buy Credits
+                <Download className="mr-2 h-5 w-5" />
+                Download Videos Now
               </Button>
-            </Link>
+            </a>
           </div>
         </motion.div>
       </motion.div>
