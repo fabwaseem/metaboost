@@ -53,20 +53,7 @@ const TermsOfService = () => {
               </ul>
             </div>
 
-            <div>
-              <h2 className="text-2xl font-semibold text-white">
-                Payment Terms
-              </h2>
-              <p className="mt-4">
-                Our service operates on a credit-based system:
-              </p>
-              <ul className="mt-4 list-disc space-y-2 pl-5">
-                <li>Credits must be purchased before using the service</li>
-                <li>Credits are non-refundable once used</li>
-                <li>Unused credits remain valid for 12 months from purchase</li>
-                <li>Pricing is subject to change with notice</li>
-              </ul>
-            </div>
+
 
             <div>
               <h2 className="text-2xl font-semibold text-white">API Usage</h2>
@@ -125,7 +112,6 @@ const TermsOfService = () => {
                 Upon termination:
               </p>
               <ul className="mt-4 list-disc space-y-2 pl-5">
-                <li>Unused credits may be refunded at our discretion</li>
                 <li>You lose access to all services and features</li>
                 <li>You can request export of your data within 30 days</li>
                 <li>

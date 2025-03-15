@@ -1,13 +1,10 @@
-import { CREDITS_PER_FILE_WITH_USER_VISION_API } from "@/config/api";
+
 import { NextRequest, NextResponse } from "next/server";
 import { generators } from "@/config/app";
 import prisma from "@/lib/prisma";
 import { auth } from "@/auth";
 import axios from "axios";
 import {
-  CREDITS_PER_FILE_WITH_OUR_API,
-  CREDITS_PER_FILE_WITH_USER_API,
-  CREDITS_PER_FILE_WITH_VISION_API,
 } from "@/config/api";
 import { checkApiKeyValidity } from "@/lib/utils";
 import { AiApi, User } from "@prisma/client";
@@ -40,7 +37,6 @@ export async function POST(req: NextRequest) {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    include: { credits: true },
   });
 
   if (!user) {
@@ -50,34 +46,21 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { apiKey, apiType, ourApi } = await getUserApiConfig(user);
-  const creditsPerFile = ourApi
-    ? user.useAiVision
-      ? CREDITS_PER_FILE_WITH_VISION_API
-      : CREDITS_PER_FILE_WITH_OUR_API
-    : user.useAiVision
-      ? CREDITS_PER_FILE_WITH_USER_VISION_API
-      : CREDITS_PER_FILE_WITH_USER_API;
-  const totalRequiredCredits = files.length * creditsPerFile;
+  const keyData = await getUserApiConfig(user);
 
-  if (!user.credits || user.credits.balance < totalRequiredCredits) {
+  if (!keyData) {
     return NextResponse.json(
-      {
-        success: false,
-        msg: "Insufficient credits, buy now to keep generating",
-      },
-      { status: 402 },
+      { success: false, msg: "No API key found, please add one in settings" },
+      { status: 400 },
     );
   }
 
-  const apiCheck = await checkApiKeyValidity(apiType, apiKey);
+  const apiCheck = await checkApiKeyValidity(keyData.apiType, keyData.apiKey);
   if (!apiCheck.success) {
     return NextResponse.json(
       {
         success: false,
-        msg: ourApi
-          ? "Something went wrong, please try again later"
-          : apiCheck.msg,
+        msg: "Something went wrong, please try again later",
       },
       { status: 400 },
     );
@@ -88,26 +71,10 @@ export async function POST(req: NextRequest) {
       status: "PROCESSING",
       totalFiles: files.length,
       generator: generator.title,
-      creditsUsed: totalRequiredCredits,
+      creditsUsed: 0,
       userId: user.id,
       useVision: user.useAiVision,
-      ourKey: ourApi,
-    },
-  });
-
-  // transfer credits from balance to escrow
-  await prisma.credits.update({
-    where: { userId: user.id },
-    data: {
-      balance: { decrement: totalRequiredCredits },
-    },
-  });
-
-  await prisma.escrow.create({
-    data: {
-      userId: user.id,
-      taskId: task.id,
-      amount: totalRequiredCredits,
+      ourKey: false,
     },
   });
 
@@ -120,9 +87,9 @@ export async function POST(req: NextRequest) {
       numKeywords,
       titleChars,
       userId: user.id,
-      apiKey,
-      apiType,
-      ourApi,
+      apiKey: keyData.apiKey,
+      apiType: keyData.apiType,
+      ourApi: false,
       useVision: user.useAiVision,
     });
 
@@ -146,23 +113,17 @@ export async function POST(req: NextRequest) {
 async function getUserApiConfig(user: User): Promise<{
   apiKey: string;
   apiType: AiApi;
-  ourApi: boolean;
-}> {
+} | null> {
   if (user.openAiApiKey && user.geminiApiKey) {
     return {
       apiKey:
         user.preferredApi === "GEMINI" ? user.geminiApiKey : user.openAiApiKey,
       apiType: user.preferredApi as AiApi,
-      ourApi: false,
     };
   } else if (user.openAiApiKey) {
-    return { apiKey: user.openAiApiKey, apiType: "OPENAI", ourApi: false };
+    return { apiKey: user.openAiApiKey, apiType: "OPENAI" };
   } else if (user.geminiApiKey) {
-    return { apiKey: user.geminiApiKey, apiType: "GEMINI", ourApi: false };
+    return { apiKey: user.geminiApiKey, apiType: "GEMINI" };
   }
-  return {
-    apiKey: process.env.OPENAI_API_KEY!,
-    apiType: "OPENAI",
-    ourApi: true,
-  };
+  return null;
 }

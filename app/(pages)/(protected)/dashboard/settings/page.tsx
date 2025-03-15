@@ -17,10 +17,6 @@ import { useAppDispatch, useAppSelector } from "@/store/useRedux";
 import { Switch } from "@/components/ui/switch";
 import { updateUserData } from "@/store/slices/userSlice";
 import { Info, Settings2 } from "lucide-react";
-import {
-  CREDITS_PER_FILE_WITH_USER_VISION_API,
-  CREDITS_PER_FILE_WITH_VISION_API,
-} from "@/config/api";
 import { motion } from "framer-motion";
 
 const SettingsPage = () => {
@@ -67,9 +63,7 @@ const SettingsPage = () => {
             <h1 className="bg-gradient-to-r from-white to-white/60 bg-clip-text text-4xl font-bold tracking-tight text-transparent">
               Settings
             </h1>
-            <p className="mt-2 text-white/60">
-              Only add the API keys if you want to use your own API keys
-            </p>
+           
           </div>
         </div>
       </motion.div>
@@ -191,22 +185,6 @@ const SettingsPage = () => {
                 }}
               />
             </div>
-            {formData.useAiVision && (
-              <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#4355ff]/20 bg-[#4355ff]/10 p-3">
-                <Info className="h-5 w-5 text-[#4355ff]" />
-                <p className="text-sm text-white/80">
-                  Using AI Vision will cost you{" "}
-                  <strong className="text-white">
-                    {CREDITS_PER_FILE_WITH_VISION_API}
-                  </strong>{" "}
-                  credits per file and{" "}
-                  <strong className="text-white">
-                    {CREDITS_PER_FILE_WITH_USER_VISION_API}
-                  </strong>{" "}
-                  if you use your own API key.
-                </p>
-              </div>
-            )}
           </div>
         </motion.div>
 

@@ -1,15 +1,4 @@
-import {
-  CREDITS_PER_FILE_WITH_USER_API,
-  CREDITS_PER_FILE_WITH_USER_VISION_API,
-} from "./../config/api";
-import {
-  BASE_DISCOUNT_PERCENTAGE,
-  CREDIT_VALUE,
-  CREDITS_PER_FILE_WITH_OUR_API,
-  CREDITS_PER_FILE_WITH_VISION_API,
-  MAX_DISCOUNT_PERCENTAGE,
-  MIN_CREDITS_FOR_DISCOUNT,
-} from "@/config/api";
+
 import { ExtendedFile, Generator } from "@/types";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
@@ -96,99 +85,6 @@ export const truncateString = (str: string, num: number) => {
   return str.slice(0, num) + "...";
 };
 
-export function calculateCreditPrice(numberOfCredits: number): {
-  price: number;
-  discount: number;
-} {
-  if (numberOfCredits <= 0) return { price: 0, discount: 0 };
-
-  let finalPrice = numberOfCredits * CREDIT_VALUE;
-  const discountAmount = calculateDiscount(numberOfCredits);
-  finalPrice -= discountAmount;
-
-  return {
-    price: parseFloat(finalPrice.toFixed(2)),
-    discount: parseFloat(discountAmount.toFixed(2)),
-  };
-}
-
-export function calculateDiscount(numberOfCredits: number): number {
-  if (numberOfCredits <= MIN_CREDITS_FOR_DISCOUNT) return 0;
-
-  const basePrice = numberOfCredits * CREDIT_VALUE;
-  let discountPercentage = BASE_DISCOUNT_PERCENTAGE;
-
-  // Increase discount percentage for larger purchases
-  const additionalDiscount =
-    Math.floor((numberOfCredits - MIN_CREDITS_FOR_DISCOUNT) / 15000) * 5;
-  discountPercentage = Math.min(
-    discountPercentage + additionalDiscount,
-    MAX_DISCOUNT_PERCENTAGE,
-  );
-
-  const discountAmount = (basePrice * discountPercentage) / 100;
-  return parseFloat(discountAmount.toFixed(2));
-}
-
-export function calculateCustomPackageData(
-  input: number,
-  inputType: "credits" | "price" | "images",
-  ourKey: boolean,
-): {
-  price: number;
-  discount: number;
-  credits: number;
-  images: number;
-  visionImages: number;
-} {
-  let credits = 0;
-  let images = 0;
-  let visionImages = 0;
-
-  if (inputType === "credits") {
-    credits = input;
-  } else if (inputType === "price") {
-    credits = Math.floor(input / CREDIT_VALUE);
-  } else if (inputType === "images") {
-    images = input;
-    credits =
-      images *
-      (ourKey ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API);
-    visionImages = Math.floor(
-      credits /
-        (ourKey
-          ? CREDITS_PER_FILE_WITH_VISION_API
-          : CREDITS_PER_FILE_WITH_USER_VISION_API),
-    );
-  }
-
-  if (credits <= 0) {
-    return { price: 0, discount: 0, credits: 0, images: 0, visionImages: 0 };
-  }
-
-  let finalPrice = credits * CREDIT_VALUE;
-  const discountAmount = calculateDiscount(credits);
-  finalPrice -= discountAmount;
-
-  images = Math.floor(
-    credits /
-      (ourKey ? CREDITS_PER_FILE_WITH_OUR_API : CREDITS_PER_FILE_WITH_USER_API),
-  );
-  visionImages = Math.floor(
-    credits /
-      (ourKey
-        ? CREDITS_PER_FILE_WITH_VISION_API
-        : CREDITS_PER_FILE_WITH_USER_VISION_API),
-  );
-
-  return {
-    price: parseFloat(finalPrice.toFixed(2)),
-    discount: parseFloat(discountAmount.toFixed(2)),
-    credits: credits,
-    images: images,
-    visionImages: visionImages,
-  };
-}
 
 export const handleDownload = async ({
   metadata,

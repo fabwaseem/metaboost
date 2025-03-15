@@ -1,10 +1,8 @@
 import { apiCall } from "@/lib/api";
-import { Credits, User } from "@prisma/client";
+import { User } from "@prisma/client";
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 
-export type UserData = User & {
-  credits: Credits;
-};
+export type UserData = User
 
 export interface UserState {
   data: UserData | null;

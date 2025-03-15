@@ -159,8 +159,7 @@ const CTA = () => {
             className="mt-6 text-lg leading-8 text-zinc-400"
           >
             Join thousands of content creators who are maximizing their earnings
-            with our powerful AI-driven metadata tools. Start with{" "}
-            <span className="text-white">20,000 credits</span> today.
+            with our powerful AI-driven metadata tools.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}

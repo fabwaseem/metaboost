@@ -2,7 +2,15 @@
 import { sidebarItems } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/store/useRedux";
-import { LogOut, Menu, Plus, Sparkles, Download } from "lucide-react";
+import {
+  LogOut,
+  Menu,
+  Plus,
+  Sparkles,
+  Download,
+  Heart,
+  User2,
+} from "lucide-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -77,13 +85,6 @@ const Sidebar = () => {
               <h1 className="text-lg font-bold text-white">
                 {user.data?.name}
               </h1>
-              <p className="text-sm text-zinc-400">
-                <span className="font-normal">Balance:</span>{" "}
-                <span className="bg-gradient-to-r from-[#4355ff] to-[#ff3d79] bg-clip-text font-bold text-transparent">
-                  {user.data?.credits.balance}
-                </span>{" "}
-                credits
-              </p>
             </div>
           </div>
         </motion.div>
@@ -121,14 +122,7 @@ const Sidebar = () => {
                 )}
                 <span className="relative flex items-center gap-4">
                   <item.icon className="transition-transform group-hover:scale-110" />
-                  <span>
-                    {item.title}
-                    {item.badge && (
-                      <span className="ml-3 rounded-full bg-[#ff3d79]/20 px-2 py-1 text-2xs text-[#ff3d79]">
-                        {item.badge}
-                      </span>
-                    )}
-                  </span>
+                  <span>{item.title}</span>
                 </span>
               </Link>
             </motion.div>
@@ -161,24 +155,13 @@ const Sidebar = () => {
         >
           <div className="absolute inset-0 bg-gradient-to-br from-[#4355ff]/20 via-transparent to-[#ff3d79]/20" />
           <div className="relative text-center">
-            <Download className="mx-auto mb-4 h-8 w-8 text-[#4355ff] animate-bounce" />
-            <h1 className="text-xl font-bold text-white">Download Any Video</h1>
-            <div className="mt-3 space-y-2">
-              <p className="text-sm text-zinc-400">
-                ✨ YouTube, Instagram, TikTok & more
-              </p>
-              <p className="text-sm text-zinc-400">
-                ⚡ Lightning-fast downloads
-              </p>
-              <p className="text-sm text-zinc-400">
-                🎯 Choose any quality, up to 4K
-              </p>
-              <p className="text-sm text-zinc-400">
-                🎁 100% Free, No signup needed
-              </p>
+            <Heart className="mx-auto mb-4 h-8 w-8 animate-bounce text-[#4355ff]" />
+            <h1 className="text-xl font-bold text-white">Enjoy Free</h1>
+            <div className="mt-3 space-y-2 text-white">
+              Metaboost is free to use now, no credits required.
             </div>
             <a
-              href="https://vidyoza.com"
+              href="https://waseemanjum.com"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-6 block"
@@ -187,8 +170,8 @@ const Sidebar = () => {
                 className="w-full border border-white/10 bg-gradient-to-r from-[#4355ff] to-[#ff3d79] text-white shadow-lg transition-all hover:scale-[1.02] hover:shadow-xl"
                 size={"lg"}
               >
-                <Download className="mr-2 h-5 w-5" />
-                Download Videos Now
+                <User2 className="mr-2 h-5 w-5" />
+                Contact Dev
               </Button>
             </a>
           </div>

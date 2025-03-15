@@ -53,7 +53,6 @@ import { apiCall } from "@/lib/api";
 import { useDebounce } from "use-debounce";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
-type UserWithCredits = User & { credits: { balance: number } | null };
 
 const RoleBadge: React.FC<{ role: Role }> = ({ role }) => {
   const colorMap: Record<Role, string> = {
@@ -89,7 +88,7 @@ interface UseUserDataOptions {
 
 interface UseUserDataResult {
   data: {
-    users: UserWithCredits[];
+    users: User[];
     pageCount: number;
   } | null;
   isLoading: boolean;
@@ -106,7 +105,7 @@ function useUserData({
   sortOrder,
 }: UseUserDataOptions): UseUserDataResult {
   const [data, setData] = useState<{
-    users: UserWithCredits[];
+    users: User[];
     pageCount: number;
   } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -143,12 +142,9 @@ export default function UserTable() {
     pageIndex: 0,
     pageSize: 10,
   });
-  const [editingUser, setEditingUser] = useState<UserWithCredits | null>(null);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
-  const [editingCredits, setEditingCredits] = useState<{
-    userId: string;
-    balance: number;
-  } | null>(null);
+
   const [newTransaction, setNewTransaction] = useState<
     Partial<Transaction & { creditAmount: number }>
   >({});
@@ -201,7 +197,7 @@ export default function UserTable() {
     [pageIndex, pageSize],
   );
 
-  const handleEdit = useCallback((user: UserWithCredits) => {
+  const handleEdit = useCallback((user: User) => {
     setEditingUser(user);
   }, []);
 
@@ -231,7 +227,7 @@ export default function UserTable() {
   }, [deletingUserId, toast, refetch]);
 
   const confirmEdit = useCallback(
-    async (updatedUser: UserWithCredits) => {
+    async (updatedUser: User) => {
       try {
         const response = await fetch(`/api/users/${updatedUser.id}`, {
           method: "PATCH",
@@ -256,73 +252,6 @@ export default function UserTable() {
     [toast, refetch],
   );
 
-  const handleEditCredits = useCallback((user: UserWithCredits) => {
-    setEditingCredits({ userId: user.id, balance: user.credits?.balance || 0 });
-  }, []);
-
-  const handleTransaction = useCallback((userId: string) => {
-    setNewTransaction({ userId });
-  }, []);
-
-  const confirmEditCredits = useCallback(async () => {
-    if (!editingCredits) return;
-
-    try {
-      const response = await fetch(
-        `/api/users/${editingCredits.userId}/credits`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ balance: editingCredits.balance }),
-        },
-      );
-
-      if (response.ok) {
-        toast.success("Credits updated successfully");
-        refetch();
-      } else {
-        throw new Error("Failed to update credits");
-      }
-    } catch (error) {
-      toast.error("Failed to update credits. Please try again.");
-    } finally {
-      setEditingCredits(null);
-    }
-  }, [editingCredits, toast, refetch]);
-
-  const form = useForm<z.infer<typeof transactionSchema>>({
-    resolver: zodResolver(transactionSchema),
-    defaultValues: {
-      amount: 0,
-      currency: "PKR",
-      creditAmount: 0,
-      paymentMethod: "",
-    },
-  });
-
-  const handleCreateTransaction = useCallback(
-    async (values: z.infer<typeof transactionSchema>) => {
-      try {
-        const response = await fetch("/api/transactions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...values, userId: newTransaction.userId }),
-        });
-
-        if (response.ok) {
-          toast.success("Transaction created successfully");
-          refetch();
-          setNewTransaction({});
-          form.reset();
-        } else {
-          throw new Error("Failed to create transaction");
-        }
-      } catch (error) {
-        toast.error("Failed to create transaction. Please try again.");
-      }
-    },
-    [newTransaction.userId, toast, refetch, form],
-  );
 
   const handleRoleUpdate = useCallback(
     async (userId: string, newRole: Role) => {
@@ -344,7 +273,7 @@ export default function UserTable() {
     [refetch],
   );
 
-  const columns: ColumnDef<UserWithCredits>[] = [
+  const columns: ColumnDef<User>[] = [
     {
       accessorKey: "name",
       header: "Name",
@@ -387,35 +316,6 @@ export default function UserTable() {
           >
             <Edit2 className="h-4 w-4 text-gray-400" />
           </Button>
-        </div>
-      ),
-    },
-    {
-      accessorKey: "credits.balance",
-      header: "Credits",
-      cell: ({ row }) => (
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-white">
-            {row.original.credits?.balance || 0}
-          </span>
-          <div className="flex gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleEditCredits(row.original)}
-              className="h-8 w-8 p-0 hover:bg-gray-700/50"
-            >
-              <CreditCard className="h-4 w-4 text-gray-400" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleTransaction(row.original.id)}
-              className="hidden h-8 w-8 p-0 hover:bg-gray-700/50 sm:flex"
-            >
-              <CreditCard className="h-4 w-4 text-gray-400" />
-            </Button>
-          </div>
         </div>
       ),
     },
@@ -557,14 +457,7 @@ export default function UserTable() {
                         (sortConfig.sortOrder === "asc" ? "↑" : "↓")}
                     </SelectItem>
 
-                    <SelectItem
-                      value="credits"
-                      className="text-gray-300 hover:bg-gray-700/50"
-                    >
-                      Credits{" "}
-                      {sortConfig.sortBy === "credits" &&
-                        (sortConfig.sortOrder === "asc" ? "↑" : "↓")}
-                    </SelectItem>
+                  
                   </SelectContent>
                 </Select>
               </div>
@@ -848,163 +741,7 @@ export default function UserTable() {
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={!!editingCredits}
-        onOpenChange={() => setEditingCredits(null)}
-      >
-        <DialogContent className="border border-gray-700 bg-gray-800">
-          <DialogHeader>
-            <DialogTitle className="text-white">Edit User Credits</DialogTitle>
-          </DialogHeader>
-          {editingCredits && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                confirmEditCredits();
-              }}
-            >
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="credits" className="text-right text-gray-400">
-                    Credits
-                  </Label>
-                  <Input
-                    id="credits"
-                    type="number"
-                    value={editingCredits.balance}
-                    onChange={(e) =>
-                      setEditingCredits({
-                        ...editingCredits,
-                        balance: parseInt(e.target.value),
-                      })
-                    }
-                    className="col-span-3 border-gray-600 bg-gray-700/50 text-white"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  type="submit"
-                  className="bg-[#4355ff] text-white hover:bg-[#4355ff]/90"
-                >
-                  Save changes
-                </Button>
-              </DialogFooter>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
 
-      <Dialog
-        open={!!newTransaction.userId}
-        onOpenChange={() => {
-          setNewTransaction({});
-          form.reset();
-        }}
-      >
-        <DialogContent className="border border-gray-700 bg-gray-800">
-          <DialogHeader>
-            <DialogTitle className="text-white">Create Transaction</DialogTitle>
-          </DialogHeader>
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleCreateTransaction)}
-              className="space-y-8"
-            >
-              <FormField
-                control={form.control}
-                name="amount"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-400">Amount</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value))
-                        }
-                        className="border-gray-600 bg-gray-700/50 text-white"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="currency"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-400">Currency</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="border-gray-600 bg-gray-700/50 text-white">
-                          <SelectValue placeholder="Select currency" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="border-gray-700 bg-gray-800">
-                        <SelectItem value="PKR">PKR</SelectItem>
-                        <SelectItem value="USD">USD</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="creditAmount"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-400">
-                      Credit Amount
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseInt(e.target.value))
-                        }
-                        className="border-gray-600 bg-gray-700/50 text-white"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="paymentMethod"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-400">
-                      Payment Method
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        className="border-gray-600 bg-gray-700/50 text-white"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button
-                type="submit"
-                className="bg-[#4355ff] text-white hover:bg-[#4355ff]/90"
-              >
-                Create Transaction
-              </Button>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={!!editingRole} onOpenChange={() => setEditingRole(null)}>
         <DialogContent className="border border-gray-700 bg-gray-800">

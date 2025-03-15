@@ -1,12 +1,6 @@
 import React from "react";
 import { Shield, Eye, CreditCard, Info } from "lucide-react";
 import { UserState } from "@/store/slices/userSlice";
-import {
-  CREDITS_PER_FILE_WITH_OUR_API,
-  CREDITS_PER_FILE_WITH_USER_API,
-  CREDITS_PER_FILE_WITH_USER_VISION_API,
-  CREDITS_PER_FILE_WITH_VISION_API,
-} from "@/config/api";
 import { motion } from "framer-motion";
 
 const UserDetailsUI = ({ user }: { user: UserState }) => {
@@ -21,16 +15,6 @@ const UserDetailsUI = ({ user }: { user: UserState }) => {
     return "No";
   };
 
-  const getCredits = () => {
-    if (user.data?.geminiApiKey || user.data?.openAiApiKey) {
-      return user.data?.useAiVision
-        ? CREDITS_PER_FILE_WITH_USER_VISION_API
-        : CREDITS_PER_FILE_WITH_USER_API;
-    }
-    return user.data?.useAiVision
-      ? CREDITS_PER_FILE_WITH_VISION_API
-      : CREDITS_PER_FILE_WITH_OUR_API;
-  };
 
   return (
     <div className="relative mt-8 overflow-hidden rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
@@ -45,22 +29,7 @@ const UserDetailsUI = ({ user }: { user: UserState }) => {
           Usage Details
         </motion.h2>
         <div className="flex flex-wrap items-center gap-4 justify-between">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
-            className="group flex items-center gap-4"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#4355ff]/20 transition-transform duration-300 group-hover:scale-110">
-              <Shield className="h-6 w-6 text-[#4355ff]" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-white/60">Own API</p>
-              <p className="text-lg font-semibold text-white">
-                {getApiStatus()}
-              </p>
-            </div>
-          </motion.div>
+
 
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -79,22 +48,6 @@ const UserDetailsUI = ({ user }: { user: UserState }) => {
             </div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3, delay: 0.3 }}
-            className="group flex items-center gap-4"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#ff3d79]/20 transition-transform duration-300 group-hover:scale-110">
-              <CreditCard className="h-6 w-6 text-[#ff3d79]" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-white/60">
-                Credits per Image
-              </p>
-              <p className="text-lg font-semibold text-white">{getCredits()}</p>
-            </div>
-          </motion.div>
 
           {!user.data?.useAiVision && (
             <motion.div

@@ -14,7 +14,6 @@ export async function GET(req: NextRequest) {
   try {
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
-      include: { credits: true },
     });
 
     if (!user) {

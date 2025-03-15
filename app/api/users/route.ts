@@ -49,29 +49,15 @@ export async function GET(request: Request) {
     ],
   };
 
-  const orderBy: Prisma.UserOrderByWithRelationInput =
-    sortBy === "credits"
-      ? {
-          credits: {
-            balance: sortOrder,
-          },
-        }
-      : {
-          [sortBy]: sortOrder,
-        };
+  const orderBy: Prisma.UserOrderByWithRelationInput = {
+    [sortBy]: sortOrder,
+  };
 
   const users = await prisma.user.findMany({
     where,
     skip,
     take: limit,
     orderBy,
-    include: {
-      credits: {
-        select: {
-          balance: true,
-        },
-      },
-    },
   });
 
   const total = await prisma.user.count({ where });

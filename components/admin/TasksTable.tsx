@@ -137,10 +137,6 @@ export default function TasksTable({ isAdmin = true }: { isAdmin?: boolean }) {
         header: "Generator",
       },
       {
-        accessorKey: "creditsUsed",
-        header: "Credits",
-      },
-      {
         accessorKey: "useVision",
         header: "Use Vision",
         cell: ({ row }) => (

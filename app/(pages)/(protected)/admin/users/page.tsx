@@ -17,7 +17,7 @@ export default function UsersPage() {
             User Management
           </h1>
           <p className="text-gray-400">
-            Manage your platform users, their roles, and credits.
+            Manage your platform users, their roles.
           </p>
         </motion.div>
       </div>

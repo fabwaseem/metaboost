@@ -66,7 +66,6 @@ const PrivacyPolicy = () => {
               <p className="mt-4">We use the collected information for:</p>
               <ul className="mt-4 list-disc space-y-2 pl-5">
                 <li>Providing and maintaining our service</li>
-                <li>Processing payments and managing credits</li>
                 <li>Generating metadata using AI services</li>
                 <li>Improving and optimizing our services</li>
               </ul>

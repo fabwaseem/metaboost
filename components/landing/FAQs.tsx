@@ -9,11 +9,7 @@ const faqs = [
     answer:
       "MetaBoost uses advanced AI algorithms, including Vision API, to analyze your images and generate relevant tags. Our system learns from millions of successful stock photos to suggest metadata that increases visibility and sales potential. You can choose between using our API for faster processing or your own API key for more cost-effective processing.",
   },
-  {
-    question: "How do credits work?",
-    answer:
-      "Credits are our payment system - you purchase them once and use them anytime. With our API, each image costs 10 credits for standard processing and 50 credits for Vision API processing. If you use your own API key, the costs are reduced to 3 credits for standard processing and 5 credits for Vision API, allowing you to process approximately 3 times more images.",
-  },
+
   {
     question: "What file formats are supported?",
     answer:
